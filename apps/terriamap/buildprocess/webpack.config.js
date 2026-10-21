@@ -12,6 +12,12 @@ const HtmlPlugin = require("html-webpack-plugin");
  * Webpack config for building terriamap
  */
 module.exports = function ({ devMode, baseHref = "/" }) {
+  // TERRIAMAP_PLUGINS points at an alternative to plugins.ts, so a plugin can
+  // be run in this map without editing it.
+  const pluginsFile = process.env.TERRIAMAP_PLUGINS
+    ? path.resolve(process.env.TERRIAMAP_PLUGINS)
+    : path.resolve(__dirname, "..", "plugins.ts");
+
   // Base configuration
   const config = {
     mode: devMode ? "development" : "production",
@@ -35,7 +41,7 @@ module.exports = function ({ devMode, baseHref = "/" }) {
           include: [
             path.resolve(__dirname, "..", "index.ts"),
             path.resolve(__dirname, "..", "entry.js"),
-            path.resolve(__dirname, "..", "plugins.ts"),
+            pluginsFile,
             path.resolve(__dirname, "..", "lib")
           ],
           use: [defaultBabelLoader({ devMode })]
@@ -129,6 +135,8 @@ module.exports = function ({ devMode, baseHref = "/" }) {
   };
   config.resolve.alias["terriajs-variables"] =
     require.resolve("../lib/Styles/variables-overrides.scss");
+  config.resolve.alias[path.resolve(__dirname, "..", "plugins") + "$"] =
+    pluginsFile;
 
   return configureWebpackForPlugins(
     configureWebpackForTerriaJS({
