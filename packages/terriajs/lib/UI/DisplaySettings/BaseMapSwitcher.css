@@ -1,0 +1,31 @@
+@layer tjs.components {
+  /* Four base maps to a row, whatever the width: a grid, where a button
+     group is otherwise a row */
+  .tjs-base-map-switcher__choices {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--terria-ds-space-sm);
+  }
+
+  /* A base map is its picture, a tile rather than a pill, fitting its
+     column; its accent ring shows it's chosen */
+  .tjs-base-map-switcher__choice {
+    min-inline-size: 0;
+    inline-size: 100%;
+    block-size: auto;
+    padding: var(--terria-ds-space-2xs);
+    border-radius: var(--terria-ds-radius-sm);
+
+    img {
+      inline-size: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      border-radius: var(--terria-ds-radius-sm);
+    }
+
+    &[data-selected] {
+      outline: var(--terria-ds-focus-ring-width) solid var(--terria-ds-primary);
+      outline-offset: var(--terria-ds-focus-ring-offset);
+    }
+  }
+}

@@ -262,6 +262,10 @@
   },
   "settingPanel": {
     "displaySettings": "Display settings",
+    "mapModeNames": {
+      "cesium": "3D",
+      "leaflet": "2D"
+    },
     "viewerModeLabels": {
       "CesiumTerrain": "3D Terrain",
       "CesiumEllipsoid": "3D Smooth",
