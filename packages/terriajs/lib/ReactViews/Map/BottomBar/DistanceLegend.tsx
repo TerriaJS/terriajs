@@ -1,26 +1,10 @@
-import L from "leaflet";
-import debounce from "lodash-es/debounce";
-import { runInAction } from "mobx";
 import { observer } from "mobx-react";
 import { FC, useEffect, useState } from "react";
 import { useTheme } from "styled-components";
-import Cartesian2 from "terriajs-cesium/Source/Core/Cartesian2";
-import EllipsoidGeodesic from "terriajs-cesium/Source/Core/EllipsoidGeodesic";
-import CesiumEvent from "terriajs-cesium/Source/Core/Event";
-import Matrix4 from "terriajs-cesium/Source/Core/Matrix4";
-import Scene from "terriajs-cesium/Source/Scene/Scene";
-import isDefined from "../../../Core/isDefined";
 import Box from "../../../Styled/Box";
 import Text from "../../../Styled/Text";
+import { ScaleBar } from "../../../ViewModels/ScaleBar";
 import { useViewState } from "../../Context";
-
-const geodesic = new EllipsoidGeodesic();
-
-const distances = [
-  1, 2, 3, 5, 10, 20, 30, 50, 100, 200, 300, 500, 1000, 2000, 3000, 5000, 10000,
-  20000, 30000, 50000, 100000, 200000, 300000, 500000, 1000000, 2000000,
-  3000000, 5000000, 10000000, 20000000, 30000000, 50000000
-];
 
 interface IDistanceLegendProps {
   scale?: number;
@@ -29,182 +13,17 @@ interface IDistanceLegendProps {
 
 export const DistanceLegend: FC<IDistanceLegendProps> = observer(
   ({ scale = 1, isPrintMode = false }) => {
-    const [distanceLabel, setDistanceLabel] = useState<string>();
-    const [barWidth, setBarWidth] = useState<number>(0);
-
     const { terria } = useViewState();
     const theme = useTheme();
+    const [scaleBar] = useState(() => new ScaleBar(terria));
 
-    let removeUpdateSubscription:
-      | CesiumEvent.RemoveCallback
-      | (() => void)
-      | undefined;
+    useEffect(
+      () => scaleBar.follow({ once: isPrintMode }),
+      [scaleBar, isPrintMode]
+    );
 
-    useEffect(() => {
-      const viewerSubscriptions: CesiumEvent.RemoveCallback[] = [];
-      /* eslint-disable-next-line react-hooks/exhaustive-deps */
-      removeUpdateSubscription = addUpdateSubscription();
-
-      return () => {
-        if (removeUpdateSubscription) {
-          removeUpdateSubscription();
-        }
-        viewerSubscriptions.forEach((clear) => clear());
-      };
-    }, [terria.cesium, terria.leaflet]);
-
-    const addUpdateSubscription = ():
-      | CesiumEvent.RemoveCallback
-      | (() => void)
-      | undefined => {
-      if (isDefined(terria.cesium)) {
-        const scene = terria.cesium.scene;
-
-        if (isPrintMode) {
-          let removePostRender: CesiumEvent.RemoveCallback | undefined =
-            scene.postRender.addEventListener(() => {
-              updateDistanceLegendCesium(scene);
-              removePostRender?.();
-              removePostRender = undefined;
-            });
-          return () => removePostRender?.();
-        }
-
-        // postRender fires every frame while the camera moves, so skip frames
-        // where the view hasn't changed since the last successful update and
-        // recompute at most every 200ms otherwise.
-        let lastView:
-          | { viewMatrix: Matrix4; width: number; height: number }
-          | undefined;
-
-        const update = debounce(
-          () => {
-            const view = {
-              viewMatrix: Matrix4.clone(scene.camera.viewMatrix),
-              width: scene.canvas.clientWidth,
-              height: scene.canvas.clientHeight
-            };
-            lastView = updateDistanceLegendCesium(scene) ? view : undefined;
-          },
-          200,
-          { leading: true, trailing: true, maxWait: 200 }
-        );
-
-        const removePostRender = scene.postRender.addEventListener(() => {
-          if (
-            lastView &&
-            scene.canvas.clientWidth === lastView.width &&
-            scene.canvas.clientHeight === lastView.height &&
-            Matrix4.equals(scene.camera.viewMatrix, lastView.viewMatrix)
-          ) {
-            return;
-          }
-          update();
-        });
-
-        return () => {
-          removePostRender();
-          update.cancel();
-        };
-      } else if (isDefined(terria.leaflet)) {
-        const map = terria.leaflet.map;
-        let removeUpdateSubscription: (() => void) | undefined = undefined;
-
-        if (!isPrintMode) {
-          const potentialChangeCallback = function potentialChangeCallback() {
-            updateDistanceLegendLeaflet(map);
-          };
-          removeUpdateSubscription = function () {
-            map.off("zoomend", potentialChangeCallback);
-            map.off("moveend", potentialChangeCallback);
-          };
-
-          map.on("zoomend", potentialChangeCallback);
-          map.on("moveend", potentialChangeCallback);
-        }
-
-        updateDistanceLegendLeaflet(map);
-        return removeUpdateSubscription;
-      }
-    };
-
-    /** Returns false if the globe could not be picked, so the caller retries. */
-    const updateDistanceLegendCesium = (scene: Scene): boolean => {
-      // Find the distance between two pixels at the bottom center of the screen.
-      const width = scene.canvas.clientWidth;
-      const height = scene.canvas.clientHeight;
-
-      const left = scene.camera.getPickRay(
-        new Cartesian2((width / 2) | 0, height - 1)
-      );
-      const right = scene.camera.getPickRay(
-        new Cartesian2((1 + width / 2) | 0, height - 1)
-      );
-
-      const globe = scene.globe;
-
-      if (!isDefined(left) || !isDefined(right)) {
-        return false;
-      }
-
-      const leftPosition = globe.pick(left, scene);
-      const rightPosition = globe.pick(right, scene);
-
-      if (!isDefined(leftPosition) || !isDefined(rightPosition)) {
-        setBarWidth(0);
-        setDistanceLabel(undefined);
-        return false;
-      }
-
-      const leftCartographic =
-        globe.ellipsoid.cartesianToCartographic(leftPosition);
-      const rightCartographic =
-        globe.ellipsoid.cartesianToCartographic(rightPosition);
-
-      geodesic.setEndPoints(leftCartographic, rightCartographic);
-      const pixelDistance = geodesic.surfaceDistance;
-      runInAction(() => (terria.mainViewer.scale = pixelDistance));
-
-      // Find the first distance that makes the scale bar less than 100 pixels.
-      const maxBarWidth = 100;
-      let distance;
-      for (let i = distances.length - 1; !isDefined(distance) && i >= 0; --i) {
-        if (distances[i] / pixelDistance < maxBarWidth) {
-          distance = distances[i];
-        }
-      }
-
-      if (isDefined(distance)) {
-        let label;
-        if (distance >= 1000) {
-          label = (distance / 1000).toString() + " km";
-        } else {
-          label = distance.toString() + " m";
-        }
-        setBarWidth(((distance / pixelDistance) * scale) | 0);
-        setDistanceLabel(label);
-      } else {
-        setBarWidth(0);
-        setDistanceLabel(undefined);
-      }
-      return true;
-    };
-
-    const updateDistanceLegendLeaflet = (map: L.Map) => {
-      const halfHeight = map.getSize().y / 2;
-      const maxPixelWidth = 100;
-      const maxMeters = map
-        .containerPointToLatLng([0, halfHeight])
-        .distanceTo(map.containerPointToLatLng([maxPixelWidth, halfHeight]));
-
-      runInAction(() => (terria.mainViewer.scale = maxMeters / 100));
-      // @ts-expect-error Accessing private method
-      const meters = L.control.scale()._getRoundNum(maxMeters);
-      const label = meters < 1000 ? meters + " m" : meters / 1000 + " km";
-
-      setBarWidth((meters / maxMeters) * maxPixelWidth * scale);
-      setDistanceLabel(label);
-    };
+    const barWidth = ((scaleBar.bar?.width ?? 0) * scale) | 0;
+    const distanceLabel = scaleBar.bar?.label;
 
     const barStyle = {
       width: barWidth + "px",
