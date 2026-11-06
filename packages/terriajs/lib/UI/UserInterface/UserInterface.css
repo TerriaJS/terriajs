@@ -8,22 +8,16 @@
 @import url("@terria/design-system/fonts.css");
 
 @layer tjs.components {
+  /* The map fills the page; the side panel and the controls float over it */
   .tjs-user-interface {
-    display: grid;
-    grid-template:
-      "side map" 1fr
-      "side dock" auto
-      / auto 1fr;
+    position: relative;
     block-size: 100dvh;
-  }
-
-  .tjs-user-interface__side-panel {
-    grid-area: side;
+    overflow: hidden;
   }
 
   .tjs-user-interface__map {
-    position: relative;
-    grid-area: map;
+    position: absolute;
+    inset: 0;
   }
 
   /* Along the map's top edge, across its width, over the map */
@@ -33,7 +27,25 @@
     inset-inline: 0;
   }
 
-  .tjs-user-interface__bottom-dock {
-    grid-area: dock;
+  .tjs-user-interface__side-panel {
+    position: absolute;
+    inset-block-start: var(--terria-ds-space-lg);
+    inset-inline-start: var(--terria-ds-space-lg);
+  }
+
+  .tjs-user-interface__controls {
+    position: absolute;
+    inset-block-start: var(--terria-ds-space-lg);
+    inset-inline-end: var(--terria-ds-space-lg);
+
+    /* Only the controls take the pointer: the map stays under the space
+       between and beside them */
+    pointer-events: none;
+  }
+
+  /* Each part here takes the pointer back, unless it lays out controls of
+     its own and says otherwise */
+  :where(.tjs-user-interface__controls > *) {
+    pointer-events: auto;
   }
 }

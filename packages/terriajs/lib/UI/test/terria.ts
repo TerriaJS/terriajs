@@ -1,4 +1,5 @@
 import { expect } from "vitest";
+import type { Analytics } from "../../Core/Analytics/types";
 import Terria from "../../Models/Terria";
 import { setViewerMode } from "../../Models/ViewerMode";
 import ViewState from "../../ReactViewModels/ViewState";
@@ -9,10 +10,15 @@ import ViewState from "../../ReactViewModels/ViewState";
  * network and a Cesium ion token that tests don't have
  */
 export const createTerria = (
-  mode: "2d" | "3d" = "2d"
+  mode: "2d" | "3d" = "2d",
+  { analytics }: { analytics?: Analytics } = {}
 ): { terria: Terria; viewState: ViewState } => {
   // Cesium's workers and assets, as vitest.config.mts serves them
-  const terria = new Terria({ baseUrl: "./", cesiumBaseUrl: "/cesium/" });
+  const terria = new Terria({
+    baseUrl: "./",
+    cesiumBaseUrl: "/cesium/",
+    analytics
+  });
   setViewerMode(mode === "3d" ? "3dsmooth" : mode, terria.mainViewer);
   return { terria, viewState: new ViewState({ terria }) };
 };

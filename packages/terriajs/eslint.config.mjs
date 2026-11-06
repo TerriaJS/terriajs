@@ -337,6 +337,28 @@ export default defineConfig([
       "no-restricted-syntax": ["error", newUiClasses, ...newUiLogic]
     }
   },
+  // Models and view models serve every UI, so none depends on the new one
+  {
+    name: "terriajs/models-without-new-ui",
+    files: ["lib/Models/**/*.{ts,tsx}", "lib/ViewModels/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            { name: "lodash", message: "Please use 'lodash-es' instead." }
+          ],
+          patterns: [
+            {
+              group: ["**/UI/**"],
+              message:
+                "Models and view models serve every UI; the new UI depends on them, not the other way round."
+            }
+          ]
+        }
+      ]
+    }
+  },
   {
     name: "terriajs/new-ui-typescript-only",
     files: ["lib/UI/**/*.{js,jsx}"],

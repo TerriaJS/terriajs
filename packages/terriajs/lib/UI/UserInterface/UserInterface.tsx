@@ -8,6 +8,7 @@ import type Terria from "../../Models/Terria";
 import type ViewState from "../../ReactViewModels/ViewState";
 import { ViewStateProvider } from "../../ReactViewModels/ViewStateContext";
 import { MapView } from "../MapView/MapView";
+import { MapNavigation } from "./MapNavigation/MapNavigation";
 import { Slot } from "./Slots";
 import { MapProgressBar } from "./MapProgressBar/MapProgressBar";
 
@@ -22,7 +23,7 @@ const EmptySidePanel = (): null => null;
 
 /**
  * The new user interface, built on the Terria design system: the map, with the
- * side panel and bottom dock beside it. A map turns it on with the
+ * side panel and the map's controls floating over it. A map turns it on with the
  * `experimentalNewUi` config parameter
  */
 const UserInterface = ({
@@ -32,14 +33,16 @@ const UserInterface = ({
 }: UserInterfaceProps): ReactElement => (
   <ViewStateProvider viewState={viewState}>
     <div className={clsx("tjs-user-interface", className)}>
-      <aside className="tjs-user-interface__side-panel">
-        <Slot name="SidePanel" defaultComponent={EmptySidePanel} />
-      </aside>
       <main className="tjs-user-interface__map">
         <MapView viewer={terria.mainViewer} />
         <MapProgressBar className="tjs-user-interface__map-progress" />
       </main>
-      <div className="tjs-user-interface__bottom-dock" />
+      <aside className="tjs-user-interface__side-panel">
+        <Slot name="SidePanel" defaultComponent={EmptySidePanel} />
+      </aside>
+      <div className="tjs-user-interface__controls tds-stack tds-flex-gap-2xl tds-items-end">
+        <MapNavigation />
+      </div>
     </div>
   </ViewStateProvider>
 );

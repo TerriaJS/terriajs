@@ -9,12 +9,12 @@ export const expectClassNames = async (
   baseClass: string
 ): Promise<void> => {
   const plain = await render(renderWith());
-  expect(plain.container.firstElementChild?.className).toBe(baseClass);
+  expect(plain.container.firstElementChild?.classList).toContain(baseClass);
   await plain.unmount();
 
   const given = await render(renderWith("map-own"));
-  expect(given.container.firstElementChild?.className).toBe(
-    `${baseClass} map-own`
-  );
+  const classes = [...(given.container.firstElementChild?.classList ?? [])];
+  expect(classes).toContain(baseClass);
+  expect(classes.at(-1)).toBe("map-own");
   await given.unmount();
 };

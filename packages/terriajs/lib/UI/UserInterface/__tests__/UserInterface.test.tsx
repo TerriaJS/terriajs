@@ -128,6 +128,43 @@ describe("UserInterface", () => {
       .toBe(true);
   });
 
+  it("keeps the map's controls over the 2D map", async () => {
+    const { terria, viewState } = createTerria();
+    const screen = await render(
+      <UserInterface terria={terria} viewState={viewState} />
+    );
+
+    const zoomIn = screen.getByRole("button", { name: "Zoom in" });
+    await expect.element(zoomIn).toBeVisible();
+    await waitForMap(terria);
+    // What's on top at the button's centre is the button, not the map
+    const { x, y, width, height } = zoomIn.element().getBoundingClientRect();
+    expect(
+      zoomIn
+        .element()
+        .contains(document.elementFromPoint(x + width / 2, y + height / 2))
+    ).toBe(true);
+  });
+
+  it("leaves the map under the space between its controls", async () => {
+    const { terria, viewState } = createTerria();
+    const screen = await render(
+      <UserInterface terria={terria} viewState={viewState} />
+    );
+    const zoomOut = screen.getByRole("button", { name: "Zoom out" });
+    await expect.element(zoomOut).toBeVisible();
+    await waitForMap(terria);
+
+    // In the gap under the zoom buttons, above the next control
+    const { x, width, bottom } = zoomOut.element().getBoundingClientRect();
+    expect(
+      screen
+        .getByRole("main")
+        .element()
+        .contains(document.elementFromPoint(x + width / 2, bottom + 4))
+    ).toBe(true);
+  });
+
   it("shows an app's own side panel in place of its default", async () => {
     const { terria, viewState } = createTerria();
     const screen = await render(
