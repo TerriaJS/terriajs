@@ -1,7 +1,5 @@
 import { FC } from "react";
-import CreditDisplay from "terriajs-cesium/Source/Scene/CreditDisplay";
 import GlobeOrMap from "../../../../Models/GlobeOrMap";
-import Leaflet from "../../../../Models/Leaflet";
 import parseCustomHtmlToReact from "../../../Custom/parseCustomHtmlToReact";
 
 interface IMapCreditLogoProps {
@@ -9,14 +7,15 @@ interface IMapCreditLogoProps {
 }
 
 export const MapCreditLogo: FC<IMapCreditLogoProps> = ({ currentViewer }) => {
-  if (currentViewer.type === "Leaflet") {
-    const prefix = (currentViewer as Leaflet).attributionPrefix;
-    if (prefix) {
-      return <>{parseCustomHtmlToReact(prefix)}</>;
-    }
+  const logo = currentViewer.creditLogo;
+  if (!logo) {
     return null;
   }
-  return parseCustomHtmlToReact(CreditDisplay.cesiumCredit.html, {
-    disableExternalLinkIcon: true
-  });
+  return (
+    <>
+      {parseCustomHtmlToReact(logo, {
+        disableExternalLinkIcon: currentViewer.type === "Cesium"
+      })}
+    </>
+  );
 };

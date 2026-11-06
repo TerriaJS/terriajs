@@ -144,4 +144,12 @@ export class SearchBarModel {
         return entry[1] as LocationSearchProviderMixin.Instance;
       });
   }
+
+  /** The attributions the location search providers' results need */
+  @computed
+  get attributions(): string[] {
+    return this.locationSearchProvidersArray
+      .flatMap((provider) => provider.attributions ?? [])
+      .filter(Boolean);
+  }
 }

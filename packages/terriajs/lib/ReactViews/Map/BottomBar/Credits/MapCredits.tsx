@@ -24,9 +24,7 @@ export const MapCredits: FC<IMapCreditsProps> = observer(
     const { t } = useTranslation();
     const [dataAttributionVisible, setDataAttributionVisible] = useState(false);
 
-    const searchAttributions = searchBarModel.locationSearchProvidersArray
-      .flatMap((provider) => provider.attributions ?? [])
-      .filter(Boolean);
+    const searchAttributions = searchBarModel.attributions;
 
     const showDataAttribution = useCallback(() => {
       setDataAttributionVisible(true);

@@ -151,6 +151,11 @@ export default abstract class GlobeOrMap {
   get attributions(): string[] {
     return [];
   }
+
+  /** The map engine's own credit, as HTML: its logo or its attribution prefix */
+  get creditLogo(): string | undefined {
+    return undefined;
+  }
   /**
    * Picks features based off a latitude, longitude and (optionally) height.
    * @param latLngHeight The position on the earth to pick.
