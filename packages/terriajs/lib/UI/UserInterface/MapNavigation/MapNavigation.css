@@ -1,0 +1,10 @@
+@layer tjs.components {
+  /* Only its controls take the pointer, not the space between them */
+  .tjs-map-navigation {
+    pointer-events: none;
+
+    & > * {
+      pointer-events: auto;
+    }
+  }
+}
