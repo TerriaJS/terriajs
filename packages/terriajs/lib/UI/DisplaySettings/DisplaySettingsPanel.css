@@ -1,0 +1,5 @@
+@layer tjs.components {
+  .tjs-display-settings-panel {
+    inline-size: calc(var(--terria-ds-space-2xl) * 10);
+  }
+}
