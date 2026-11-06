@@ -804,6 +804,10 @@ export default class Cesium extends GlobeOrMap {
     destroyObject(this);
   }
 
+  get creditLogo(): string {
+    return CreditDisplay.cesiumCredit.html;
+  }
+
   @computed
   get attributions() {
     return this.cesiumDataAttributions;

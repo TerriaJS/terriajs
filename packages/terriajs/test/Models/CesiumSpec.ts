@@ -34,6 +34,7 @@ import CesiumTerrainCatalogItem from "../../lib/Models/Catalog/CatalogItems/Cesi
 import GeoJsonCatalogItem from "../../lib/Models/Catalog/CatalogItems/GeoJsonCatalogItem";
 import CatalogMemberFactory from "../../lib/Models/Catalog/CatalogMemberFactory";
 import WebMapServiceCatalogItem from "../../lib/Models/Catalog/Ows/WebMapServiceCatalogItem";
+import CreditDisplay from "terriajs-cesium/Source/Scene/CreditDisplay";
 import Cesium from "../../lib/Models/Cesium";
 import CommonStrata from "../../lib/Models/Definition/CommonStrata";
 import CreateModel from "../../lib/Models/Definition/CreateModel";
@@ -149,6 +150,10 @@ describeIfSupported("Cesium Model", function () {
     cesium.scene.globe.tileLoadProgressEvent.raiseEvent(2);
 
     expect(terriaProgressEvt.calls.mostRecent().args).toEqual([2, 2]);
+  });
+
+  it("gives Cesium's logo as its credit", function () {
+    expect(cesium.creditLogo).toBe(CreditDisplay.cesiumCredit.html);
   });
 
   describe("zoomIn and zoomOut", function () {

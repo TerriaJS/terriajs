@@ -250,8 +250,8 @@ export default class Leaflet extends GlobeOrMap {
     this._initProgressEvent();
   }
 
-  get attributionPrefix() {
-    return this._attributionControl.prefix;
+  get creditLogo(): string | undefined {
+    return this._attributionControl.prefix || undefined;
   }
 
   @computed

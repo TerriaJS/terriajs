@@ -5,6 +5,7 @@ import CesiumMath from "terriajs-cesium/Source/Core/Math";
 import Rectangle from "terriajs-cesium/Source/Core/Rectangle";
 import runLater from "../../lib/Core/runLater";
 import CameraView from "../../lib/Models/CameraView";
+import { createTerriaConfig } from "../../lib/Models/Config/TerriaConfig";
 import WebMapServiceCatalogItem from "../../lib/Models/Catalog/Ows/WebMapServiceCatalogItem";
 import CommonStrata from "../../lib/Models/Definition/CommonStrata";
 import createStratumInstance from "../../lib/Models/Definition/createStratumInstance";
@@ -62,6 +63,37 @@ describe("Leaflet Model", function () {
       leaflet.destroy();
     } catch {}
     document.body.removeChild(container);
+  });
+
+  describe("creditLogo", function () {
+    it("is Leaflet's attribution prefix", function () {
+      expect(leaflet.creditLogo).toContain("Leaflet");
+    });
+
+    it("is the map's own prefix, from its config", function () {
+      const ownTerria = new Terria({
+        baseUrl: "./",
+        config: createTerriaConfig(undefined, {
+          leafletAttributionPrefix: "Our map"
+        })
+      });
+      const ownContainer = document.createElement("div");
+      document.body.appendChild(ownContainer);
+      const own = new Leaflet(
+        new TerriaViewer(
+          ownTerria,
+          computed(() => [])
+        ),
+        ownContainer
+      );
+
+      expect(own.creditLogo).toBe("Our map");
+
+      try {
+        own.destroy();
+      } catch {}
+      document.body.removeChild(ownContainer);
+    });
   });
 
   describe("zoomIn and zoomOut", function () {
