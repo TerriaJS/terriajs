@@ -12,9 +12,12 @@ import Cartesian2 from "terriajs-cesium/Source/Core/Cartesian2";
 import Cartesian3 from "terriajs-cesium/Source/Core/Cartesian3";
 import CesiumTerrainProvider from "terriajs-cesium/Source/Core/CesiumTerrainProvider";
 import Color from "terriajs-cesium/Source/Core/Color";
+import Ellipsoid from "terriajs-cesium/Source/Core/Ellipsoid";
 import EllipsoidTerrainProvider from "terriajs-cesium/Source/Core/EllipsoidTerrainProvider";
+import IntersectionTests from "terriajs-cesium/Source/Core/IntersectionTests";
 import JulianDate from "terriajs-cesium/Source/Core/JulianDate";
 import CesiumMath from "terriajs-cesium/Source/Core/Math";
+import Ray from "terriajs-cesium/Source/Core/Ray";
 import Rectangle from "terriajs-cesium/Source/Core/Rectangle";
 import CzmlDataSource from "terriajs-cesium/Source/DataSources/CzmlDataSource";
 import Cesium3DTileset from "terriajs-cesium/Source/Scene/Cesium3DTileset";
@@ -146,6 +149,58 @@ describeIfSupported("Cesium Model", function () {
     cesium.scene.globe.tileLoadProgressEvent.raiseEvent(2);
 
     expect(terriaProgressEvt.calls.mostRecent().args).toEqual([2, 2]);
+  });
+
+  describe("zoomIn and zoomOut", function () {
+    // Where the camera looks: the point on the globe in its view direction
+    const focus = (): Cartesian3 => {
+      const camera = cesium.scene.camera;
+      const ray = new Ray(camera.positionWC, camera.directionWC);
+      const hit = IntersectionTests.rayEllipsoid(ray, Ellipsoid.WGS84);
+      return Ray.getPoint(ray, hit.start);
+    };
+
+    // Runs the camera's flight to its end at once
+    const flyToEnd = () => {
+      const add = spyOn(cesium.scene.tweens, "add").and.callThrough();
+      return () => {
+        const options = add.calls.mostRecent().args[0];
+        options.update?.({ time: 1 });
+        options.complete?.();
+      };
+    };
+
+    it("move the camera two thirds of the way to where it looks", function () {
+      const distance = Cartesian3.distance(
+        cesium.scene.camera.position,
+        focus()
+      );
+      const end = flyToEnd();
+
+      cesium.zoomIn();
+      expect(cesium.scene.screenSpaceCameraController.enableInputs).toBe(false);
+      end();
+
+      expect(
+        Cartesian3.distance(cesium.scene.camera.position, focus())
+      ).toBeCloseTo(distance / 3, -1);
+      expect(cesium.scene.screenSpaceCameraController.enableInputs).toBe(true);
+    });
+
+    it("move the camera out to three times as far from where it looks", function () {
+      const distance = Cartesian3.distance(
+        cesium.scene.camera.position,
+        focus()
+      );
+      const end = flyToEnd();
+
+      cesium.zoomOut();
+      end();
+
+      expect(
+        Cartesian3.distance(cesium.scene.camera.position, focus())
+      ).toBeCloseTo(distance * 3, -1);
+    });
   });
 
   describe("zoomTo", function () {

@@ -66,6 +66,12 @@ export default abstract class GlobeOrMap {
 
   abstract destroy(): void;
 
+  /** Zooms in a step, as the map navigation's zoom-in button does */
+  abstract zoomIn(): void;
+
+  /** Zooms out a step, as the map navigation's zoom-out button does */
+  abstract zoomOut(): void;
+
   abstract doZoomTo(
     target: CameraView | Rectangle | MappableMixin.Instance,
     flightDurationSeconds: number

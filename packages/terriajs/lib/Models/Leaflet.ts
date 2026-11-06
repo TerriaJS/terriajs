@@ -617,6 +617,14 @@ export default class Leaflet extends GlobeOrMap {
     // No action necessary.
   }
 
+  zoomIn(): void {
+    this.map.zoomIn(1);
+  }
+
+  zoomOut(): void {
+    this.map.zoomOut(1);
+  }
+
   pickFromLocation(
     latLngHeight: LatLonHeight,
     providerCoords: ProviderCoordsMap,
