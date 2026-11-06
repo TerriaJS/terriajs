@@ -4,6 +4,7 @@ import { render } from "vitest-browser-react";
 import { page } from "vitest/browser";
 import { addDatasets } from "../../test/datasets";
 import { TILES } from "../../test/tiles";
+import { UISlotsProvider } from "../Slots";
 import { createTerria, waitForMap } from "../../test/terria";
 import { UserInterface } from "../UserInterface";
 
@@ -125,6 +126,19 @@ describe("UserInterface", () => {
         )
       )
       .toBe(true);
+  });
+
+  it("shows an app's own side panel in place of its default", async () => {
+    const { terria, viewState } = createTerria();
+    const screen = await render(
+      <UISlotsProvider slots={{ SidePanel: () => <p>Our catalogue</p> }}>
+        <UserInterface terria={terria} viewState={viewState} />
+      </UISlotsProvider>
+    );
+
+    await expect
+      .element(screen.getByRole("complementary").getByText("Our catalogue"))
+      .toBeVisible();
   });
 
   it("is styled by the design system", async () => {
