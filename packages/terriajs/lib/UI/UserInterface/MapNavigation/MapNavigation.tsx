@@ -1,5 +1,9 @@
+import { ButtonGroup } from "@terria/design-system";
 import { clsx } from "clsx";
 import type { ReactElement } from "react";
+import { MeasureReadout } from "../../MapTools/Measure/MeasureReadout";
+import { MeasureToggle } from "../../MapTools/Measure/MeasureToggle";
+import { MyLocationButton } from "../../MapTools/MyLocation/MyLocationButton";
 import { ZoomControls } from "../../MapTools/Zoom/ZoomControls";
 import "./MapNavigation.css";
 
@@ -8,8 +12,8 @@ type MapNavigationProps = {
 };
 
 /**
- * The controls beside the map, in the design's column, each its own feature:
- * zoom, for now
+ * The controls beside the map, in the design's column: zoom, my location, and
+ * the map's tools, each its own feature
  */
 const MapNavigation = ({ className }: MapNavigationProps): ReactElement => (
   <div
@@ -19,6 +23,15 @@ const MapNavigation = ({ className }: MapNavigationProps): ReactElement => (
     )}
   >
     <ZoomControls />
+    <MyLocationButton />
+    <ButtonGroup
+      orientation="vertical"
+      variant="secondary"
+      className="tjs-map-navigation__tools"
+    >
+      <MeasureToggle />
+    </ButtonGroup>
+    <MeasureReadout />
   </div>
 );
 
