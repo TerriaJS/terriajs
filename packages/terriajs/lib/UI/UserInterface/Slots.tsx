@@ -8,6 +8,7 @@ import {
   type ReactElement,
   type ReactNode
 } from "react";
+import type { MenuBarProps } from "./MenuBar/MenuBar";
 
 /** What fills the side panel. Nothing yet: the panel is empty for now */
 type SidePanelProps = Record<never, never>;
@@ -19,6 +20,8 @@ type SidePanelProps = Record<never, never>;
  */
 interface UISlots {
   SidePanel: ComponentType<SidePanelProps>;
+  /** Given the app's own items, from the entry's menuItems, as children */
+  MenuBar: ComponentType<MenuBarProps>;
 }
 
 // Only an app's replacements: each slot's default is given where it's rendered

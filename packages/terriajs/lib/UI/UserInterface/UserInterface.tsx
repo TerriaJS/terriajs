@@ -3,19 +3,22 @@ import "../layerOrder";
 import "./UserInterface.css";
 
 import { clsx } from "clsx";
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 import type Terria from "../../Models/Terria";
 import type ViewState from "../../ReactViewModels/ViewState";
 import { ViewStateProvider } from "../../ReactViewModels/ViewStateContext";
 import { MapView } from "../MapView/MapView";
 import { Splitter } from "../MapTools/Compare/Splitter";
 import { MapNavigation } from "./MapNavigation/MapNavigation";
+import { MenuBar } from "./MenuBar/MenuBar";
 import { Slot } from "./Slots";
 import { MapProgressBar } from "./MapProgressBar/MapProgressBar";
 
 type UserInterfaceProps = {
   terria: Terria;
   viewState: ViewState;
+  /** The app's own menu bar items, after TerriaJS's: links, menus, a user's avatar */
+  menuItems?: ReactNode;
   className?: string;
 };
 
@@ -30,6 +33,7 @@ const EmptySidePanel = (): null => null;
 const UserInterface = ({
   terria,
   viewState,
+  menuItems,
   className
 }: UserInterfaceProps): ReactElement => (
   <ViewStateProvider viewState={viewState}>
@@ -43,6 +47,9 @@ const UserInterface = ({
         <Slot name="SidePanel" defaultComponent={EmptySidePanel} />
       </aside>
       <div className="tjs-user-interface__controls tds-stack tds-flex-gap-2xl tds-items-end">
+        <Slot name="MenuBar" defaultComponent={MenuBar}>
+          {menuItems}
+        </Slot>
         <MapNavigation />
       </div>
     </div>
