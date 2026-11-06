@@ -64,6 +64,20 @@ describe("Leaflet Model", function () {
     document.body.removeChild(container);
   });
 
+  describe("zoomIn and zoomOut", function () {
+    it("zoom the map in one level", function () {
+      const zoomIn = spyOn(leaflet.map, "zoomIn");
+      leaflet.zoomIn();
+      expect(zoomIn).toHaveBeenCalledWith(1);
+    });
+
+    it("zoom the map out one level", function () {
+      const zoomOut = spyOn(leaflet.map, "zoomOut");
+      leaflet.zoomOut();
+      expect(zoomOut).toHaveBeenCalledWith(1);
+    });
+  });
+
   function initLeaflet() {}
 
   describe("should trigger a tileLoadProgressEvent", function () {

@@ -42,6 +42,10 @@ class NoViewer extends GlobeOrMap {
 
   notifyRepaintRequired(): void {}
 
+  zoomIn(): void {}
+
+  zoomOut(): void {}
+
   pickFromLocation(
     _latLngHeight: LatLonHeight,
     _providerCoords: ProviderCoordsMap,
