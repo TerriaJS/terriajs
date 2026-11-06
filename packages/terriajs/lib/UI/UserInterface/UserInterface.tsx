@@ -8,6 +8,7 @@ import type Terria from "../../Models/Terria";
 import type ViewState from "../../ReactViewModels/ViewState";
 import { ViewStateProvider } from "../../ReactViewModels/ViewStateContext";
 import { MapView } from "../MapView/MapView";
+import { Slot } from "./Slots";
 import { MapProgressBar } from "./MapProgressBar/MapProgressBar";
 
 type UserInterfaceProps = {
@@ -15,6 +16,9 @@ type UserInterfaceProps = {
   viewState: ViewState;
   className?: string;
 };
+
+// The side panel's default: empty until there's a side panel to show
+const EmptySidePanel = (): null => null;
 
 /**
  * The new user interface, built on the Terria design system: the map, with the
@@ -28,7 +32,9 @@ const UserInterface = ({
 }: UserInterfaceProps): ReactElement => (
   <ViewStateProvider viewState={viewState}>
     <div className={clsx("tjs-user-interface", className)}>
-      <aside className="tjs-user-interface__side-panel" />
+      <aside className="tjs-user-interface__side-panel">
+        <Slot name="SidePanel" defaultComponent={EmptySidePanel} />
+      </aside>
       <main className="tjs-user-interface__map">
         <MapView viewer={terria.mainViewer} />
         <MapProgressBar className="tjs-user-interface__map-progress" />
