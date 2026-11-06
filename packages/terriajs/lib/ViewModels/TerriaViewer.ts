@@ -183,7 +183,7 @@ export default class TerriaViewer {
 
   /**
    * The distance between two pixels at the bottom center of the screen.
-   * Set in lib/ReactViews/Map/Legend/DistanceLegend.jsx
+   * Set by the scale bar (lib/ViewModels/ScaleBar.ts) while it follows the map
    */
   @observable scale: number = 1;
 
