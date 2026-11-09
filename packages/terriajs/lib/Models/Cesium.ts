@@ -36,6 +36,7 @@ import KeyboardEventModifier from "terriajs-cesium/Source/Core/KeyboardEventModi
 import IntersectionTests from "terriajs-cesium/Source/Core/IntersectionTests";
 import CesiumMath from "terriajs-cesium/Source/Core/Math";
 import Matrix4 from "terriajs-cesium/Source/Core/Matrix4";
+import NearFarScalar from "terriajs-cesium/Source/Core/NearFarScalar";
 import PerspectiveFrustum from "terriajs-cesium/Source/Core/PerspectiveFrustum";
 import Ray from "terriajs-cesium/Source/Core/Ray";
 import Rectangle from "terriajs-cesium/Source/Core/Rectangle";
@@ -1988,7 +1989,8 @@ export default class Cesium extends GlobeOrMap {
       );
     }
 
-    layer.alpha = parts.alpha;
+    // The base map's opacity is applied as globe translucency instead
+    layer.alpha = item === this.terriaViewer.baseMap ? 1 : parts.alpha;
     layer.show = parts.show;
     return layer;
   }
@@ -2106,37 +2108,38 @@ export default class Cesium extends GlobeOrMap {
   }
 
   /**
-   * Adjust globe rendering settings so that the base map imagery remains
-   * visible (rather than being obscured by the opaque globe) when it is
-   * made translucent.
+   * Make the globe translucent near the camera by the base map's opacity,
+   * fading back to opaque further away, following Cesium's globe translucency
+   * Sandcastle. Translucency and the fade by distance are always on; the base
+   * map opacity slider sets the near alpha.
    *
-   * See https://community.cesium.com/t/how-to-set-the-transparency-of-imagery-layer-when-turning-on-globe-transparency/26387/3
+   * See https://sandcastle.cesium.com/?id=globe-translucency
    */
   private updateSceneOpacitySettings(opacityValue: number) {
-    const opacity =
-      opacityValue < 0
-        ? 0
-        : opacityValue > 1 || isNaN(opacityValue)
-          ? 1
-          : opacityValue;
+    const alpha = isNaN(opacityValue)
+      ? 1
+      : CesiumMath.clamp(opacityValue, 0, 1);
     const globe = this.scene.globe;
-    if (opacity < 1) {
-      globe.showGroundAtmosphere = false;
-      globe.undergroundColor = Color.BLACK.withAlpha(0);
-      globe.translucency.enabled = true;
-      globe.baseColor = Color.TRANSPARENT;
-    } else {
-      globe.showGroundAtmosphere = true;
-      globe.undergroundColor = Color.BLACK;
-      globe.translucency.enabled = false;
-      globe.baseColor = this.terria.progressiveLoading
-        ? GLOBE_BASE_COLOR
-        : Color.BLUE;
-    }
+    globe.baseColor = this.terria.progressiveLoading
+      ? GLOBE_BASE_COLOR
+      : Color.BLUE;
+    const translucency = globe.translucency;
+    translucency.enabled = true;
+    translucency.frontFaceAlphaByDistance = new NearFarScalar(
+      GLOBE_FADE_NEAR_DISTANCE,
+      alpha,
+      GLOBE_FADE_FAR_DISTANCE,
+      1.0
+    );
+    this.notifyRepaintRequired();
   }
 }
 
 const boundingSphereScratch = new BoundingSphere();
+
+/** Camera distances, in metres, over which the translucent globe fades back to opaque. */
+const GLOBE_FADE_NEAR_DISTANCE = 400.0;
+const GLOBE_FADE_FAR_DISTANCE = 800.0;
 
 /** Shown where the globe has no imagery yet; a dark neutral rather than Cesium's blue. */
 const GLOBE_BASE_COLOR = Color.fromCssColorString("#22364d");
