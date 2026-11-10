@@ -7,6 +7,7 @@ import { isElementShown } from "../../elements";
 import { HelpButton } from "../../Help/HelpButton";
 import { ShareButton } from "../../Sharing/ShareButton";
 import { StoryButton } from "../../Stories/StoryButton";
+import { ThemeButton } from "../Theme/ThemeButton";
 
 type MenuBarProps = {
   /** The app's own items, after the menu bar's: a link, a menu, a user's avatar */
@@ -33,6 +34,7 @@ const MenuBar = observer(
         <HelpButton />
         <StoryButton />
         <ShareButton />
+        <ThemeButton />
         {children}
       </nav>
     );
