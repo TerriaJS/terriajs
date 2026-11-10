@@ -22,12 +22,17 @@ import Rectangle from "terriajs-cesium/Source/Core/Rectangle";
 import CzmlDataSource from "terriajs-cesium/Source/DataSources/CzmlDataSource";
 import Cesium3DTileset from "terriajs-cesium/Source/Scene/Cesium3DTileset";
 import PrimitiveCollection from "terriajs-cesium/Source/Scene/PrimitiveCollection";
+import UrlTemplateImageryProvider from "terriajs-cesium/Source/Scene/UrlTemplateImageryProvider";
 import Scene from "terriajs-cesium/Source/Scene/Scene";
 import filterOutUndefined from "../../lib/Core/filterOutUndefined";
+import pollToPromise from "../../lib/Core/pollToPromise";
 import runLater from "../../lib/Core/runLater";
 import supportsWebGL from "../../lib/Core/supportsWebGL";
 import CatalogMemberMixin from "../../lib/ModelMixins/CatalogMemberMixin";
-import MappableMixin, { MapItem } from "../../lib/ModelMixins/MappableMixin";
+import MappableMixin, {
+  ImageryParts,
+  MapItem
+} from "../../lib/ModelMixins/MappableMixin";
 import CameraView from "../../lib/Models/CameraView";
 import Cesium3DTilesCatalogItem from "../../lib/Models/Catalog/CatalogItems/Cesium3DTilesCatalogItem";
 import CesiumTerrainCatalogItem from "../../lib/Models/Catalog/CatalogItems/CesiumTerrainCatalogItem";
@@ -1152,6 +1157,28 @@ describeIfSupported("Cesium Model", function () {
       baseMap.setTrait(CommonStrata.user, "opacity", -1);
       expect(fade().nearValue).toBe(0);
     });
+
+    it("draws the base map's imagery at full alpha and leaves other layers' opacity alone", async function () {
+      const overlay = new TestOpacityBaseMapItem(
+        "test-opacity-overlay",
+        terria
+      );
+      overlay.setTrait(CommonStrata.user, "opacity", 0.5);
+      baseMap.setTrait(CommonStrata.user, "opacity", 0.5);
+      await terriaViewer.setBaseMap(baseMap);
+      runInAction(() => viewerItems.set([overlay]));
+
+      const layerFor = (item: TestOpacityBaseMapItem) => {
+        const layers = cesium.scene.imageryLayers;
+        return range(layers.length)
+          .map((i) => layers.get(i))
+          .find((layer) => layer.imageryProvider === item.imageryProvider);
+      };
+      await pollToPromise(() => !!layerFor(baseMap) && !!layerFor(overlay), {});
+
+      expect(layerFor(baseMap)?.alpha).toBe(1);
+      expect(layerFor(overlay)?.alpha).toBe(0.5);
+    });
   });
 
   describe("picking a vector feature", function () {
@@ -1228,10 +1255,24 @@ class TestOpacityBaseMapItem extends MappableMixin(
     CreateModel(mixTraits(CatalogMemberTraits, MappableTraits, OpacityTraits))
   )
 ) {
+  private _imageryProvider: UrlTemplateImageryProvider | undefined;
+
   protected async forceLoadMapItems(): Promise<void> {}
 
+  get imageryProvider(): UrlTemplateImageryProvider {
+    this._imageryProvider ??= new UrlTemplateImageryProvider({
+      url: `${this.uniqueId}/{z}/{x}/{y}.png`
+    });
+    return this._imageryProvider;
+  }
+
   get mapItems(): MapItem[] {
-    return [];
+    return [
+      new ImageryParts({
+        imageryProvider: this.imageryProvider,
+        alpha: this.opacity
+      })
+    ];
   }
 }
 
