@@ -1113,9 +1113,9 @@ describeIfSupported("Cesium Model", function () {
       return cesium.scene.globe.translucency.frontFaceAlphaByDistance;
     }
 
-    it("keeps translucency and the fade by distance on with an opaque globe when there is no base map", function () {
+    it("leaves translucency off when there is no base map", function () {
       const globe = cesium.scene.globe;
-      expect(globe.translucency.enabled).toBe(true);
+      expect(globe.translucency.enabled).toBe(false);
       expect(globe.baseColor).toEqual(Color.BLUE);
       expect(fade().near).toBe(400);
       expect(fade().nearValue).toBe(1);
@@ -1128,6 +1128,7 @@ describeIfSupported("Cesium Model", function () {
       // workbench overlay layers), so this guards against that default
       // leaking into the globe's translucency.
       await terriaViewer.setBaseMap(baseMap);
+      expect(cesium.scene.globe.translucency.enabled).toBe(false);
       expect(fade().nearValue).toBe(1);
     });
 
@@ -1140,22 +1141,24 @@ describeIfSupported("Cesium Model", function () {
       expect(fade().farValue).toBe(1);
     });
 
-    it("follows the base map's opacity as it changes", async function () {
+    it("turns translucency off when opacity is set back to 1", async function () {
       baseMap.setTrait(CommonStrata.user, "opacity", 0.5);
       await terriaViewer.setBaseMap(baseMap);
 
       baseMap.setTrait(CommonStrata.user, "opacity", 1);
       expect(fade().nearValue).toBe(1);
-      expect(cesium.scene.globe.translucency.enabled).toBe(true);
+      expect(cesium.scene.globe.translucency.enabled).toBe(false);
     });
 
     it("clamps out-of-range opacity values", async function () {
       baseMap.setTrait(CommonStrata.user, "opacity", 5);
       await terriaViewer.setBaseMap(baseMap);
       expect(fade().nearValue).toBe(1);
+      expect(cesium.scene.globe.translucency.enabled).toBe(false);
 
       baseMap.setTrait(CommonStrata.user, "opacity", -1);
       expect(fade().nearValue).toBe(0);
+      expect(cesium.scene.globe.translucency.enabled).toBe(true);
     });
 
     it("draws the base map's imagery at full alpha and leaves other layers' opacity alone", async function () {
