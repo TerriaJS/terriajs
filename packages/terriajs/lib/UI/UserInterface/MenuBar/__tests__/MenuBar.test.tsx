@@ -31,7 +31,7 @@ const buttonNames = (
     .map((button) => button.textContent);
 
 describe("MenuBar", () => {
-  it("has display settings, help, story, and share and print", async () => {
+  it("has display settings, help, story, share and print, and the theme", async () => {
     const { screen } = await renderMenuBar();
 
     await expect
@@ -41,7 +41,8 @@ describe("MenuBar", () => {
       "Display settings",
       "Help",
       "Story",
-      "Share / Print"
+      "Share / Print",
+      "Dark"
     ]);
   });
 

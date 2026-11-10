@@ -2258,5 +2258,9 @@
     "buttonTitle": "See related maps",
     "panelHeading": "Related Maps",
     "panelText": "Clicking on a map below will open it in a separate window or tab."
+  },
+  "menuBar": {
+    "lightTheme": "Light",
+    "darkTheme": "Dark"
   }
 }
