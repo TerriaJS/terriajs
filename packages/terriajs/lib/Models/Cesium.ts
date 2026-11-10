@@ -2110,8 +2110,9 @@ export default class Cesium extends GlobeOrMap {
   /**
    * Make the globe translucent near the camera by the base map's opacity,
    * fading back to opaque further away, following Cesium's globe translucency
-   * Sandcastle. Translucency and the fade by distance are always on; the base
-   * map opacity slider sets the near alpha.
+   * Sandcastle. The base map opacity slider sets the near alpha. At full
+   * opacity translucency is turned off, so Cesium skips its translucent globe
+   * rendering.
    *
    * See https://sandcastle.cesium.com/?id=globe-translucency
    */
@@ -2124,7 +2125,7 @@ export default class Cesium extends GlobeOrMap {
       ? GLOBE_BASE_COLOR
       : Color.BLUE;
     const translucency = globe.translucency;
-    translucency.enabled = true;
+    translucency.enabled = alpha < 1;
     translucency.frontFaceAlphaByDistance = new NearFarScalar(
       GLOBE_FADE_NEAR_DISTANCE,
       alpha,
