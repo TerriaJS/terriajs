@@ -1102,6 +1102,12 @@ describeIfSupported("Cesium Model", function () {
     });
   });
 
+  it("puts the depth plane 100 m below the ellipsoid so shallow underground assets stay visible", function () {
+    // Cesium only takes the offset when the scene is created, and keeps it
+    // on a private field.
+    expect((cesium.scene as any)._depthPlane._ellipsoidOffset).toBe(-100);
+  });
+
   describe("base map opacity", function () {
     let baseMap: TestOpacityBaseMapItem;
 

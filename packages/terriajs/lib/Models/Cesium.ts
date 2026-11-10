@@ -242,7 +242,11 @@ export default class Cesium extends GlobeOrMap {
       scene3DOnly: true,
       shadows: true,
       useBrowserRecommendedResolution: !this.terria.useNativeResolution,
-      targetFrameRate: 30
+      targetFrameRate: 30,
+      // While the globe is opaque, Cesium's depth plane hides anything
+      // below it. By default it rises to the ellipsoid as the camera nears
+      // the ground, hiding tunnels and other underground assets.
+      depthPlaneEllipsoidOffset: GLOBE_DEPTH_PLANE_ELLIPSOID_OFFSET
     };
 
     // Workaround for Firefox bug with WebGL and printing:
@@ -509,11 +513,12 @@ export default class Cesium extends GlobeOrMap {
       this.scene.shadowMap.enabled = this.effectiveShadowsEnabled;
     });
 
+    this.updateSceneOpacitySettings(this.baseMapOpacity);
     this._disposeBaseMapOpacityReaction = reaction(
       () => this.baseMapOpacity,
-      () => this.updateSceneOpacitySettings(this.baseMapOpacity),
-      {
-        fireImmediately: true
+      (opacity) => {
+        this.updateSceneOpacitySettings(opacity);
+        this.notifyRepaintRequired();
       }
     );
   }
@@ -2132,11 +2137,13 @@ export default class Cesium extends GlobeOrMap {
       GLOBE_FADE_FAR_DISTANCE,
       1.0
     );
-    this.notifyRepaintRequired();
   }
 }
 
 const boundingSphereScratch = new BoundingSphere();
+
+/** Lowers Cesium's depth plane by twice this, so underground assets down to about 200 m stay visible. */
+const GLOBE_DEPTH_PLANE_ELLIPSOID_OFFSET = -100;
 
 /** Camera distances, in metres, over which the translucent globe fades back to opaque. */
 const GLOBE_FADE_NEAR_DISTANCE = 400.0;
