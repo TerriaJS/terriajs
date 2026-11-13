@@ -368,6 +368,7 @@ const SettingPanel: FC = observer(() => {
             )}
           </Box>
         </>
+        <BaseMapOpacitySlider />
         <>
           <Spacing bottom={2} />
           <Box column>
@@ -443,7 +444,6 @@ const SettingPanel: FC = observer(() => {
             </Box>
           </>
         )}
-        <BaseMapOpacitySlider />
       </Box>
     </MenuPanel>
   );

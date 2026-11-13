@@ -280,7 +280,7 @@
     "mapQuality": "Map Quality:",
     "qualityLabel": "Quality",
     "performanceLabel": "Performance",
-    "baseMapOpacity": "Base Map Opacity:",
+    "baseMapOpacity": "Base Map Transparency:",
     "lowPerformanceQualityNote": "Also disables shadows and reduces resolution to improve performance.",
     "baseMapStatus": {
       "requiresViewerMode": "⚠️ The selected base map can only be viewed in {{viewerMode}}"
