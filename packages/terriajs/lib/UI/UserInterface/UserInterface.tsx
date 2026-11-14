@@ -8,6 +8,7 @@ import type Terria from "../../Models/Terria";
 import type ViewState from "../../ReactViewModels/ViewState";
 import { ViewStateProvider } from "../../ReactViewModels/ViewStateContext";
 import { MapView } from "../MapView/MapView";
+import { Splitter } from "../MapTools/Compare/Splitter";
 import { MapNavigation } from "./MapNavigation/MapNavigation";
 import { Slot } from "./Slots";
 import { MapProgressBar } from "./MapProgressBar/MapProgressBar";
@@ -37,6 +38,7 @@ const UserInterface = ({
         <MapView viewer={terria.mainViewer} />
         <MapProgressBar className="tjs-user-interface__map-progress" />
       </main>
+      <Splitter />
       <aside className="tjs-user-interface__side-panel">
         <Slot name="SidePanel" defaultComponent={EmptySidePanel} />
       </aside>
