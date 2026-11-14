@@ -1,0 +1,59 @@
+@layer tjs.components {
+  /* Over the map, the same size; only the handle takes the pointer */
+  .tjs-splitter {
+    --_split-x: 0.5;
+    --_split-y: 0.5;
+    --_split-line-color: var(--terria-ds-text-foreground);
+
+    /* How far the line keeps from the map's sides; a layout over the map
+       sets the start to clear what covers it there */
+    --_splitter-inset-start: calc(var(--terria-ds-space-2xl) * 3);
+    --_splitter-inset-end: calc(var(--terria-ds-space-2xl) * 3);
+
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  /* Where the handle can go: clear of the sides, and the middle 60% of the
+     height, away from the controls at the top and bottom */
+  .tjs-splitter__track {
+    position: absolute;
+    inset-block: calc(100% / 5);
+    inset-inline: var(--_splitter-inset-start) var(--_splitter-inset-end);
+  }
+
+  .tjs-splitter__line {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--_split-x) * 100%);
+    inline-size: var(--terria-ds-border-width-default);
+    background-color: var(--_split-line-color);
+  }
+
+  .tjs-splitter__handle {
+    position: absolute;
+    inset-inline-start: calc(var(--_split-x) * 100%);
+    inset-block-start: calc(var(--_split-y) * 100%);
+    display: grid;
+    place-items: center;
+    inline-size: var(--terria-ds-dimensions-spacing-9);
+    block-size: var(--terria-ds-dimensions-spacing-9);
+    translate: -50% -50%;
+    border: var(--terria-ds-border-width-default) solid
+      var(--terria-ds-border-color-default);
+    border-radius: var(--terria-ds-radius-full);
+    color: var(--terria-ds-neutral-foreground);
+    background-color: var(--terria-ds-neutral);
+    cursor: ew-resize;
+    pointer-events: auto;
+    touch-action: none;
+  }
+
+  /* The design system's focus ring, as its buttons draw it */
+  .tjs-splitter__handle:focus-visible {
+    box-shadow: var(--terria-ds-shadow-focus-ring);
+    outline: var(--terria-ds-focus-ring-width) solid transparent;
+    outline-offset: var(--terria-ds-focus-ring-offset);
+  }
+}
