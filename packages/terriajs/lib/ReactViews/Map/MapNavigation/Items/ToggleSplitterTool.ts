@@ -3,9 +3,14 @@ import ViewerMode from "../../../../Models/ViewerMode";
 import ViewState from "../../../../ReactViewModels/ViewState";
 import Icon from "../../../../Styled/Icon";
 import MapNavigationItemController from "../../../../ViewModels/MapNavigation/MapNavigationItemController";
+import {
+  SPLITTER_TOOL_ID,
+  isSplitterDisabled,
+  setSplitterShown
+} from "../../../../ViewModels/MapNavigation/splitter";
 
 export class ToggleSplitterController extends MapNavigationItemController {
-  static id = "split-tool";
+  static id = SPLITTER_TOOL_ID;
 
   constructor(private viewState: ViewState) {
     super();
@@ -30,9 +35,7 @@ export class ToggleSplitterController extends MapNavigationItemController {
 
   @computed
   get disabled() {
-    const toolIsDifference =
-      this.viewState.currentTool?.toolName === "Difference";
-    return this.viewState.isToolOpen && toolIsDifference;
+    return isSplitterDisabled(this.viewState);
   }
 
   @computed
@@ -42,13 +45,13 @@ export class ToggleSplitterController extends MapNavigationItemController {
 
   @action
   activate() {
-    this.viewState.terria.showSplitter = true;
+    setSplitterShown(this.viewState.terria, true);
     super.activate();
   }
 
   @action
   deactivate() {
-    this.viewState.terria.showSplitter = false;
+    setSplitterShown(this.viewState.terria, false);
     super.deactivate();
   }
 }
