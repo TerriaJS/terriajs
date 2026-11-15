@@ -29,7 +29,9 @@ export const createTerria = (
  * viewer, or look for the map's layers, only once this resolves
  */
 export const waitForMap = async (terria: Terria): Promise<void> => {
+  // A file's first map waits for its engine's code to load, slowly while
+  // other test files load theirs too
   await expect
-    .poll(() => terria.currentViewer.type.toLowerCase())
+    .poll(() => terria.currentViewer.type.toLowerCase(), { timeout: 10_000 })
     .toBe(terria.mainViewer.viewerMode);
 };
