@@ -1,4 +1,7 @@
+import { http, HttpResponse } from "msw";
+import Proj4Definitions from "../../lib/Map/Vector/Proj4Definitions";
 import Reproject from "../../lib/Map/Vector/Reproject";
+import { worker } from "../mocks/browser";
 
 describe("Reproject", function () {
   it("function crsStringToCode translates CRS strings to Proj4 codes", function () {
@@ -33,5 +36,46 @@ describe("Reproject", function () {
     );
     expect(result?.[0]).toBeCloseTo(11.965261850080005, 8);
     expect(result?.[1]).toBeCloseTo(57.70450563701629, 8);
+  });
+
+  describe("checkProjection", function () {
+    const BASE = "http://example.com/proj4def/";
+
+    afterEach(function () {
+      delete Proj4Definitions["EPSG:999101"];
+      delete Proj4Definitions["EPSG:999102"];
+    });
+
+    it("stores a definition the lookup answers with", async function () {
+      worker.use(
+        http.get(
+          `${BASE}EPSG:999101`,
+          () => new HttpResponse("+proj=utm +zone=32 +ellps=GRS80 +units=m")
+        )
+      );
+
+      expect(await Reproject.checkProjection(BASE, "EPSG:999101")).toBe(true);
+      expect(Proj4Definitions["EPSG:999101"]).toBe(
+        "+proj=utm +zone=32 +ellps=GRS80 +units=m"
+      );
+    });
+
+    it("doesn't store an answer that isn't a projection, such as an HTML page", async function () {
+      worker.use(
+        http.get(
+          `${BASE}EPSG:999102`,
+          () =>
+            new HttpResponse(
+              "<!DOCTYPE html><html><body>Not here</body></html>",
+              {
+                headers: { "Content-Type": "text/html" }
+              }
+            )
+        )
+      );
+
+      expect(await Reproject.checkProjection(BASE, "EPSG:999102")).toBe(false);
+      expect(Proj4Definitions["EPSG:999102"]).toBeUndefined();
+    });
   });
 });
