@@ -920,6 +920,45 @@ describe("ArcGisFeatureServerCatalogItem", function () {
         }
       });
 
+      it("fetch tile - sends the JSON query parameters with encoded braces", async function () {
+        runInAction(() => {
+          item.setTrait(CommonStrata.definition, "url", featureServerUrlTiled);
+        });
+
+        const requestUrls: string[] = [];
+        worker.use(
+          http.get(
+            "http://example.com/arcgis/rest/services/tiled/FeatureServer/0/query/",
+            ({ request }) => {
+              requestUrls.push(request.url);
+              return new HttpResponse(tilePbfBuffer, {
+                headers: { "Content-Type": "application/x-protobuf" }
+              });
+            }
+          )
+        );
+
+        await item.loadMapItems();
+
+        const mapItem = item.mapItems[0];
+        expect("imageryProvider" in mapItem).toBeTruthy();
+        if ("imageryProvider" in mapItem) {
+          const source = (mapItem.imageryProvider as ProtomapsImageryProvider)
+            .source as ProtomapsArcGisPbfSource;
+
+          await source.get({ x: 241014, y: 157088, z: 18 }, 256);
+        }
+
+        expect(requestUrls.length).toBeGreaterThan(0);
+        // Some servers answer 400 to raw braces in the query string
+        expect(requestUrls[0]).not.toContain("{");
+        expect(requestUrls[0]).not.toContain("}");
+        const geometry = new URL(requestUrls[0]).searchParams.get("geometry");
+        expect(JSON.parse(geometry ?? "null").xmin).toEqual(
+          jasmine.any(Number)
+        );
+      });
+
       it("fetch tile - with token", async function () {
         runInAction(() => {
           item.setTrait(CommonStrata.definition, "url", featureServerUrlTiled);
@@ -1027,6 +1066,49 @@ describe("ArcGisFeatureServerCatalogItem", function () {
           expect(features?.[1].props.OBJECTID).toEqual(1003937);
           expect(features?.[1].geomType).toEqual(GeomType.Polygon);
         }
+      });
+
+      it("pick feature - sends the JSON geometry with encoded braces", async function () {
+        runInAction(() => {
+          item.setTrait(CommonStrata.definition, "url", featureServerUrlTiled);
+        });
+
+        const requestUrls: string[] = [];
+        worker.use(
+          http.get(
+            "http://example.com/arcgis/rest/services/tiled/FeatureServer/0/query/query",
+            ({ request }) => {
+              requestUrls.push(request.url);
+              return HttpResponse.json(featurePickGeojson);
+            }
+          )
+        );
+
+        await item.loadMapItems();
+
+        const mapItem = item.mapItems[0];
+        expect("imageryProvider" in mapItem).toBeTruthy();
+        if ("imageryProvider" in mapItem) {
+          const source = (mapItem.imageryProvider as ProtomapsImageryProvider)
+            .source as ProtomapsArcGisPbfSource;
+
+          const pickedFeatures = await source.pickFeatures(
+            0,
+            0,
+            18,
+            2.635084429672604,
+            -0.5866868013895533
+          );
+          expect(pickedFeatures?.length).toEqual(1);
+        }
+
+        expect(requestUrls.length).toEqual(1);
+        expect(requestUrls[0]).not.toContain("{");
+        expect(requestUrls[0]).not.toContain("}");
+        const geometry = new URL(requestUrls[0]).searchParams.get("geometry");
+        expect(JSON.parse(geometry ?? "null").spatialReference.wkid).toEqual(
+          4326
+        );
       });
 
       it("pick feature", async function () {

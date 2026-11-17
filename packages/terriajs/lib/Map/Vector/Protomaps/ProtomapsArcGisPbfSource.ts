@@ -25,6 +25,23 @@ import {
   geomTypeMap
 } from "./ProtomapsGeojsonSource";
 
+/**
+ * JSON query parameters as Resource template values. Cesium turns `%7B`/`%7D`
+ * in a query string back into braces (they mark its template placeholders),
+ * and some servers answer 400 to raw braces. Template values are encoded, so
+ * a parameter set to `"{name}"` goes out as `%7B…%7D`.
+ */
+function arcGisJsonParameters(
+  parameters: Record<string, object>
+): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(parameters).map(([name, value]) => [
+      name,
+      JSON.stringify(value)
+    ])
+  );
+}
+
 interface ArcGisPbfSourceOptions {
   url: string;
   token?: string;
@@ -112,12 +129,22 @@ export class ProtomapsArcGisPbfSource implements TileSource {
       const tileResource = this.baseResource.getDerivedResource({
         // Not sure how to handle request here - as we are making multiple requests
         // request: request
+        templateValues: arcGisJsonParameters({
+          geometry: tileExtentWithBuffer,
+          quantizationParameters: {
+            extent: tileExtentWithBuffer,
+            spatialReference: { wkid: 102100, latestWkid: 3857 },
+            mode: "view",
+            originPosition: "upperLeft",
+            tolerance: nativePixelSize
+          }
+        })
       });
       tileResource.setQueryParameters({
         f: "pbf",
         resultType: "tile",
         inSR: "102100",
-        geometry: JSON.stringify(tileExtentWithBuffer),
+        geometry: "{geometry}",
         geometryType: "esriGeometryEnvelope",
         outFields: Array.from(
           new Set([this.objectIdField, ...this.outFields])
@@ -135,13 +162,7 @@ export class ProtomapsArcGisPbfSource implements TileSource {
 
       if (this.supportsQuantization) {
         tileResource.setQueryParameters({
-          quantizationParameters: JSON.stringify({
-            extent: tileExtentWithBuffer,
-            spatialReference: { wkid: 102100, latestWkid: 3857 },
-            mode: "view",
-            originPosition: "upperLeft",
-            tolerance: nativePixelSize
-          })
+          quantizationParameters: "{quantizationParameters}"
         });
       }
 
@@ -205,7 +226,14 @@ export class ProtomapsArcGisPbfSource implements TileSource {
     const features: ImageryLayerFeatureInfo[] = [];
 
     const pickFeatureResource = this.baseResource.getDerivedResource({
-      url: "query"
+      url: "query",
+      templateValues: arcGisJsonParameters({
+        geometry: {
+          x: CesiumMath.toDegrees(longitude),
+          y: CesiumMath.toDegrees(latitude),
+          spatialReference: { wkid: 4326 }
+        }
+      })
     });
 
     // Get rough meters per pixel (at equator) for given zoom level
@@ -215,11 +243,7 @@ export class ProtomapsArcGisPbfSource implements TileSource {
       f: "geojson",
       sr: "4326", // Fetch in WGS84
       geometryType: "esriGeometryPoint",
-      geometry: JSON.stringify({
-        x: CesiumMath.toDegrees(longitude),
-        y: CesiumMath.toDegrees(latitude),
-        spatialReference: { wkid: 4326 }
-      }),
+      geometry: "{geometry}",
       outFields: "*",
       // We don't need geometry in response, as we will create a "highlight imagery provider" for the feature, that uses the same ArcGisPbfSource
       returnGeometry: false,
