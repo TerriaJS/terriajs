@@ -20,6 +20,7 @@
 - The workbench's Export data control ignores clicks while an export is still running, and the standalone button is disabled until it finishes.
 - A CSV item made from `csvString` now exports with a `.csv` extension.
 - The workbench's Export data control, in the menu and in the menu's place, now shows an arrow out of a tray (`Icon.GLYPHS.arrowUpTray`, from Heroicons) instead of the upload icon.
+- `Reproject.checkProjection` now only stores a definition from `proj4ServiceBaseUrl` that proj4 can read. A lookup that answered with anything else (an HTML page, an error message) was stored as the projection, and converting with it then failed.
 - Location errors from the My Location button (blocked, unavailable, timed out, unsupported) now show as non-blocking toasts with a clearer title and message, instead of a modal. A toast's "See details" link now only shows when the full error has more to show than the toast does.
 - Fixed an unhandled promise rejection when a canvas-drawn imagery tile (for example a Protomaps tile below its minimum zoom) fails in 2D. `ImageryProviderLeafletGridLayer` now reports the failure to Leaflet as a tile error.
 - The 3D map now pans with the arrow keys and W A S D once it has focus (click the map, or Tab to it). Panning keeps the view direction and height; Shift moves further, and steps scale with the camera's height above the ground. Keys typed into a field never move the map. The 2D map also pans with W A S D, and pedestrian mode also moves with the arrow keys. The compass help (?) panel describes the keyboard controls.

@@ -93,6 +93,13 @@ export default {
     const url = new urijs(proj4ServiceBaseUrl).segment(code).toString();
     return loadText(url)
       .then(function (proj4Text: string) {
+        // A server that answers with something else (an HTML page, an error
+        // message) would otherwise be stored as the projection.
+        try {
+          proj4.Proj(proj4Text);
+        } catch {
+          return false;
+        }
         Proj4Definitions[code] = proj4Text;
         console.log("Added new string for", code, "=", proj4Text);
         return true;
