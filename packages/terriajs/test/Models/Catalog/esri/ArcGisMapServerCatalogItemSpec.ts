@@ -3,7 +3,9 @@ import { configure, runInAction, when } from "mobx";
 import { http, HttpResponse } from "msw";
 import WebMercatorTilingScheme from "terriajs-cesium/Source/Core/WebMercatorTilingScheme";
 import ArcGisMapServerImageryProvider from "terriajs-cesium/Source/Scene/ArcGisMapServerImageryProvider";
-import ArcGisMapServerCatalogItem from "../../../../lib/Models/Catalog/Esri/ArcGisMapServerCatalogItem";
+import ArcGisMapServerCatalogItem, {
+  getRectangleFromLayer
+} from "../../../../lib/Models/Catalog/Esri/ArcGisMapServerCatalogItem";
 import Terria from "../../../../lib/Models/Terria";
 import CommonStrata from "./../../../../lib/Models/Definition/CommonStrata";
 import { worker } from "../../../mocks/browser";
@@ -1095,3 +1097,33 @@ describe("ArcGisMapServerCatalogItem", function () {
 const digits4 = Math.pow(10, 4);
 const round4 = (num: number | undefined) =>
   num !== undefined ? Math.floor(num * digits4) / digits4 : undefined;
+
+describe("getRectangleFromLayer", function () {
+  const inDegrees = (xmin: number, xmax: number, ymin = -40, ymax = -30) => ({
+    xmin,
+    ymin,
+    xmax,
+    ymax,
+    spatialReference: { wkid: 4326 }
+  });
+  const merged = (...extents: ReturnType<typeof inDegrees>[]) => {
+    const rectangle = {
+      west: Infinity,
+      south: Infinity,
+      east: -Infinity,
+      north: -Infinity
+    };
+    extents.forEach((extent) => getRectangleFromLayer(extent, rectangle));
+    return rectangle;
+  };
+
+  it("leaves out a layer with an empty extent", function () {
+    const nan = "NaN" as unknown as number;
+    expect(merged(inDegrees(140, 150), inDegrees(nan, nan, nan, nan))).toEqual({
+      west: 140,
+      south: -40,
+      east: 150,
+      north: -30
+    });
+  });
+});

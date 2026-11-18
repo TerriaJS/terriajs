@@ -1,13 +1,12 @@
 import i18next from "i18next";
 import { computed, makeObservable } from "mobx";
 import moment from "moment";
-import proj4 from "proj4";
 import URI from "urijs";
 import createDiscreteTimesFromIsoSegments from "../../../Core/createDiscreteTimes";
 import isDefined from "../../../Core/isDefined";
 import loadJson from "../../../Core/loadJson";
 import replaceUnderscores from "../../../Core/replaceUnderscores";
-import Proj4Definitions from "../../../Map/Vector/Proj4Definitions";
+import Reproject from "../../../Map/Vector/Reproject";
 import { hasUnsupportedStylesForProtomaps } from "../../../Map/Vector/Protomaps/tableStyleToProtomaps";
 import { DiscreteTimeAsJS } from "../../../ModelMixins/DiscretelyTimeVaryingMixin";
 import ArcGisFeatureServerCatalogItemTraits from "../../../Traits/TraitsClasses/ArcGisFeatureServerCatalogItemTraits";
@@ -36,6 +35,8 @@ import StratumOrder from "../../Definition/StratumOrder";
 import getToken from "../../getToken";
 import proxyCatalogItemUrl from "../proxyCatalogItemUrl";
 import ArcGisFeatureServerCatalogItem from "./ArcGisFeatureServerCatalogItem";
+import { Extent } from "./ArcGisInterfaces";
+import { esriExtentToRectangle } from "./esriExtentToRectangle";
 import { esriStyleToTableStyle } from "./esriStyleToTableStyle";
 
 type EsriStyleTypes =
@@ -257,19 +258,6 @@ interface Field {
   modelName?: string;
 }
 
-interface SpatialReference {
-  wkid?: string;
-  latestWkid?: string;
-}
-
-interface Extent {
-  xmin: number;
-  ymin: number;
-  xmax: number;
-  ymax: number;
-  spatialReference?: SpatialReference;
-}
-
 export class ArcGisFeatureServerStratum extends LoadableStratum(
   ArcGisFeatureServerCatalogItemTraits
 ) {
@@ -311,6 +299,25 @@ export class ArcGisFeatureServerStratum extends LoadableStratum(
 
     const metaUrl = buildMetadataUrl(item, token);
     const featureServer: FeatureServer = await loadJson(metaUrl);
+
+    // Look up a projection Terria doesn't ship, as a MapServer does, so the
+    // layer's extent can still be converted to a rectangle
+    const proj4ServiceBaseUrl =
+      item.terria.configParameters.proj4ServiceBaseUrl;
+    const spatialReference = featureServer.extent?.spatialReference;
+    if (proj4ServiceBaseUrl) {
+      for (const code of [
+        spatialReference?.latestWkid,
+        spatialReference?.wkid
+      ]) {
+        if (
+          isDefined(code) &&
+          (await Reproject.checkProjection(proj4ServiceBaseUrl, `EPSG:${code}`))
+        ) {
+          break;
+        }
+      }
+    }
 
     // Tiles only hold the features in view, so get the time steps from the server
     const startTimeField = featureServer.timeInfo?.startTimeField;
@@ -377,40 +384,10 @@ export class ArcGisFeatureServerStratum extends LoadableStratum(
 
   @computed get rectangle(): StratumFromTraits<RectangleTraits> | undefined {
     const extent = this._featureServer?.extent;
-    const wkidCode =
-      extent?.spatialReference?.latestWkid ?? extent?.spatialReference?.wkid;
-
-    if (isDefined(extent) && isDefined(wkidCode)) {
-      const wkid = "EPSG:" + wkidCode;
-      if (!isDefined(Proj4Definitions[wkid])) {
-        return undefined;
-      }
-
-      const source = Proj4Definitions[wkid];
-      const dest = "EPSG:4326";
-
-      // Web Mercator x beyond the edge of the world would wrap round, eg an extent
-      // ending just past 180° would end at -179.99°
-      const clampX = isWebMercator(source)
-        ? (x: number) =>
-            Math.max(-WEB_MERCATOR_MAX_X, Math.min(WEB_MERCATOR_MAX_X, x))
-        : (x: number) => x;
-
-      let p = proj4(source, dest, [clampX(extent.xmin), extent.ymin]);
-
-      const west = p[0];
-      const south = p[1];
-
-      p = proj4(source, dest, [clampX(extent.xmax), extent.ymax]);
-
-      const east = p[0];
-      const north = p[1];
-
-      const rectangle = { west: west, south: south, east: east, north: north };
-      return createStratumInstance(RectangleTraits, rectangle);
-    }
-
-    return undefined;
+    const rectangle = extent ? esriExtentToRectangle(extent) : undefined;
+    return rectangle
+      ? createStratumInstance(RectangleTraits, rectangle)
+      : undefined;
   }
 
   @computed get info() {
@@ -806,14 +783,6 @@ function buildMetadataUrl(
     url.addQuery("token", token);
   }
   return proxyCatalogItemUrl(catalogItem, url.toString());
-}
-
-/** Web Mercator x at ±180° */
-const WEB_MERCATOR_MAX_X = 20037508.342789244;
-
-/** Whether a `Proj4Definitions` value is Web Mercator (wkid 3857, and 102100 which maps to it) */
-function isWebMercator(proj4Definition: string) {
-  return proj4Definition === "EPSG:3857" || proj4Definition === "EPSG:900913";
 }
 
 function supportsPbfTiles(featureServer: FeatureServer) {

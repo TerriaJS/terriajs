@@ -13,7 +13,9 @@ import {
 } from "../../../../lib/ModelMixins/MappableMixin";
 import ArcGisFeatureServerCatalogItem from "../../../../lib/Models/Catalog/Esri/ArcGisFeatureServerCatalogItem";
 import { convertEsriPointSizeToPixels } from "../../../../lib/Models/Catalog/Esri/esriStyleToTableStyle";
+import { ConfigStrata } from "../../../../lib/Models/Config/ConfigStrata";
 import CommonStrata from "../../../../lib/Models/Definition/CommonStrata";
+import Proj4Definitions from "../../../../lib/Map/Vector/Proj4Definitions";
 import createStratumInstance from "../../../../lib/Models/Definition/createStratumInstance";
 import Terria from "../../../../lib/Models/Terria";
 import TableColumnType from "../../../../lib/Table/TableColumnType";
@@ -263,6 +265,51 @@ describe("ArcGisFeatureServerCatalogItem", function () {
     expect(item.rectangle.east).toBeCloseTo(180, 4);
     expect(item.rectangle.south).toBeCloseTo(16.97, 2);
     expect(item.rectangle.north).toBeCloseTo(66.83, 2);
+  });
+
+  it("looks up a projection Terria doesn't ship, so the layer still gets a rectangle", async function () {
+    // BC Albers, as the British Columbia parks layer reports its extent.
+    // Terria has no definition for it, so it has to be asked for.
+    const proj4def = "https://proj4.example.com/proj4def/";
+    let asked = 0;
+    worker.use(
+      http.get(featureServerUrlTiled, () =>
+        HttpResponse.json({
+          ...tiledActVegMapJson,
+          extent: {
+            xmin: 273366.5335,
+            ymin: 366817.7137,
+            xmax: 1870586.7612,
+            ymax: 1735720.7321,
+            spatialReference: { wkid: 102190, latestWkid: 3005 }
+          }
+        })
+      ),
+      http.get(`${proj4def}EPSG:3005`, () => {
+        asked++;
+        return HttpResponse.text(
+          "+proj=aea +lat_0=45 +lon_0=-126 +lat_1=50 +lat_2=58.5 +x_0=1000000 +y_0=0 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs"
+        );
+      })
+    );
+    runInAction(() => {
+      terria.configParameters.update(ConfigStrata.definition, {
+        proj4ServiceBaseUrl: proj4def
+      });
+      item.setTrait(CommonStrata.definition, "url", featureServerUrlTiled);
+    });
+    try {
+      await item.loadMetadata();
+
+      expect(asked).toBe(1);
+      // Over British Columbia, from the box's corners
+      expect(item.rectangle.west).toBeCloseTo(-139.06, 2);
+      expect(item.rectangle.south).toBeCloseTo(47.67, 2);
+      expect(item.rectangle.east).toBeCloseTo(-110.43, 2);
+      expect(item.rectangle.north).toBeCloseTo(60.6, 2);
+    } finally {
+      delete Proj4Definitions["EPSG:3005"];
+    }
   });
 
   describe("after loading metadata - layer with min/max extent", function () {
