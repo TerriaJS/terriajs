@@ -8,6 +8,7 @@ interface DocumentInfo {
 interface SpatialReference {
   wkid?: number;
   latestWkid?: number;
+  wkt?: string;
 }
 
 export interface Extent {

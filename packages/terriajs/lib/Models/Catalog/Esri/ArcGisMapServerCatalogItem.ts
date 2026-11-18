@@ -42,7 +42,7 @@ import TimeStepTransition from "../../TimeStepTransition";
 import proxyCatalogItemUrl from "../proxyCatalogItemUrl";
 import MinMaxLevelMixin from "./../../../ModelMixins/MinMaxLevelMixin";
 import { Extent, Layer, Legends, MapServer } from "./ArcGisInterfaces";
-import proj4 from "proj4";
+import { esriExtentToRectangle } from "./esriExtentToRectangle";
 
 class MapServerStratum extends LoadableStratum(
   ArcGisMapServerCatalogItemTraits
@@ -683,39 +683,31 @@ export function getRectangleFromLayer(
   extent: Extent,
   rectangle: RectangleCoordinates
 ) {
-  const wkidCode =
-    extent?.spatialReference?.latestWkid ?? extent?.spatialReference?.wkid;
-
-  if (isDefined(extent) && isDefined(wkidCode)) {
-    if (wkidCode === 4326) {
-      return updateBbox(extent, rectangle);
+  const projected = isDefined(extent)
+    ? esriExtentToRectangle(extent)
+    : undefined;
+  if (!projected) {
+    const wkid =
+      extent?.spatialReference?.latestWkid ?? extent?.spatialReference?.wkid;
+    if (
+      isDefined(wkid) &&
+      !extent?.spatialReference?.wkt &&
+      !isDefined(Proj4Definitions["EPSG:" + wkid])
+    ) {
+      console.warn("No Proj4 definition for EPSG:" + wkid);
     }
-
-    const wkid = "EPSG:" + wkidCode;
-
-    if (!isDefined(Proj4Definitions[wkid])) {
-      console.warn("No Proj4 definition for " + wkid);
-      return;
-    }
-
-    const source = Proj4Definitions[wkid];
-    const dest = "EPSG:4326";
-
-    let p = proj4(source, dest, [extent.xmin, extent.ymin]);
-
-    const west = p[0];
-    const south = p[1];
-
-    p = proj4(source, dest, [extent.xmax, extent.ymax]);
-
-    const east = p[0];
-    const north = p[1];
-
-    return updateBbox(
-      { xmin: west, ymin: south, xmax: east, ymax: north },
-      rectangle
-    );
+    return;
   }
+
+  return updateBbox(
+    {
+      xmin: projected.west,
+      ymin: projected.south,
+      xmax: projected.east,
+      ymax: projected.north
+    },
+    rectangle
+  );
 }
 
 function getRectangleFromLayers(

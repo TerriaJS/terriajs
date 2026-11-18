@@ -258,10 +258,10 @@ describe("ArcGisImageServer", function () {
     it("sets basic traits", function () {
       expect(imageServerItem.name).toBe("Some name");
       expect(imageServerItem.description).toBe("Some description");
-      expect(imageServerItem.rectangle.east).toBe(179.6875);
-      expect(imageServerItem.rectangle.north).toBe(90.25);
-      expect(imageServerItem.rectangle.west).toBe(-180.3125);
-      expect(imageServerItem.rectangle.south).toBe(-90.25);
+      expect(imageServerItem.rectangle.east).toBe(180);
+      expect(imageServerItem.rectangle.north).toBe(90);
+      expect(imageServerItem.rectangle.west).toBe(-180);
+      expect(imageServerItem.rectangle.south).toBe(-90);
       expect(imageServerItem.attribution).toBe("Some copyright");
       expect(imageServerItem.maximumScale).toBe(0);
       expect(imageServerItem.maximumLevel).toBeUndefined();
