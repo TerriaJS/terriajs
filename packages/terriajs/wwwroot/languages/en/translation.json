@@ -277,10 +277,10 @@
     "baseMap": "Basemap",
     "imageOptimisation": "Image Optimisation",
     "nativeResolutionHeader": "Use native device resolution",
-    "mapQuality": "Map Quality:",
+    "mapQuality": "Map Quality",
     "qualityLabel": "Quality",
     "performanceLabel": "Performance",
-    "baseMapOpacity": "Basemap Transparency:",
+    "baseMapOpacity": "Basemap Transparency",
     "lowPerformanceQualityNote": "Also disables shadows and reduces resolution to improve performance.",
     "baseMapStatus": {
       "requiresViewerMode": "⚠️ The selected basemap can only be viewed in {{viewerMode}}"
