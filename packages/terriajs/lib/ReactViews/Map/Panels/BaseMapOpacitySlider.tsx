@@ -12,10 +12,12 @@ import Text from "../../../Styled/Text";
 import { useViewState } from "../../Context";
 
 /**
- * Slider for controlling the opacity of the current base map, shown in the
- * map settings panel. Renders nothing if the base map doesn't support
- * opacity, opts out of the control via `disableOpacityControl`, or the
- * `disableBaseMapOpacityControl` config parameter is set.
+ * Slider for controlling the transparency of the current base map, shown in
+ * the map settings panel. It sets the base map's `opacity` trait, inverted so
+ * that dragging right makes the base map more see-through. Renders nothing if
+ * the base map doesn't support opacity, opts out of the control via
+ * `disableOpacityControl`, or the `disableBaseMapOpacityControl` config
+ * parameter is set.
  */
 const BaseMapOpacitySlider: FC = observer(() => {
   const { t } = useTranslation();
@@ -32,9 +34,13 @@ const BaseMapOpacitySlider: FC = observer(() => {
     return null;
   }
 
-  const changeOpacity = (value: number) => {
+  const changeTransparency = (transparency: number) => {
     runInAction(() => {
-      baseMap.setTrait(CommonStrata.user, "opacity", value / 100.0);
+      baseMap.setTrait(
+        CommonStrata.user,
+        "opacity",
+        (100 - transparency) / 100
+      );
     });
   };
 
@@ -49,8 +55,8 @@ const BaseMapOpacitySlider: FC = observer(() => {
           <Slider
             min={0}
             max={100}
-            value={(baseMap.opacity * 100) | 0}
-            onChange={changeOpacity}
+            value={100 - Math.round(baseMap.opacity * 100)}
+            onChange={changeTransparency}
             css={`
               margin: 0 10px;
               margin-top: 5px;
