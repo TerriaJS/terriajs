@@ -156,7 +156,7 @@ const SettingPanel: FC = observer(() => {
     }
   );
 
-  const toggleDepthTestAgainstTerrainEnabled = action(
+  const toggleShowUnderground = action(
     (event: ChangeEvent<HTMLInputElement>) => {
       event.stopPropagation();
       terria.depthTestAgainstTerrainEnabled =
@@ -213,13 +213,11 @@ const SettingPanel: FC = observer(() => {
     terria.currentViewer.scene &&
     terria.currentViewer.scene.globe;
 
-  const supportsDepthTestAgainstTerrain = isCesiumWithTerrain;
-  const depthTestAgainstTerrainEnabled =
-    supportsDepthTestAgainstTerrain && terria.depthTestAgainstTerrainEnabled;
-
-  const depthTestAgainstTerrainLabel = depthTestAgainstTerrainEnabled
-    ? t(($) => $.settingPanel.terrain.showUndergroundFeatures)
-    : t(($) => $.settingPanel.terrain.hideUndergroundFeatures);
+  const showUnderground =
+    !!isCesiumWithTerrain && !terria.depthTestAgainstTerrainEnabled;
+  const showUndergroundHelp = t(
+    ($) => $.settingPanel.terrain.showUndergroundHelp
+  );
 
   if (
     terria.configParameters.useCesiumIonTerrain ||
@@ -280,6 +278,26 @@ const SettingPanel: FC = observer(() => {
             </SettingsButton>
           ))}
         </FlexGrid>
+        {!!isCesiumWithTerrain && (
+          <>
+            <Spacing bottom={2} />
+            <Checkbox
+              textProps={{ small: true }}
+              id="showUnderground"
+              title={showUndergroundHelp}
+              isChecked={showUnderground}
+              onChange={toggleShowUnderground}
+            >
+              <TextSpan>
+                {t(($) => $.settingPanel.terrain.showUnderground)}
+              </TextSpan>
+            </Checkbox>
+            <Spacing bottom={1} />
+            <Text mini textLightDimmed>
+              {showUndergroundHelp}
+            </Text>
+          </>
+        )}
         {!!supportsSide && (
           <>
             <Spacing bottom={2} />
@@ -301,22 +319,6 @@ const SettingPanel: FC = observer(() => {
                 ))}
               </FlexGrid>
             </Box>
-            {!!supportsDepthTestAgainstTerrain && (
-              <>
-                <Spacing bottom={2} />
-                <Checkbox
-                  textProps={{ small: true }}
-                  id="depthTestAgainstTerrain"
-                  title={depthTestAgainstTerrainLabel}
-                  isChecked={depthTestAgainstTerrainEnabled}
-                  onChange={toggleDepthTestAgainstTerrainEnabled}
-                >
-                  <TextSpan>
-                    {t(($) => $.settingPanel.terrain.hideUnderground)}
-                  </TextSpan>
-                </Checkbox>
-              </>
-            )}
           </>
         )}
         <>
