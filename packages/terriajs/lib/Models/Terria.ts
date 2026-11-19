@@ -343,7 +343,7 @@ export default class Terria {
   @observable splitPositionVertical = 0.5;
   @observable terrainSplitDirection: SplitDirection = SplitDirection.NONE;
 
-  @observable depthTestAgainstTerrainEnabled = false;
+  @observable depthTestAgainstTerrainEnabled = true;
 
   @observable stories: StoryData[] = [];
 

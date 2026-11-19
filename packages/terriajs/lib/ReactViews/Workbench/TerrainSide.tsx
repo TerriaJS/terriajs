@@ -57,7 +57,7 @@ const TerrainSide: FC<ITerrainSideProps> = observer(
       });
     };
 
-    const toggleDepthTestAgainstTerrainEnabled = (event: any) => {
+    const toggleShowUnderground = (event: any) => {
       event.stopPropagation();
       runInAction(() => {
         terria.depthTestAgainstTerrainEnabled =
@@ -71,13 +71,8 @@ const TerrainSide: FC<ITerrainSideProps> = observer(
       terria.mainViewer.viewerOptions.useTerrain &&
       (terria.currentViewer as any)?.scene?.globe;
 
-    const supportsDepthTestAgainstTerrain = isCesiumWithTerrain;
-    const depthTestAgainstTerrainEnabled =
-      supportsDepthTestAgainstTerrain && terria.depthTestAgainstTerrainEnabled;
-
-    const depthTestAgainstTerrainLabel = depthTestAgainstTerrainEnabled
-      ? t(($) => $.settingPanel.terrain.showUndergroundFeatures)
-      : t(($) => $.settingPanel.terrain.hideUndergroundFeatures);
+    const showUnderground =
+      !!isCesiumWithTerrain && !terria.depthTestAgainstTerrainEnabled;
 
     let currentSide: sides = sides.both;
     if (isCesiumWithTerrain) {
@@ -135,18 +130,16 @@ const TerrainSide: FC<ITerrainSideProps> = observer(
           ))}
         </Box>
         <Spacing bottom={1} />
-        {supportsDepthTestAgainstTerrain && (
-          <Checkbox
-            id="depthTestAgainstTerrain"
-            isChecked={depthTestAgainstTerrainEnabled}
-            title={depthTestAgainstTerrainLabel}
-            onChange={toggleDepthTestAgainstTerrainEnabled}
-          >
-            <TextSpan>
-              {t(($) => $.settingPanel.terrain.hideUnderground)}
-            </TextSpan>
-          </Checkbox>
-        )}
+        <Checkbox
+          id="showUnderground"
+          isChecked={showUnderground}
+          title={t(($) => $.settingPanel.terrain.showUndergroundHelp)}
+          onChange={toggleShowUnderground}
+        >
+          <TextSpan>
+            {t(($) => $.settingPanel.terrain.showUnderground)}
+          </TextSpan>
+        </Checkbox>
       </Box>
     );
   }

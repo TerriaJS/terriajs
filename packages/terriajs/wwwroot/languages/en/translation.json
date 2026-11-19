@@ -40,7 +40,7 @@
       "content": "## Upload Data\n\nYou can upload your own data to the map to view it with other data sets. Upload a file or link to an existing online data set or data service. Supported data formats include CSV, GeoJSON, KML, GPX and CZML."
     },
     "menuBarMapSettingsButton": {
-      "content": "## Map Settings\n\nCustomise map settings such as base maps, 2D/3D Terrain, and map image quality for improved performance."
+      "content": "## Map Settings\n\nCustomise map settings such as basemaps, 2D/3D Terrain, and map image quality for improved performance."
     },
     "menuBarStoryButton": {
       "content": "## Stories\n\nStories allow you to add contextual information to a dataset to bring a narrative to life. Create your own data story using the Story Editor, and share it via the ‘Share’ panel once you’re done."
@@ -274,24 +274,24 @@
     "btnTitle": "Change view",
     "btnText": "Map Settings",
     "mapView": "Map View",
-    "baseMap": "Base Map",
+    "baseMap": "Basemap",
     "imageOptimisation": "Image Optimisation",
     "nativeResolutionHeader": "Use native device resolution",
     "mapQuality": "Map Quality:",
     "qualityLabel": "Quality",
     "performanceLabel": "Performance",
-    "baseMapOpacity": "Base Map Transparency:",
+    "baseMapOpacity": "Basemap Transparency:",
     "lowPerformanceQualityNote": "Also disables shadows and reduces resolution to improve performance.",
     "baseMapStatus": {
-      "requiresViewerMode": "⚠️ The selected base map can only be viewed in {{viewerMode}}"
+      "requiresViewerMode": "⚠️ The selected basemap can only be viewed in {{viewerMode}}"
     },
     "viewerModeSwitched": {
       "title": "Viewer mode switched",
-      "message": "The '{{newBaseMap}}' base map cannot be viewed in {{currentMode}}. The Map View has been changed to {{newMode}}"
+      "message": "The '{{newBaseMap}}' basemap cannot be viewed in {{currentMode}}. The Map View has been changed to {{newMode}}"
     },
     "baseMapSwitched": {
-      "title": "Base map switched",
-      "message": "The '{{currentBaseMap}}' base map cannot be viewed in {{mapMode}}. The Base Map has been changed to '{{newBaseMap}}'"
+      "title": "Basemap switched",
+      "message": "The '{{currentBaseMap}}' basemap cannot be viewed in {{mapMode}}. The Basemap has been changed to '{{newBaseMap}}'"
     },
     "timeline": {
       "title": "Timeline",
@@ -300,9 +300,8 @@
       "alwaysShow": "Always show"
     },
     "terrain": {
-      "hideUnderground": "Terrain hides underground features",
-      "showUndergroundFeatures": "Press to start showing features that are underneath the terrain surface",
-      "hideUndergroundFeatures": "Press to start hiding features that are underneath the terrain surface",
+      "showUnderground": "Show underground features",
+      "showUndergroundHelp": "See features below the ground surface, like pipes or tunnels",
       "sideLabel": "Show Terrain on the",
       "left": "Left",
       "both": "Both",
@@ -1179,8 +1178,8 @@
       "intervalSupportErrorTitle": "Intervals not supported",
       "intervalSupportErrorMessage": "Sorry, {{typeName}} ({{type}}) catalog items cannot currently be made time-varying by specifying the \"intervals\" property.",
       "resolvingAvailability": "Resolving availability at a location...",
-      "accessingBaseMapErrorTitle": "Error accessing base map",
-      "accessingBaseMapErrorMessage": "An error occurred while attempting to download tiles for base map:<p><center>{{name}} </center></p> Please select a different base map using the Map button in the top-right corner.",
+      "accessingBaseMapErrorTitle": "Error accessing basemap",
+      "accessingBaseMapErrorMessage": "An error occurred while attempting to download tiles for basemap:<p><center>{{name}} </center></p> Please select a different basemap using the Map button in the top-right corner.",
       "accessingCatalogItemErrorTitle": "Error accessing catalogue item",
       "accessingCatalogItemErrorMessage": "An error occurred while attempting to download tiles for catalogue item:<p><center>{{name}}</center></p> The catalogue item has been hidden from the map.  You may re-show it in the Now Viewing panel to try again.",
       "tileErrorTitle": "Tile Error",
