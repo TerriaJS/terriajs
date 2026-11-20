@@ -138,6 +138,9 @@ export default class ProtomapsImageryProvider implements ImageryProviderWithGrid
   readonly paintRules: PaintRule[];
   readonly labelRules: LabelRule[];
 
+  /** Set to false to return no features from pickFeatures, eg for a layer that is hidden or being faded out */
+  enablePickFeatures = true;
+
   constructor(options: Options) {
     makeObservable(this);
     this.data = options.data;
@@ -337,6 +340,8 @@ export default class ProtomapsImageryProvider implements ImageryProviderWithGrid
     longitude: number,
     latitude: number
   ): Promise<ImageryLayerFeatureInfo[]> {
+    if (!this.enablePickFeatures) return [];
+
     const featureInfos: ImageryLayerFeatureInfo[] = [];
     // If view is set - this means we are using actual vector tiles (that is not GeoJson object)
     // So we use this.view.queryFeatures

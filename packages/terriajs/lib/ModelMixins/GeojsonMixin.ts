@@ -80,6 +80,7 @@ import Model, { BaseModel } from "../Models/Definition/Model";
 import StratumOrder from "../Models/Definition/StratumOrder";
 import TerriaFeature from "../Models/Feature/Feature";
 import { TerriaFeatureData } from "../Models/Feature/FeatureData";
+import TimeStepTransition from "../Models/TimeStepTransition";
 import { ViewingControl } from "../Models/ViewingControls";
 import TableStylingWorkflow from "../Models/Workflows/TableStylingWorkflow";
 import createLongitudeLatitudeFeaturePerRow from "../Table/createLongitudeLatitudeFeaturePerRow";
@@ -238,8 +239,20 @@ function GeoJsonMixin<T extends AbstractConstructor<BaseType>>(Base: T) {
       | GeoJsonDataSource
       | undefined;
 
+    /** Current protomaps imagery provider */
     @observable
     private _imageryProvider: ProtomapsImageryProvider | undefined;
+    /** Style and time `_imageryProvider` was created with */
+    private _imageryProviderKey: ImageryProviderKey | undefined;
+
+    /** Imagery provider for the next discrete time. While the timeline is playing, it is
+     * rendered (but hidden) so it is ready to show when the time changes */
+    @observable.ref
+    private _nextImageryProvider: ProtomapsImageryProvider | undefined;
+    private _nextImageryProviderKey: ImageryProviderKey | undefined;
+
+    /** Keeps the previous time step on screen until `_imageryProvider` has loaded, then cross-fades */
+    private readonly timeStepTransition: TimeStepTransition;
 
     private tableStyleReactionDisposer: IReactionDisposer | undefined;
 
@@ -291,24 +304,29 @@ function GeoJsonMixin<T extends AbstractConstructor<BaseType>>(Base: T) {
         "mapItems",
         this.stopTableStyleReaction.bind(this)
       );
+
+      this.timeStepTransition = TimeStepTransition.whileMapItemsObserved(this, {
+        current: () => this.currentImageryParts,
+        time: () => this.currentDiscreteJulianDate?.toString(),
+        settings: () => this.crossFade
+      });
     }
 
     private startTableStyleReaction() {
       if (!this.tableStyleReactionDisposer) {
         // Update protomaps imagery provider if activeTableStyle changes
         this.tableStyleReactionDisposer = reaction(
-          () => getStyleReactiveDependencies(this),
+          () => [
+            ...getStyleReactiveDependencies(this),
+            this.preloadImageryTime
+          ],
           () => {
             if (
               this._imageryProvider &&
               this.readyData &&
               this.useTableStylingAndProtomaps
             ) {
-              runInAction(() => {
-                this._imageryProvider = this.createProtomapsImageryProvider(
-                  this.readyData!
-                );
-              });
+              this.updateProtomapsImageryProviders();
             }
           },
           // Fire immediately, just in case reactions change while not observing mapItems
@@ -322,6 +340,89 @@ function GeoJsonMixin<T extends AbstractConstructor<BaseType>>(Base: T) {
         this.tableStyleReactionDisposer();
         this.tableStyleReactionDisposer = undefined;
       }
+
+      runInAction(() => {
+        this._nextImageryProvider = undefined;
+        this._nextImageryProviderKey = undefined;
+      });
+    }
+
+    /** Time of the next frame to pre-render, while the timeline is playing */
+    @computed
+    private get preloadImageryTime() {
+      return this.terria.timelineStack.contains(this) && !this.isPaused
+        ? this.nextDiscreteJulianDate
+        : undefined;
+    }
+
+    /** Update protomaps imagery providers for the current style and time.
+     * The pre-rendered next frame is used if it matches. */
+    @action
+    private updateProtomapsImageryProviders() {
+      const style = getStyleDependencies(this);
+      const time = this.currentDiscreteJulianDate;
+
+      if (!imageryProviderKeyEquals(this._imageryProviderKey, style, time)) {
+        let provider = imageryProviderKeyEquals(
+          this._nextImageryProviderKey,
+          style,
+          time
+        )
+          ? this._nextImageryProvider
+          : undefined;
+        if (provider) {
+          this._nextImageryProvider = undefined;
+          this._nextImageryProviderKey = undefined;
+        } else {
+          provider = this.createProtomapsImageryProvider(this.readyData!);
+        }
+        this.setImageryProvider(provider, { style, time });
+      }
+
+      const nextTime = this.preloadImageryTime;
+      if (!nextTime) {
+        this._nextImageryProvider = undefined;
+        this._nextImageryProviderKey = undefined;
+      } else if (
+        !imageryProviderKeyEquals(this._nextImageryProviderKey, style, nextTime)
+      ) {
+        const provider = this.createProtomapsImageryProvider(
+          this.readyData!,
+          nextTime
+        );
+        if (provider) provider.enablePickFeatures = false;
+        this._nextImageryProvider = provider;
+        this._nextImageryProviderKey = { style, time: nextTime };
+      }
+    }
+
+    @action
+    private setImageryProvider(
+      provider: ProtomapsImageryProvider | undefined,
+      key?: ImageryProviderKey
+    ) {
+      this._imageryProvider = provider;
+      this._imageryProviderKey = key;
+      if (provider) provider.enablePickFeatures = true;
+    }
+
+    @computed
+    private get currentImageryParts() {
+      return this.imageryParts(this._imageryProvider, this.opacity);
+    }
+
+    private imageryParts(
+      imageryProvider: ProtomapsImageryProvider | undefined,
+      alpha: number
+    ): ImageryParts | undefined {
+      return imageryProvider
+        ? {
+            imageryProvider,
+            show: this.show,
+            alpha,
+            clippingRectangle: undefined
+          }
+        : undefined;
     }
 
     get isGeoJson() {
@@ -394,14 +495,10 @@ function GeoJsonMixin<T extends AbstractConstructor<BaseType>>(Base: T) {
       return filterOutUndefined([
         points,
         this._dataSource,
-        this._imageryProvider
-          ? ({
-              imageryProvider: this._imageryProvider,
-              show: this.show,
-              alpha: this.opacity,
-              clippingRectangle: undefined
-            } as ImageryParts)
-          : undefined
+        // Current and previous time steps, and the next one - hidden, but its tiles are still rendered
+        ...this.timeStepTransition.mapItems(
+          this.imageryParts(this._nextImageryProvider, 0)
+        )
       ]);
     }
 
@@ -602,12 +699,17 @@ function GeoJsonMixin<T extends AbstractConstructor<BaseType>>(Base: T) {
           const dataSource = await this.loadCzmlDataSource(geoJsonWgs84);
           runInAction(() => {
             this._dataSource = dataSource;
-            this._imageryProvider = undefined;
+            this.setImageryProvider(undefined);
           });
         } else if (runInAction(() => this.useTableStylingAndProtomaps)) {
           runInAction(() => {
-            this._imageryProvider =
-              this.createProtomapsImageryProvider(geoJsonWgs84);
+            this.setImageryProvider(
+              this.createProtomapsImageryProvider(geoJsonWgs84),
+              {
+                style: getStyleDependencies(this),
+                time: this.currentDiscreteJulianDate
+              }
+            );
           });
         } else {
           const dataSource = await this.loadGeoJsonDataSource(geoJsonWgs84);
@@ -639,7 +741,7 @@ function GeoJsonMixin<T extends AbstractConstructor<BaseType>>(Base: T) {
 
           runInAction(() => {
             this._dataSource = dataSource;
-            this._imageryProvider = undefined;
+            this.setImageryProvider(undefined);
           });
         }
         this._dataSource?.entities.values.forEach(
@@ -739,13 +841,20 @@ function GeoJsonMixin<T extends AbstractConstructor<BaseType>>(Base: T) {
     );
 
     @action
-    private createProtomapsImageryProvider(geoJson: FeatureCollectionWithCrs) {
+    private createProtomapsImageryProvider(
+      geoJson: FeatureCollectionWithCrs,
+      time: JulianDate | undefined = this.currentTimeAsJulianDate
+    ) {
       // Don't need protomaps unless we have lines and polygons to show
       // Points are handled by this.createPoints()
       if (this.featureCounts.line + this.featureCounts.polygon === 0) return;
 
-      const { paintRules, labelRules, currentTimeRows } =
-        tableStyleToProtomaps(this);
+      const { paintRules, labelRules, currentTimeRows } = tableStyleToProtomaps(
+        this,
+        true,
+        false,
+        time
+      );
 
       let protomapsData: ProtomapsData = Object.assign({}, geoJson, {
         features: geoJson.features.filter((f) => f.geometry.type !== "Point")
@@ -1720,10 +1829,14 @@ function stringifyFeatureProperties(featureProps: JsonObject | undefined) {
 }
 
 export function getStyleReactiveDependencies(item: GeoJsonMixin.Instance) {
+  return [...getStyleDependencies(item), item.currentDiscreteJulianDate];
+}
+
+/** Dependencies of protomaps paint rules, other than time */
+function getStyleDependencies(item: GeoJsonMixin.Instance) {
   return [
     item.useTableStylingAndProtomaps,
     item.readyData,
-    item.currentDiscreteJulianDate,
     item.activeTableStyle.timeIntervals,
     item.activeTableStyle.colorMap,
     item.activeTableStyle.pointSizeMap,
@@ -1731,4 +1844,24 @@ export function getStyleReactiveDependencies(item: GeoJsonMixin.Instance) {
     item.activeTableStyle.outlineStyleMap.traitValues,
     item.terria.baseMapContrastColor // This needs to be here as `baseMapContrastColor` is used as the default outline color in `getFeatureStyle`
   ];
+}
+
+/** Style dependencies and time a protomaps imagery provider was created with */
+interface ImageryProviderKey {
+  style: readonly unknown[];
+  time: JulianDate | undefined;
+}
+
+function imageryProviderKeyEquals(
+  key: ImageryProviderKey | undefined,
+  style: readonly unknown[],
+  time: JulianDate | undefined
+) {
+  return (
+    !!key &&
+    key.style.length === style.length &&
+    key.style.every((value, i) => value === style[i]) &&
+    (key.time === time ||
+      (!!key.time && !!time && JulianDate.equals(key.time, time)))
+  );
 }

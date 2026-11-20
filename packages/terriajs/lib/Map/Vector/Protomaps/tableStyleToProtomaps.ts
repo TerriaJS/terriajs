@@ -10,6 +10,7 @@ import {
   PolygonSymbolizer,
   Feature as ProtomapsFeature
 } from "protomaps-leaflet";
+import JulianDate from "terriajs-cesium/Source/Core/JulianDate";
 import TimeInterval from "terriajs-cesium/Source/Core/TimeInterval";
 import { isJsonNumber } from "../../../Core/Json";
 import { NotNull, NotUndefined } from "../../../Core/TypeModifiers";
@@ -76,11 +77,15 @@ function getStyleValueFn<
  * - ColorMap (for fill/stroke)
  * - OutlineStyleMap (color, width and dash)
  * - PointStyleMap (fill, stroke, radius - which uses height)
+ *
+ * `time` is the time used to filter time-varying features. It defaults to the item's current time.
+ * (It is read only when filtering, as reading the current time makes callers re-run on every clock tick.)
  */
 export function tableStyleToProtomaps(
   catalogItem: GeoJsonMixin.Instance,
   useRowIds = true,
-  includePointSymbols = false
+  includePointSymbols = false,
+  time?: JulianDate
 ): {
   currentTimeRows?: number[];
   paintRules: PaintRule[];
@@ -94,22 +99,17 @@ export function tableStyleToProtomaps(
   // If time varying, get row indices which match
   // This is used to filter feature[FEATURE_ID_PROP], so only applies with row IDs.
   // Check that first - reading the current time makes this re-run on every clock tick.
-  if (
+  const filterTime =
     useRowIds &&
-    catalogItem.currentTimeAsJulianDate &&
     catalogItem.activeTableStyle.timeIntervals &&
     catalogItem.activeTableStyle.moreThanOneTimeInterval
-  ) {
-    currentTimeRows = catalogItem.activeTableStyle.timeIntervals.reduce<
+      ? (time ?? catalogItem.currentTimeAsJulianDate)
+      : undefined;
+  if (filterTime) {
+    currentTimeRows = catalogItem.activeTableStyle.timeIntervals!.reduce<
       number[]
     >((rows, timeInterval, index) => {
-      if (
-        timeInterval &&
-        TimeInterval.contains(
-          timeInterval,
-          catalogItem.currentTimeAsJulianDate!
-        )
-      ) {
+      if (timeInterval && TimeInterval.contains(timeInterval, filterTime)) {
         rows.push(index);
       }
       return rows;

@@ -13,6 +13,10 @@ import GeoJsonDataSource from "terriajs-cesium/Source/DataSources/GeoJsonDataSou
 import HeightReference from "terriajs-cesium/Source/Scene/HeightReference";
 import StandardCssColors from "../../../../lib/Core/StandardCssColors";
 import ContinuousColorMap from "../../../../lib/Map/ColorMap/ContinuousColorMap";
+import {
+  tileFinished,
+  tileRequested
+} from "../../../../lib/Map/ImageryProvider/ImageryTileActivity";
 import ProtomapsImageryProvider from "../../../../lib/Map/ImageryProvider/ProtomapsImageryProvider";
 import {
   GEOJSON_SOURCE_LAYER_NAME,
@@ -1208,6 +1212,102 @@ describe("GeoJsonCatalogItemSpec", () => {
       ).toBeTruthy();
 
       observeMapItems();
+    });
+
+    describe("time-varying protomaps frames", function () {
+      let observeMapItems: () => void;
+
+      const imageryParts = () =>
+        geojson.mapItems.filter(ImageryParts.is).map((parts) => ({
+          provider: parts.imageryProvider as ProtomapsImageryProvider,
+          alpha: parts.alpha
+        }));
+
+      const testFeature = (id: number) => ({
+        props: { [FEATURE_ID_PROP]: id },
+        geomType: GeomType.Polygon,
+        numVertices: 0,
+        geom: [],
+        bbox: { minX: 0, minY: 0, maxX: 0, maxY: 0 }
+      });
+
+      beforeEach(async function () {
+        updateModelFromJson(geojson, CommonStrata.definition, {
+          url: "test/GeoJSON/time-based-automatic-styles.geojson",
+          currentTime: "2018-01-01",
+          defaultStyle: {
+            time: { timeColumn: "date", idColumns: ["idProperty"] }
+          }
+        });
+
+        observeMapItems = reaction(
+          () => [geojson.mapItems],
+          () => {}
+        );
+
+        (await geojson.loadMapItems()).throwIfError();
+      });
+
+      afterEach(function () {
+        observeMapItems();
+      });
+
+      it("pre-renders the next frame while the timeline is playing", function () {
+        runInAction(() => {
+          terria.timelineStack.addToTop(geojson);
+          geojson.setTrait(CommonStrata.user, "isPaused", false);
+        });
+
+        const [current, next] = imageryParts();
+        expect(imageryParts().length).toBe(2);
+        expect(current.alpha).toBe(geojson.opacity);
+        expect(next.alpha).toBe(0);
+        expect(next.provider.enablePickFeatures).toBe(false);
+
+        // Next frame is 2019-01-01 - which shows the second feature (2019) but not the first (2018)
+        const nextFilter = next.provider.paintRules[0].filter!;
+        expect(nextFilter(0, testFeature(0))).toBeFalsy();
+        expect(nextFilter(0, testFeature(1))).toBeTruthy();
+
+        geojson.setTrait(CommonStrata.definition, "currentTime", "2019-01-01");
+
+        // The pre-rendered frame becomes the current frame, the old one is kept while it fades in,
+        // and the frame after that is pre-rendered
+        const [newCurrent, stale, newNext] = imageryParts();
+        expect(newCurrent.provider).toBe(next.provider);
+        expect(newCurrent.provider.enablePickFeatures).toBe(true);
+        expect(stale.provider).toBe(current.provider);
+        expect(stale.provider.enablePickFeatures).toBe(false);
+        expect(newNext.alpha).toBe(0);
+        expect(newNext.provider).not.toBe(next.provider);
+      });
+
+      it("doesn't pre-render the next frame while paused", function () {
+        runInAction(() => terria.timelineStack.addToTop(geojson));
+        expect(imageryParts().length).toBe(1);
+      });
+
+      it("shows the previous frame until the new frame has rendered, then fades it in", async function () {
+        const [previous] = imageryParts();
+
+        geojson.setTrait(CommonStrata.definition, "currentTime", "2019-01-01");
+
+        const [current, stale] = imageryParts();
+        expect(current.provider).not.toBe(previous.provider);
+        expect(current.alpha).toBe(0);
+        expect(stale.provider).toBe(previous.provider);
+        expect(stale.alpha).toBe(geojson.opacity);
+
+        // A viewer loads a tile, then wait for tiles to settle and the fade to finish
+        tileRequested(current.provider);
+        tileFinished(current.provider);
+        await new Promise((resolve) => setTimeout(resolve, 800));
+
+        const parts = imageryParts();
+        expect(parts.length).toBe(1);
+        expect(parts[0].provider).toBe(current.provider);
+        expect(parts[0].alpha).toBe(geojson.opacity);
+      });
     });
   });
 
