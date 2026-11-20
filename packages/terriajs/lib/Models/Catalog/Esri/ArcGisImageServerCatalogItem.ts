@@ -40,6 +40,7 @@ import StratumOrder from "../../Definition/StratumOrder";
 import createStratumInstance from "../../Definition/createStratumInstance";
 import { RectangleCoordinates } from "../../FunctionParameters/RectangleParameter";
 import { SelectableDimensionEnum } from "../../SelectableDimensions/SelectableDimensions";
+import TimeStepTransition from "../../TimeStepTransition";
 import getToken from "../../getToken";
 import proxyCatalogItemUrl from "../proxyCatalogItemUrl";
 import { ImageServer, Legends } from "./ArcGisInterfaces";
@@ -367,9 +368,17 @@ export default class ArcGisImageServerCatalogItem extends UrlMixin(
     this.forceLoadLegends.bind(this)
   );
 
+  /** Keeps the previous time step on screen until the new one has loaded, then cross-fades */
+  private readonly timeStepTransition: TimeStepTransition;
+
   constructor(...args: ModelConstructorParameters) {
     super(...args);
     makeObservable(this);
+    this.timeStepTransition = TimeStepTransition.whileMapItemsObserved(this, {
+      current: () => this._currentImageryParts,
+      time: () => this.currentDiscreteJulianDate?.toString(),
+      settings: () => this.crossFade
+    });
   }
 
   get typeName() {
@@ -432,10 +441,12 @@ export default class ArcGisImageServerCatalogItem extends UrlMixin(
     this._legendStratumLoader.load();
 
     const imageryProvider = this._createImageryProvider(
-      this.currentDiscreteJulianDate
+      toIso8601(this.currentDiscreteJulianDate)
     );
 
     if (imageryProvider) {
+      // Picking is disabled while a provider is the next or previous time step
+      imageryProvider.enablePickFeatures = this.allowFeaturePicking;
       return {
         imageryProvider,
         alpha: this.opacity,
@@ -455,7 +466,7 @@ export default class ArcGisImageServerCatalogItem extends UrlMixin(
       this.nextDiscreteTimeTag
     ) {
       const imageryProvider = this._createImageryProvider(
-        this.nextDiscreteJulianDate
+        toIso8601(this.nextDiscreteJulianDate)
       );
 
       if (imageryProvider) {
@@ -498,16 +509,18 @@ export default class ArcGisImageServerCatalogItem extends UrlMixin(
     return params;
   }
 
+  // Memoised by time string (not JulianDate object), so the next time step's (pre-rendered)
+  // provider is reused when it becomes the current one
   private _createImageryProvider = createTransformerAllowUndefined(
     (
-      time: JulianDate | undefined
+      time: string | undefined
     ): ArcGisImageServerImageryProvider | undefined => {
       if (!isDefined(this.url)) {
         return undefined;
       }
 
       const params = { ...this.flattenedParameters };
-      if (time) params.time = JulianDate.toDate(time).getTime();
+      if (time) params.time = new Date(time).getTime();
 
       let tilingScheme: WebMercatorTilingScheme | GeographicTilingScheme;
 
@@ -540,9 +553,7 @@ export default class ArcGisImageServerCatalogItem extends UrlMixin(
   @computed
   get mapItems() {
     if (this.isLoadingMetadata) return [];
-    return [this._currentImageryParts, this._nextImageryParts].filter(
-      isDefined
-    );
+    return this.timeStepTransition.mapItems(this._nextImageryParts);
   }
 
   @override
@@ -621,4 +632,8 @@ function cleanUrl(url: string) {
   const uri = new URI(url);
   uri.search("");
   return uri.toString();
+}
+
+function toIso8601(time: JulianDate | undefined) {
+  return time ? JulianDate.toDate(time).toISOString() : undefined;
 }

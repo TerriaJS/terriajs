@@ -1,6 +1,8 @@
+import objectTrait from "../Decorators/objectTrait";
 import primitiveTrait from "../Decorators/primitiveTrait";
 import mixTraits from "../mixTraits";
 import ChartTraits from "./ChartTraits";
+import CrossFadeTraits from "./CrossFadeTraits";
 import TimeVaryingTraits from "./TimeVaryingTraits";
 
 export default class DiscretelyTimeVaryingTraits extends mixTraits(
@@ -39,4 +41,12 @@ export default class DiscretelyTimeVaryingTraits extends mixTraits(
     type: "number"
   })
   multiplierDefaultDeltaStep?: number = 2;
+
+  @objectTrait({
+    type: CrossFadeTraits,
+    name: "Cross-fade",
+    description:
+      "Cross-fade between time steps. When the time changes, the previous time step stays on screen until the new one has loaded, then they fade. Applies to imagery layers, including GeoJSON and CSV layers drawn as vector tiles."
+  })
+  crossFade?: CrossFadeTraits;
 }

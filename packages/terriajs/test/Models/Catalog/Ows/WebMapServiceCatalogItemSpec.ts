@@ -1,4 +1,4 @@
-import { autorun, runInAction } from "mobx";
+import { autorun, reaction, runInAction } from "mobx";
 import GeographicTilingScheme from "terriajs-cesium/Source/Core/GeographicTilingScheme";
 import Resource from "terriajs-cesium/Source/Core/Resource";
 import WebMercatorTilingScheme from "terriajs-cesium/Source/Core/WebMercatorTilingScheme";
@@ -7,6 +7,10 @@ import GeographicProjection from "terriajs-cesium/Source/Core/GeographicProjecti
 import WebMercatorProjection from "terriajs-cesium/Source/Core/WebMercatorProjection";
 import CesiumMath from "terriajs-cesium/Source/Core/Math";
 import WebMapServiceImageryProvider from "terriajs-cesium/Source/Scene/WebMapServiceImageryProvider";
+import {
+  tileFinished,
+  tileRequested
+} from "../../../../lib/Map/ImageryProvider/ImageryTileActivity";
 import { ImageryParts } from "../../../../lib/ModelMixins/MappableMixin";
 import geoJsonToFeatureInfoWithProject from "../../../../lib/Models/Catalog/Ows/geoJsonToFeatureInfoWithProject";
 import WebMapServiceCatalogItem from "../../../../lib/Models/Catalog/Ows/WebMapServiceCatalogItem";
@@ -738,6 +742,69 @@ describe("WebMapServiceCatalogItem", function () {
     expect(nextImageryProvider.enablePickFeatures).toBe(false);
     expect(nextMapItem.alpha).toBe(0);
     expect(nextMapItem.show).toBe(true);
+  });
+
+  it("cross-fades from the previous time step to the next", async function () {
+    const terria = new Terria({ baseUrl: "./" });
+    const wmsItem = new WebMapServiceCatalogItem("some-layer", terria);
+    runInAction(() => {
+      wmsItem.setTrait(CommonStrata.definition, "url", "http://example.com");
+      wmsItem.setTrait(
+        CommonStrata.definition,
+        "getCapabilitiesUrl",
+        "test/WMS/styles_and_dimensions.xml"
+      );
+      wmsItem.setTrait(CommonStrata.definition, "layers", "C");
+      wmsItem.setTrait(
+        CommonStrata.definition,
+        "currentTime",
+        "2002-01-01T00:00:00.000Z"
+      );
+    });
+
+    const observeMapItems = reaction(
+      () => wmsItem.mapItems,
+      () => {}
+    );
+    (await wmsItem.loadMapItems()).throwIfError();
+    runInAction(() => {
+      terria.timelineStack.addToTop(wmsItem);
+      wmsItem.setTrait(CommonStrata.definition, "isPaused", false);
+    });
+
+    const [current, next] = wmsItem.mapItems as ImageryParts[];
+    expect(next.alpha).toBe(0);
+
+    runInAction(() => wmsItem.moveToNextDiscreteTime(CommonStrata.user));
+
+    // The pre-rendered next time step becomes current, and the previous one stays
+    // on screen (and can't be picked) until it has loaded
+    const [newCurrent, stale] = wmsItem.mapItems as ImageryParts[];
+    expect(newCurrent.imageryProvider).toBe(next.imageryProvider);
+    expect(newCurrent.alpha).toBe(0);
+    expect(
+      (newCurrent.imageryProvider as WebMapServiceImageryProvider)
+        .enablePickFeatures
+    ).toBe(true);
+    expect(stale.imageryProvider).toBe(current.imageryProvider);
+    expect(stale.alpha).toBe(wmsItem.opacity);
+    expect(
+      (stale.imageryProvider as WebMapServiceImageryProvider).enablePickFeatures
+    ).toBe(false);
+
+    // A viewer loads the new time step's tiles
+    tileRequested(newCurrent.imageryProvider!);
+    tileFinished(newCurrent.imageryProvider!);
+    await new Promise((resolve) => setTimeout(resolve, 800));
+
+    const parts = wmsItem.mapItems as ImageryParts[];
+    expect(parts[0].imageryProvider).toBe(next.imageryProvider);
+    expect(parts[0].alpha).toBe(wmsItem.opacity);
+    expect(
+      parts.some((p) => p.imageryProvider === current.imageryProvider)
+    ).toBe(false);
+
+    observeMapItems();
   });
 
   it("sets enableFeaturePicking to false", async function () {
