@@ -159,7 +159,7 @@
     "resolve-url-loader": "catalog:build",
     "retry": "^0.12.0",
     "sass-loader": "catalog:build",
-    "shpjs": "catalog:runtime",
+    "shpjs": "^6.1.0",
     "style-loader": "catalog:build",
     "styled-components": "catalog:runtime",
     "terriajs-cesium": "catalog:terria",
