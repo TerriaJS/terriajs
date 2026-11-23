@@ -26,4 +26,9 @@
     justify-content: flex-start;
     inline-size: 100%;
   }
+
+  /* Below the header, by the same gap as between its parts */
+  .tjs-workbench-item__body {
+    padding-block-start: var(--terria-ds-space-md);
+  }
 }
