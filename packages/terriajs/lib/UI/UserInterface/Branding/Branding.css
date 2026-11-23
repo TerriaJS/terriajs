@@ -1,0 +1,9 @@
+@layer tjs.components {
+  /* A logo fits the side panel's width, and the design's height */
+  .tjs-branding__element img {
+    display: block;
+    max-inline-size: 100%;
+    max-block-size: calc(var(--terria-ds-space-2xl) * 2);
+    block-size: auto;
+  }
+}

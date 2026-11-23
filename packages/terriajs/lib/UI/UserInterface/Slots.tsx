@@ -10,8 +10,15 @@ import {
 } from "react";
 import type { MenuBarProps } from "./MenuBar/MenuBar";
 
-/** What fills the side panel. Nothing yet: the panel is empty for now */
-type SidePanelProps = Record<never, never>;
+/**
+ * The side panel, drawn whole in the space it's placed in: by default, the
+ * map's branding and adding data in a SidePanelFrame. A replacement puts its
+ * own contents in a SidePanelFrame to keep the panel's look
+ */
+type SidePanelProps = {
+  /** The app's version, from the entry's version */
+  version?: string;
+};
 
 /**
  * The parts of the new UI a map can replace whole, each with the props it's
@@ -74,11 +81,14 @@ const Slot = <Name extends keyof UISlots>({
     () => ({ ...slots, [name]: undefined }),
     [slots, name]
   );
-  if (!replacement) return createElement(defaultComponent, props);
+  // TypeScript can't tie the union of slots' components to this slot's props
+  const fill = (component: UISlots[Name]): ReactElement =>
+    createElement(component as ComponentType<typeof props>, props);
+  if (!replacement) return fill(defaultComponent);
 
   return (
     <SlotsContext.Provider value={inside}>
-      {createElement(replacement, props)}
+      {fill(replacement)}
     </SlotsContext.Provider>
   );
 };

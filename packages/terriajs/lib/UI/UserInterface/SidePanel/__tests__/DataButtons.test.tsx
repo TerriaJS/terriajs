@@ -1,0 +1,82 @@
+import { runInAction } from "mobx";
+import { describe, expect, it } from "vitest";
+import { userEvent } from "vitest/browser";
+import { ConfigStrata } from "../../../../Models/Config/TerriaConfig";
+import { ViewStateProvider } from "../../../../ReactViewModels/ViewStateContext";
+import { expectClassNames } from "../../../test/expectClassNames";
+import { renderWithTerria } from "../../../test/renderWithTerria";
+import { createTerria } from "../../../test/terria";
+import { ExploreDataButton } from "../ExploreDataButton";
+import { UploadDataButton } from "../UploadDataButton";
+
+describe("Explore data and upload data", () => {
+  it("opens the data catalogue", async () => {
+    const { viewState, screen } = await renderWithTerria(<ExploreDataButton />);
+
+    await userEvent.click(screen.getByRole("button", { name: "Explore data" }));
+
+    expect(viewState.explorerPanelIsVisible).toBe(true);
+    expect(viewState.activeTabCategory).toBe("data-catalog");
+  });
+
+  it("opens the user's own data", async () => {
+    const { viewState, screen } = await renderWithTerria(<UploadDataButton />);
+
+    await userEvent.click(screen.getByRole("button", { name: "Upload data" }));
+
+    expect(viewState.explorerPanelIsVisible).toBe(true);
+    expect(viewState.activeTabCategory).toBe("my-data");
+  });
+
+  it("are left out when the map's config hides them", async () => {
+    const { screen } = await renderWithTerria(
+      <>
+        <ExploreDataButton />
+        <UploadDataButton />
+      </>,
+      (terria) =>
+        runInAction(() => {
+          terria.elements.set("side-panel-add-data", { visible: false });
+          terria.elements.set("side-panel-upload-data", { visible: false });
+        })
+    );
+
+    expect(screen.container.querySelector("button")).toBeNull();
+  });
+
+  it("leaves out uploading when the map's config turns user data off", async () => {
+    const { screen } = await renderWithTerria(<UploadDataButton />, (terria) =>
+      runInAction(() =>
+        terria.configParameters.update(ConfigStrata.definition, {
+          disableUserAddedData: true
+        })
+      )
+    );
+
+    expect(screen.container.querySelector("button")).toBeNull();
+  });
+
+  it("explore data has its base class, and keeps one it's given", async () => {
+    const { viewState } = createTerria();
+    await expectClassNames(
+      (className) => (
+        <ViewStateProvider viewState={viewState}>
+          <ExploreDataButton className={className} />
+        </ViewStateProvider>
+      ),
+      "tjs-explore-data-button"
+    );
+  });
+
+  it("upload data has its base class, and keeps one it's given", async () => {
+    const { viewState } = createTerria();
+    await expectClassNames(
+      (className) => (
+        <ViewStateProvider viewState={viewState}>
+          <UploadDataButton className={className} />
+        </ViewStateProvider>
+      ),
+      "tjs-upload-data-button"
+    );
+  });
+});

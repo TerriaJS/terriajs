@@ -11,6 +11,7 @@ import { MapView } from "../MapView/MapView";
 import { Splitter } from "../MapTools/Compare/Splitter";
 import { MapNavigation } from "./MapNavigation/MapNavigation";
 import { MenuBar } from "./MenuBar/MenuBar";
+import { SidePanel } from "./SidePanel/SidePanel";
 import { Slot } from "./Slots";
 import { MapProgressBar } from "./MapProgressBar/MapProgressBar";
 
@@ -19,11 +20,10 @@ type UserInterfaceProps = {
   viewState: ViewState;
   /** The app's own menu bar items, after TerriaJS's: links, menus, a user's avatar */
   menuItems?: ReactNode;
+  /** The app's version, shown with its branding */
+  version?: string;
   className?: string;
 };
-
-// The side panel's default: empty until there's a side panel to show
-const EmptySidePanel = (): null => null;
 
 /**
  * The new user interface, built on the Terria design system: the map, with the
@@ -34,6 +34,7 @@ const UserInterface = ({
   terria,
   viewState,
   menuItems,
+  version,
   className
 }: UserInterfaceProps): ReactElement => (
   <ViewStateProvider viewState={viewState}>
@@ -44,7 +45,7 @@ const UserInterface = ({
       </main>
       <Splitter />
       <aside className="tjs-user-interface__side-panel">
-        <Slot name="SidePanel" defaultComponent={EmptySidePanel} />
+        <Slot name="SidePanel" defaultComponent={SidePanel} version={version} />
       </aside>
       <div className="tjs-user-interface__controls tds-stack tds-flex-gap-2xl tds-items-end">
         <Slot name="MenuBar" defaultComponent={MenuBar}>
