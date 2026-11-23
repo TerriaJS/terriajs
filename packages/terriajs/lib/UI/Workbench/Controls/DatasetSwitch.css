@@ -1,0 +1,6 @@
+@layer tjs.components {
+  /* The name lines up with the middle of the buttons beside it */
+  .tjs-dataset-switch {
+    padding-block-start: var(--terria-ds-dimensions-spacing-1-5);
+  }
+}

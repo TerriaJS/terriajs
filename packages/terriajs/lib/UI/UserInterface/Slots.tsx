@@ -12,8 +12,9 @@ import type { MenuBarProps } from "./MenuBar/MenuBar";
 
 /**
  * The side panel, drawn whole in the space it's placed in: by default, the
- * map's branding, location search and adding data in a SidePanelFrame. A replacement puts its
- * own contents in a SidePanelFrame to keep the panel's look
+ * map's branding, location search, adding data and its datasets in a
+ * SidePanelFrame. A replacement puts its own contents in a SidePanelFrame to
+ * keep the panel's look
  */
 type SidePanelProps = {
   /** The app's version, from the entry's version */
