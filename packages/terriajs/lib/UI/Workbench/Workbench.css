@@ -1,0 +1,27 @@
+@layer tjs.components {
+  /* A section's label, as the design has it: small, muted capitals */
+  .tjs-workbench__heading {
+    margin: 0;
+    color: var(--terria-ds-text-muted);
+    font-weight: var(--terria-ds-font-semi-bold);
+    text-transform: uppercase;
+  }
+
+  /* Takes what the side panel has left, its datasets scrolling there */
+  .tjs-workbench {
+    flex: 1;
+    min-block-size: 0;
+  }
+
+  /* Room at its start for a card's focus ring; at its end it runs through the
+     side panel's padding, so its scrollbar is at the panel's edge. The cards
+     stay lined up with the heading */
+  .tjs-workbench__datasets {
+    flex: 1;
+    min-block-size: 0;
+    margin-inline: calc(-1 * var(--terria-ds-space-xs))
+      calc(-1 * var(--terria-ds-space-lg));
+    padding-inline: var(--terria-ds-space-xs) var(--terria-ds-space-lg);
+    overflow: auto;
+  }
+}

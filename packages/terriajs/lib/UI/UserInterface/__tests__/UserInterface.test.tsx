@@ -236,6 +236,32 @@ describe("UserInterface", () => {
       .toBeInTheDocument();
   });
 
+  it("scrolls only the datasets, keeping search and adding data in view", async () => {
+    const { terria, viewState } = createTerria();
+    const screen = await render(
+      <UserInterface terria={terria} viewState={viewState} />
+    );
+    await addDatasets(
+      terria,
+      Array.from({ length: 12 }, (_, i) => `Dataset ${i + 1}`)
+    );
+
+    const panel = screen.getByRole("complementary").element();
+    const datasets = screen.getByRole("grid", { name: "Datasets (12)" });
+    await expect.element(datasets).toBeInTheDocument();
+    // The side panel itself doesn't scroll
+    expect(panel.scrollHeight).toBeLessThanOrEqual(panel.clientHeight);
+    // The datasets do, under their heading
+    const scroller = datasets.element().parentElement!;
+    expect(scroller.scrollHeight).toBeGreaterThan(scroller.clientHeight);
+    await expect
+      .element(screen.getByRole("combobox", { name: "Search for locations" }))
+      .toBeInViewport();
+    await expect
+      .element(screen.getByRole("heading", { name: "Datasets (12)" }))
+      .toBeInViewport();
+  });
+
   it("shows an app's own side panel in place of its default", async () => {
     const { terria, viewState } = createTerria();
     const screen = await render(

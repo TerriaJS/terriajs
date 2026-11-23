@@ -1,0 +1,29 @@
+@layer tjs.components {
+  /* A dataset's card, as the design has it: raised, bordered and close
+     around its contents */
+  .tjs-workbench-item {
+    /* Spaced by its margins, as a sortable list's rows are: the focus ring
+       goes round the card and leaves them out */
+    margin-block: var(--terria-ds-space-xs);
+    padding: var(--terria-ds-space-sm);
+    border: var(--terria-ds-border-width-default) solid
+      var(--terria-ds-border-color-default);
+    border-radius: var(--terria-ds-radius-sm);
+    background-color: var(--terria-ds-surface-raised);
+
+    /* Dragged, the card itself shows where it would land: the workbench
+       draws no line between the cards */
+    &[data-dragging] {
+      border-style: dashed;
+      border-color: var(--terria-ds-border-color-primary);
+      opacity: 0.5;
+    }
+  }
+
+  /* The header is the handle: the switch named by the dataset, then the
+     buttons at the end, as a row across the card */
+  .tjs-workbench-item__header {
+    justify-content: flex-start;
+    inline-size: 100%;
+  }
+}
