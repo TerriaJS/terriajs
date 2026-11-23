@@ -705,7 +705,15 @@
   ],
   "dataCatalog": {
     "groupRemove": "remove this group",
-    "groupEmpty": "This group is empty"
+    "groupEmpty": "This group is empty",
+    "groupLoading": "Loading…",
+    "groupLoadAgain": "Couldn't load this group. Retry",
+    "groupLoadError": "This group couldn't be loaded",
+    "groupRetry": "Retry",
+    "groupDatasets_one": "{{name}}, {{count}} dataset",
+    "groupDatasets_other": "{{name}}, {{count}} datasets",
+    "groupSomeDatasets_one": "{{name}}, at least {{count}} dataset",
+    "groupSomeDatasets_other": "{{name}}, at least {{count}} datasets"
   },
   "catalogItem": {
     "privateIndicatorTitle": "Private Dataset",

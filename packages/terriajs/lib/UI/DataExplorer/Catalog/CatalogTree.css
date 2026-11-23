@@ -1,0 +1,46 @@
+@layer tjs.components {
+  /* Something went wrong: the warning's own icon, not the button around it */
+  .tjs-catalog-tree__error-icon {
+    color: var(--terria-ds-danger);
+  }
+
+  /* A closed group's loading or failure. As wide as the small icon button a
+     failed group has, so the spinner and that button's icon line up, and one
+     grows into the other's place as it changes */
+  .tjs-catalog-tree__row-status {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--terria-ds-dimensions-spacing-8);
+    animation: tjs-catalog-tree-status-in var(--terria-ds-duration-200)
+      var(--terria-ds-ease-out);
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
+  /* A note in an open group fades in, in place of its loading row */
+  .tjs-catalog-tree__note {
+    animation: tjs-catalog-tree-note-in var(--terria-ds-duration-200)
+      var(--terria-ds-ease-out);
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
+  @keyframes tjs-catalog-tree-note-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes tjs-catalog-tree-status-in {
+    from {
+      opacity: 0;
+      scale: 0.6;
+    }
+  }
+}

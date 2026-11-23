@@ -134,16 +134,19 @@ function GroupMixin<T extends AbstractConstructor<BaseType>>(Base: T) {
      * This returns a Result object, it will contain errors if they occur - they will not be thrown.
      * To throw errors, use `(await loadMetadata()).throwIfError()`
      *
+     * @param forceReload True to load them again, with the group's metadata,
+     * even if they're loaded or failed
+     *
      * {@see AsyncLoader}
      */
-    async loadMembers(): Promise<Result<void>> {
+    async loadMembers(forceReload = false): Promise<Result<void>> {
       try {
         // Call loadMetadata if CatalogMemberMixin
         if (CatalogMemberMixin.isMixedInto(this))
-          (await this.loadMetadata()).throwIfError();
+          (await this.loadMetadata(forceReload)).throwIfError();
 
         // Call Group AsyncLoader if no errors occurred while loading metadata
-        (await this._memberLoader.load()).throwIfError();
+        (await this._memberLoader.load(forceReload)).throwIfError();
 
         // Order here is important, as mergeGroupMembersByName will create models and the following functions will be applied on memberModels
         this.mergeGroupMembersByName();
