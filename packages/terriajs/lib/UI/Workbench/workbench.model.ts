@@ -169,6 +169,55 @@ export const setDatasetShown = action(
   }
 );
 
+/** Whether every dataset that can be shown is hidden */
+export const allDatasetsHidden = (terria: Terria): boolean =>
+  terria.workbench.items
+    .filter((item) => MappableMixin.isMixedInto(item))
+    .every((item) => !item.show);
+
+/** Shows every dataset on the map, or hides them all */
+export const setAllDatasetsShown = action(
+  (terria: Terria, shown: boolean): void => {
+    if (shown) {
+      terria.workbench.enableAll();
+    } else {
+      terria.workbench.disableAll();
+    }
+  }
+);
+
+/** Whether any dataset is open in the workbench */
+export const anyDatasetOpen = (terria: Terria): boolean =>
+  !terria.workbench.shouldExpandAll;
+
+/** Opens every dataset in the workbench, or closes them all */
+export const setAllDatasetsOpen = action(
+  (terria: Terria, open: boolean): void => {
+    if (open) {
+      terria.workbench.expandAll();
+    } else {
+      terria.workbench.collapseAll();
+    }
+  }
+);
+
+/**
+ * Removes every dataset from the map, with the features picked from them and
+ * their place on the timeline
+ */
+export const removeAllDatasets = action((terria: Terria): void => {
+  terria.workbench.items.forEach((item) => {
+    terria.analytics.logEvent(
+      Category.dataSource,
+      DataSourceAction.removeAllFromWorkbench,
+      getPath(item)
+    );
+    terria.removeSelectedFeaturesForModel(item);
+  });
+  terria.workbench.removeAll();
+  terria.timelineStack.removeAll();
+});
+
 /**
  * Moves the datasets dragged to where they were dropped, keeping the rest in
  * order
