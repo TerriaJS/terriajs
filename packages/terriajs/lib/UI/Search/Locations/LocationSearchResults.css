@@ -1,0 +1,14 @@
+@layer tjs.components {
+  /* A provider's name heads its places, as a section's header would */
+  .tjs-location-search-results__group {
+    color: var(--terria-ds-text-muted);
+
+    svg {
+      transition: rotate var(--terria-ds-duration-150);
+    }
+
+    &[data-collapsed] svg {
+      rotate: -90deg;
+    }
+  }
+}

@@ -204,13 +204,18 @@ describe("UserInterface", () => {
     ).toBe(true);
   });
 
-  it("has the map's branding and the data buttons in its side panel", async () => {
+  it("has the map's branding, location search and data buttons in its side panel", async () => {
     const { terria, viewState } = createTerria();
     const screen = await render(
       <UserInterface terria={terria} viewState={viewState} />
     );
 
     const sidePanel = screen.getByRole("complementary");
+    await expect
+      .element(
+        sidePanel.getByRole("combobox", { name: "Search for locations" })
+      )
+      .toBeVisible();
     await expect
       .element(sidePanel.getByRole("button", { name: "Explore data" }))
       .toBeVisible();

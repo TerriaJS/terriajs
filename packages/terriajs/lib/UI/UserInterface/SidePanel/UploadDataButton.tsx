@@ -34,7 +34,7 @@ const UploadDataButton = observer(
         onPress={() => viewState.openUserData()}
         className={clsx("tjs-upload-data-button", className)}
       >
-        <UploadIcon size={16} aria-hidden />
+        <UploadIcon aria-hidden />
         {t(($) => $.models.catalog.upload)}
       </Button>
     );

@@ -1,0 +1,20 @@
+@layer tjs.components {
+  /* As wide as the field, the list scrolling once it's long */
+  .tjs-location-search-box__results {
+    /* stylelint-disable custom-property-pattern, csstools/value-no-unknown-custom-properties -- Set by react-aria */
+    inline-size: var(--trigger-width);
+    /* stylelint-enable custom-property-pattern, csstools/value-no-unknown-custom-properties */
+    max-block-size: var(--terria-ds-dimensions-spacing-80);
+    overflow: auto;
+  }
+
+  /* It has its own clear button */
+  .tjs-location-search-box input::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  /* In the field, the shortcut that comes to it is no use */
+  .tjs-location-search-box:focus-within .tjs-location-search-box__shortcut {
+    display: none;
+  }
+}

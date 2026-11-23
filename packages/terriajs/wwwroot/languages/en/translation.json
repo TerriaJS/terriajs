@@ -483,13 +483,23 @@
   },
   "search": {
     "resultsLabel": "Search Results",
+    "resultsFound_one": "{{count}} result",
+    "resultsFound_other": "{{count}} results",
+    "providerResultsFound_one": "{{name}}: {{count}} result",
+    "providerResultsFound_other": "{{name}}: {{count}} results",
+    "pressEnterToSearch": "Press Enter to search {{name}}",
+    "noResultsFound": "No results",
     "done": "Done",
     "data": "Data",
     "searchInDataCatalog": "Search '{{locationSearchText}}' in the Data Catalogue",
     "search": "Search '{{searchText}}' in the Data Catalogue",
+    "searchIn": "Search '{{searchText}}' in {{name}}",
     "viewLess": "View less {{name}} results",
     "viewMore": "View more {{name}} results",
+    "groupCollapsed": "collapsed",
+    "groupExpanded": "expanded",
     "placeholder": "Search for locations",
+    "clear": "Clear search",
     "searchCatalogue": "Search the catalogue"
   },
   "mobile": {
