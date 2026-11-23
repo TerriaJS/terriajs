@@ -9,6 +9,7 @@ import {
   USER_DATA_NAME
 } from "../../ReactViewModels/ViewState";
 import { useViewState } from "../../ReactViewModels/ViewStateContext";
+import { CatalogTree } from "./Catalog/CatalogTree";
 import { showExplorerSection } from "./explorer.model";
 import "./ExplorerWindow.css";
 
@@ -83,7 +84,9 @@ const ExplorerWindow = observer(
                     <section
                       aria-label={t(($) => $.addData.browseDataCatalogue)}
                       className="tjs-explorer-window__catalogue"
-                    />
+                    >
+                      <CatalogTree />
+                    </section>
                     <section
                       aria-label={t(($) => $.catalogItem.preview)}
                       className="tjs-explorer-window__preview"

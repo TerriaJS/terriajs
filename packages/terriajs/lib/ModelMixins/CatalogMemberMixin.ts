@@ -88,10 +88,12 @@ function CatalogMemberMixin<T extends AbstractConstructor<BaseType>>(Base: T) {
      * This returns a Result object, it will contain errors if they occur - they will not be thrown.
      * To throw errors, use `(await loadMetadata()).throwIfError()`
      *
+     * @param forceReload True to load it again, even if it's loaded or failed
+     *
      * {@see AsyncLoader}
      */
-    async loadMetadata(): Promise<Result<void>> {
-      return (await this._metadataLoader.load()).clone({
+    async loadMetadata(forceReload = false): Promise<Result<void>> {
+      return (await this._metadataLoader.load(forceReload)).clone({
         message: `Failed to load \`${getName(this)}\` metadata`,
         importance: -1
       });

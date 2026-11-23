@@ -2,6 +2,7 @@ import { runInAction } from "mobx";
 import { describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
 import { ConfigStrata } from "../../../Models/Config/TerriaConfig";
+import { addCatalog } from "../../test/catalog";
 import { renderWithTerria } from "../../test/renderWithTerria";
 import { ExplorerWindow } from "../ExplorerWindow";
 
@@ -31,6 +32,23 @@ describe("ExplorerWindow", () => {
     await expect
       .element(dialog.getByRole("region", { name: "Preview" }))
       .toHaveTextContent("Select a dataset to see a preview");
+  });
+
+  it("lists the catalogue in its catalogue section", async () => {
+    const { viewState, screen } = await renderWithTerria(
+      <ExplorerWindow />,
+      (terria) => addCatalog(terria, [{ name: "Roads" }])
+    );
+
+    runInAction(() => viewState.openAddData());
+
+    await expect
+      .element(
+        screen
+          .getByRole("region", { name: "Browse data catalogue" })
+          .getByRole("row", { name: "Roads" })
+      )
+      .toBeVisible();
   });
 
   it("opens on the user's own data", async () => {
