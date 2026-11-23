@@ -204,6 +204,33 @@ describe("UserInterface", () => {
     ).toBe(true);
   });
 
+  it("has the map's branding and the data buttons in its side panel", async () => {
+    const { terria, viewState } = createTerria();
+    const screen = await render(
+      <UserInterface terria={terria} viewState={viewState} />
+    );
+
+    const sidePanel = screen.getByRole("complementary");
+    await expect
+      .element(sidePanel.getByRole("button", { name: "Explore data" }))
+      .toBeVisible();
+    await expect
+      .element(sidePanel.getByRole("button", { name: "Upload data" }))
+      .toBeVisible();
+    expect(sidePanel.element().querySelector("img")).not.toBeNull();
+  });
+
+  it("shows the app's version on Terria's logo", async () => {
+    const { terria, viewState } = createTerria();
+    const screen = await render(
+      <UserInterface terria={terria} viewState={viewState} version="8.1.0" />
+    );
+
+    await expect
+      .element(screen.getByRole("complementary").getByTitle("Version: 8.1.0"))
+      .toBeInTheDocument();
+  });
+
   it("shows an app's own side panel in place of its default", async () => {
     const { terria, viewState } = createTerria();
     const screen = await render(

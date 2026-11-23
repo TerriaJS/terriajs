@@ -1,0 +1,18 @@
+@layer tjs.components {
+  /* A glass panel over the map, taking the height it's placed in and
+     clipping what overflows it */
+  .tjs-side-panel-frame {
+    /* The panel blurs the map; a button blurring again would only see the
+       panel */
+    --terria-ds-button-backdrop: none;
+
+    block-size: 100%;
+    overflow: hidden;
+    border: var(--terria-ds-border-width-default) solid
+      var(--terria-ds-border-color-default);
+    border-radius: var(--terria-ds-radius-sm);
+    background-color: var(--terria-ds-surface-glass);
+    color: var(--terria-ds-text-foreground);
+    backdrop-filter: var(--terria-ds-backdrop-blur);
+  }
+}

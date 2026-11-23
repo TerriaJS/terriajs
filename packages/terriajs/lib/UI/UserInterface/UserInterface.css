@@ -10,6 +10,8 @@
 @layer tjs.components {
   /* The map fills the page; the side panel and the controls float over it */
   .tjs-user-interface {
+    --_side-panel-width: 360px;
+
     position: relative;
     block-size: 100dvh;
     overflow: hidden;
@@ -27,10 +29,13 @@
     inset-inline: 0;
   }
 
+  /* The side panel's place: the map's height, inside its margins, at the
+     design's width. The panel inside draws itself */
   .tjs-user-interface__side-panel {
     position: absolute;
-    inset-block-start: var(--terria-ds-space-lg);
+    inset-block: var(--terria-ds-space-lg);
     inset-inline-start: var(--terria-ds-space-lg);
+    inline-size: var(--_side-panel-width);
   }
 
   .tjs-user-interface__controls {

@@ -3,6 +3,7 @@ import React, { Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { Loader } from "./Loader";
 import { terriaStore } from "./terriaStore";
+import version from "../../version";
 
 // Each user interface is loaded on its own, with its own styles, so the page
 // never has both: the current one, or the new one on the design system when
@@ -31,7 +32,7 @@ const Root = observer(() => {
 
   return (
     <Suspense fallback={<Loader />}>
-      <UserInterface terria={terria} viewState={viewState} />
+      <UserInterface terria={terria} viewState={viewState} version={version} />
     </Suspense>
   );
 });
