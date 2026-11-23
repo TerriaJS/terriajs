@@ -16,7 +16,7 @@ import { isJsonNumber } from "../../../Core/Json";
 import { NotNull, NotUndefined } from "../../../Core/TypeModifiers";
 import GeoJsonMixin, {
   FEATURE_ID_PROP,
-  getStyleReactiveDependencies
+  getStyleDependencies
 } from "../../../ModelMixins/GeojsonMixin";
 import TableStyleMap, {
   isConstantStyleMap
@@ -93,8 +93,10 @@ export function tableStyleToProtomaps(
 } {
   let currentTimeRows: number[] | undefined;
 
-  // Access all dependencies so reactivity works
-  getStyleReactiveDependencies(catalogItem);
+  // Access all dependencies so reactivity works. Not the current time step - that is only
+  // read below if filtering by time, so tiled callers (which filter on the server) are
+  // not re-run when the time step changes.
+  getStyleDependencies(catalogItem);
 
   // If time varying, get row indices which match
   // This is used to filter feature[FEATURE_ID_PROP], so only applies with row IDs.

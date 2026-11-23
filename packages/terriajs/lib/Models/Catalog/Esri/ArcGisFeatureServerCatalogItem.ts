@@ -1,4 +1,5 @@
 import { featureCollection } from "@turf/helpers";
+import createTransformerAllowUndefined from "../../../Core/createTransformerAllowUndefined";
 import { GeoJsonProperties, Geometry, GeometryCollection } from "geojson";
 import i18next, { keyFromSelector } from "i18next";
 import { computed, makeObservable, override, runInAction } from "mobx";
@@ -15,10 +16,12 @@ import featureDataToGeoJson from "../../../Map/PickedFeatures/featureDataToGeoJs
 import { ProtomapsArcGisPbfSource } from "../../../Map/Vector/Protomaps/ProtomapsArcGisPbfSource";
 import { tableStyleToProtomaps } from "../../../Map/Vector/Protomaps/tableStyleToProtomaps";
 import GeoJsonMixin from "../../../ModelMixins/GeojsonMixin";
+import { ImageryParts } from "../../../ModelMixins/MappableMixin";
 import MinMaxLevelMixin from "../../../ModelMixins/MinMaxLevelMixin";
 import ArcGisFeatureServerCatalogItemTraits from "../../../Traits/TraitsClasses/ArcGisFeatureServerCatalogItemTraits";
 import CreateModel from "../../Definition/CreateModel";
 import { ModelConstructorParameters } from "../../Definition/Model";
+import TimeStepTransition from "../../TimeStepTransition";
 import proxyCatalogItemUrl from "../proxyCatalogItemUrl";
 import { ArcGisFeatureServerStratum } from "./ArcGisFeatureServerStratum";
 
@@ -27,9 +30,23 @@ export default class ArcGisFeatureServerCatalogItem extends MinMaxLevelMixin(
 ) {
   static readonly type = "esri-featureServer";
 
+  /** Keeps the previous tiled time step on screen until the new one has loaded, then cross-fades */
+  private readonly tiledTimeStepTransition: TimeStepTransition;
+
   constructor(...args: ModelConstructorParameters) {
     super(...args);
     makeObservable(this);
+    this.tiledTimeStepTransition = TimeStepTransition.whileMapItemsObserved(
+      this,
+      {
+        current: () =>
+          this.tileRequests
+            ? this.tiledImageryParts(this.imageryProvider, this.opacity)
+            : undefined,
+        time: () => this.currentDiscreteJulianDate?.toString(),
+        settings: () => this.crossFade
+      }
+    );
   }
 
   get type(): string {
@@ -142,23 +159,71 @@ export default class ArcGisFeatureServerCatalogItem extends MinMaxLevelMixin(
     return stratum?.tiledDiscreteTimes;
   }
 
+  /** The `time` query parameter for tiled requests of the current time step */
+  @computed get tiledTimeQuery() {
+    return this.tiledTimeQueryForStep(this.currentDiscreteTimeIndex);
+  }
+
   /**
-   * The `time` query parameter for tiled requests: the current time step, up to the next.
+   * The `time` query parameter for tiled requests of a time step: from the step to the next.
    * The server includes features whose time range touches either end, so it leaves out
    * 1ms at each end - otherwise features that end as this step starts would be included,
    * as would features that start with the next step.
    */
-  @computed get tiledTimeQuery() {
-    const current = this.currentDiscreteJulianDate;
-    if (!this.tileRequests || !current) return undefined;
-    const start = JulianDate.toDate(current).getTime() + 1;
-    const next = this.nextDiscreteJulianDate;
+  private tiledTimeQueryForStep(index: number | undefined) {
+    const steps = this.discreteTimesAsSortedJulianDates;
+    if (!this.tileRequests || index === undefined || !steps?.[index]) return;
+    const start = JulianDate.toDate(steps[index].time).getTime() + 1;
+    const next = steps[index + 1]?.time;
     return next
       ? `${start},${JulianDate.toDate(next).getTime() - 1}`
       : `${start},null`;
   }
 
+  /** The imagery provider for the current time step */
   @computed get imageryProvider() {
+    const provider = this.createTiledImageryProvider(this.tiledTimeQuery);
+    // Picking is disabled while a provider is the next or previous time step
+    if (provider) provider.enablePickFeatures = true;
+    return provider;
+  }
+
+  /**
+   * The imagery provider for the next time step, while the timeline is playing. It is
+   * rendered (but hidden) so it is ready to show when the time changes.
+   */
+  @computed get nextTiledImageryProvider() {
+    if (!this.terria.timelineStack.contains(this) || this.isPaused) return;
+    const time = this.tiledTimeQueryForStep(this.nextDiscreteTimeIndex);
+    if (!time) return;
+    const provider = this.createTiledImageryProvider(time);
+    if (provider) provider.enablePickFeatures = false;
+    return provider;
+  }
+
+  private tiledImageryParts(
+    imageryProvider: ProtomapsImageryProvider | undefined,
+    alpha: number
+  ): ImageryParts | undefined {
+    return imageryProvider
+      ? {
+          imageryProvider,
+          show: this.show,
+          alpha,
+          clippingRectangle: this.clipToRectangle
+            ? this.cesiumRectangle
+            : undefined
+        }
+      : undefined;
+  }
+
+  // Memoised by time step (the `time` query), so the next time step's pre-rendered
+  // provider is reused when it becomes the current one
+  private createTiledImageryProvider = createTransformerAllowUndefined(
+    (time: string | undefined) => this.createTiledImageryProviderForTime(time)
+  );
+
+  private createTiledImageryProviderForTime(time: string | undefined) {
     // Don't return an imagery provider if we haven't loaded metadata yet
     if (!this.strata.has(ArcGisFeatureServerStratum.stratumName)) {
       return undefined;
@@ -188,7 +253,7 @@ export default class ArcGisFeatureServerCatalogItem extends MinMaxLevelMixin(
         enablePickFeatures: this.allowFeaturePicking,
         objectIdField: this.objectIdField,
         supportsQuantization: this.supportsQuantization,
-        time: this.tiledTimeQuery
+        time
       }),
       id: this.uniqueId,
       paintRules,
@@ -206,18 +271,10 @@ export default class ArcGisFeatureServerCatalogItem extends MinMaxLevelMixin(
     // If we aren't tiling requests, then we use GeoJsonMixin forceLoadGeojsonData
     if (!this.tileRequests) return super.mapItems;
 
-    if (!this.imageryProvider) return [];
-
-    return [
-      {
-        imageryProvider: this.imageryProvider,
-        show: this.show,
-        alpha: this.opacity,
-        clippingRectangle: this.clipToRectangle
-          ? this.cesiumRectangle
-          : undefined
-      }
-    ];
+    // Current and previous time steps, and the next one - hidden, but its tiles are still rendered
+    return this.tiledTimeStepTransition.mapItems(
+      this.tiledImageryParts(this.nextTiledImageryProvider, 0)
+    );
   }
 
   @override
