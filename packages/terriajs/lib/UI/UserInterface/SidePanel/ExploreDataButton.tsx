@@ -30,7 +30,7 @@ const ExploreDataButton = observer(
         onPress={() => viewState.openAddData()}
         className={clsx("tjs-explore-data-button", className)}
       >
-        <StackPlusIcon size={16} aria-hidden />
+        <StackPlusIcon aria-hidden />
         {t(($) => $.addData.addDataBtnText)}
       </Button>
     );
