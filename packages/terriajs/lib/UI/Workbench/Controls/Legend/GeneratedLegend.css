@@ -1,0 +1,35 @@
+@layer tjs.components {
+  .tjs-generated-legend {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* On its own background, its items spaced in from the edges */
+  .tjs-generated-legend.tjs-legend-background {
+    padding: var(--terria-ds-space-xs);
+  }
+
+  /* Set apart from the row above, as the legend asks */
+  .tjs-generated-legend__item[data-space-above] {
+    margin-block-start: var(--terria-ds-space-md);
+  }
+
+  /* A line of its title high and as wide, on its first line however many it
+     takes; an image or marker fills it */
+  .tjs-generated-legend__swatch {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    inline-size: var(--terria-ds-dimensions-leading-text-base);
+    block-size: var(--terria-ds-dimensions-leading-text-base);
+
+    img {
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: contain;
+    }
+  }
+}

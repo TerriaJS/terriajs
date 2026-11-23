@@ -1,0 +1,6 @@
+@layer tjs.components {
+  /* As wide as its text, not the card */
+  .tjs-link-legend {
+    align-self: flex-start;
+  }
+}

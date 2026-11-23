@@ -9,6 +9,7 @@ import { observer } from "mobx-react";
 import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { AboutDatasetButton } from "./Controls/AboutDatasetButton";
+import { DatasetLegend } from "./Controls/Legend/DatasetLegend";
 import { DatasetOpacitySlider } from "./Controls/DatasetOpacitySlider";
 import { DatasetProblems } from "./Controls/DatasetProblems";
 import { DatasetSwitch } from "./Controls/DatasetSwitch";
@@ -69,6 +70,7 @@ const WorkbenchItem = observer(
               <AboutDatasetButton dataset={dataset} />
             </div>
             <DatasetOpacitySlider dataset={dataset} />
+            <DatasetLegend dataset={dataset} />
           </div>
         </Disclosure.Content>
       </Disclosure>
