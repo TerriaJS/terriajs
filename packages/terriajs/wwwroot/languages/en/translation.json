@@ -204,7 +204,9 @@
     "zone": "ZONE",
     "e": "E",
     "n": "N",
-    "elev": "Elev"
+    "elev": "Elev",
+    "imageAlt": "Legend for {{name}}",
+    "openInNewTab": "Open legend in a separate tab"
   },
   "languagePanel": {
     "changeLanguage": "Change Language"

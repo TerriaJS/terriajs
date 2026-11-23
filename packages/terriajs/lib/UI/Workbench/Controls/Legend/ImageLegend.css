@@ -1,0 +1,23 @@
+@layer tjs.components {
+  /* The image at its own size, or as it's scaled, but never wider than the
+     card */
+  .tjs-image-legend {
+    align-self: flex-start;
+    max-inline-size: 100%;
+
+    img {
+      display: block;
+      max-inline-size: 100%;
+      block-size: auto;
+    }
+  }
+
+  /* On its own background: as wide as the card, the image spaced in from its
+     edges, and read the same hovered, in place of a link's own padding and
+     fade */
+  .tjs-image-legend.tjs-legend-background {
+    align-self: stretch;
+    padding: var(--terria-ds-space-xs);
+    opacity: 1;
+  }
+}

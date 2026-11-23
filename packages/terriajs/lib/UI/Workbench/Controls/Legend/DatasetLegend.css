@@ -1,0 +1,22 @@
+@layer tjs.components {
+  .tjs-dataset-legend {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* A legend on its own background: its corners follow the card's, less the
+     card's padding between them, but always a little round, and its text is
+     black or white, whichever reads on the background */
+  .tjs-legend-background {
+    /* The legend's own colour, set where it's drawn */
+    --_legend-bg: transparent;
+
+    border-radius: max(
+      var(--terria-ds-dimensions-radius-rounded-sm),
+      calc(var(--terria-ds-radius-sm) - var(--terria-ds-space-sm))
+    );
+    background-color: var(--_legend-bg);
+    color: oklch(from var(--_legend-bg) calc((0.65 - l) * infinity) 0 0deg);
+  }
+}
