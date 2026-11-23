@@ -28,7 +28,16 @@ describe("SidePanel", () => {
 
     await addDatasets(terria, ["Streets"]);
 
-    await expect.element(screen.getByRole("separator")).toBeVisible();
+    // The workbench's own line, not one inside a dataset's card
+    await expect
+      .poll(
+        () =>
+          screen
+            .getByRole("separator")
+            .elements()
+            .filter((line) => !line.closest(".tjs-workbench-item")).length
+      )
+      .toBe(1);
   });
 
   it("has its base class, and keeps one it's given", async () => {

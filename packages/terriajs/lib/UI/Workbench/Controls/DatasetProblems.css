@@ -1,0 +1,43 @@
+@layer tjs.components {
+  /* Something went wrong: the warning's own icon, not the button around it */
+  .tjs-dataset-problems__icon {
+    color: var(--terria-ds-danger);
+  }
+
+  /* No wider than the side panel's contents; a long word, such as a URL,
+     breaks rather than widening it */
+  .tjs-dataset-problems__popup {
+    max-inline-size: var(--terria-ds-dimensions-spacing-80);
+    overflow-wrap: anywhere;
+  }
+
+  .tjs-dataset-problems__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* For developers, not the map's users: a tinted panel of its own, its
+     heading and the errors behind the problem in it, cornered as the
+     workbench's cards are */
+  .tjs-dataset-problems__developer {
+    padding: var(--terria-ds-space-sm);
+    border-radius: var(--terria-ds-radius-sm);
+    background-color: var(--terria-ds-neutral-soft);
+    color: var(--terria-ds-neutral-soft-foreground);
+  }
+
+  /* Each error in from the one it came from, along a line */
+  .tjs-dataset-problems__details .tjs-dataset-problems__details {
+    padding-inline-start: var(--terria-ds-space-sm);
+    border-inline-start: var(--terria-ds-border-width-default) solid
+      var(--terria-ds-border-color-default);
+  }
+
+  /* Where it was thrown, wrapped to the popup's width */
+  .tjs-dataset-problems__stack {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
