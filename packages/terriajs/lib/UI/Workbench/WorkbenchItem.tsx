@@ -10,6 +10,7 @@ import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { AboutDatasetButton } from "./Controls/AboutDatasetButton";
 import { DatasetLegend } from "./Controls/Legend/DatasetLegend";
+import { DatasetMenu } from "./Controls/DatasetMenu";
 import { DatasetOpacitySlider } from "./Controls/DatasetOpacitySlider";
 import { DatasetProblems } from "./Controls/DatasetProblems";
 import { DatasetSwitch } from "./Controls/DatasetSwitch";
@@ -65,9 +66,12 @@ const WorkbenchItem = observer(
         <Disclosure.Content>
           <div className="tjs-workbench-item__body tds-stack tds-flex-gap-md">
             <Separator variant="secondary" />
-            <div className="tds-row tds-flex-gap-sm">
-              <ZoomToDatasetButton dataset={dataset} />
-              <AboutDatasetButton dataset={dataset} />
+            <div className="tds-row tds-items-center tds-justify-between">
+              <div className="tds-row tds-flex-gap-sm">
+                <ZoomToDatasetButton dataset={dataset} />
+                <AboutDatasetButton dataset={dataset} />
+              </div>
+              <DatasetMenu dataset={dataset} />
             </div>
             <DatasetOpacitySlider dataset={dataset} />
             <DatasetLegend dataset={dataset} />

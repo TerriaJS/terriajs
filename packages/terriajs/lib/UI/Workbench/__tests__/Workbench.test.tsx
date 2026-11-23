@@ -140,6 +140,43 @@ describe("Workbench", () => {
       ).toEqual([]);
     });
 
+    it("removes the dataset from the map, from its menu", async () => {
+      const { terria, screen } = await renderWithTerria(<Workbench />);
+      await addDatasets(terria, ["Streets", "Suburbs"]);
+      const streetsCard = screen
+        .getByRole("row")
+        .filter({ hasText: "Streets" });
+
+      await userEvent.click(
+        streetsCard.getByRole("button", { name: "Show more actions" })
+      );
+      await userEvent.click(screen.getByRole("menuitem", { name: "Remove" }));
+
+      expect(terria.workbench.items.map((item) => item.uniqueId)).toEqual([
+        "dataset-Suburbs"
+      ]);
+    });
+
+    it("leaves out its menu when the map's config hides it", async () => {
+      const { terria, screen } = await renderWithTerria(<Workbench />);
+      await addDatasets(terria, ["Streets"]);
+      await expect
+        .element(screen.getByRole("button", { name: "Show more actions" }))
+        .toBeVisible();
+
+      runInAction(() =>
+        terria.elements.set("workbench-item-menu", { visible: false })
+      );
+
+      await expect
+        .element(screen.getByRole("button", { name: "Show more actions" }))
+        .not.toBeInTheDocument();
+      // Zooming to it and reading about it stay
+      await expect
+        .element(screen.getByRole("button", { name: "Zoom to" }))
+        .toBeVisible();
+    });
+
     it("changes the dataset's opacity with its slider, showing it as a percentage", async () => {
       const { terria, screen } = await renderWithTerria(<Workbench />);
       const [streets] = await addDatasets(terria, ["Streets"]);
