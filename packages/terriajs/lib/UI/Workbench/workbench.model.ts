@@ -1,11 +1,17 @@
 import { moveItems } from "@terria/design-system";
 import { action } from "mobx";
 import type { DroppableCollectionReorderEvent } from "react-aria-components";
+import {
+  Category,
+  DataSourceAction
+} from "../../Core/Analytics/analyticEvents";
 import getDereferencedIfExists from "../../Core/getDereferencedIfExists";
+import getPath from "../../Core/getPath";
 import markdownToHtml from "../../Core/markdownToHtml";
 import TerriaError from "../../Core/TerriaError";
 import CatalogMemberMixin from "../../ModelMixins/CatalogMemberMixin";
 import MappableMixin from "../../ModelMixins/MappableMixin";
+import TimeVarying from "../../ModelMixins/TimeVarying";
 import CommonStrata from "../../Models/Definition/CommonStrata";
 import hasTraits from "../../Models/Definition/hasTraits";
 import type { BaseModel } from "../../Models/Definition/Model";
@@ -175,6 +181,26 @@ export const reorderDatasets = action(
           terria.workbench.moveItemToIndex(dataset.item, index);
         }
       }
+    );
+  }
+);
+
+/**
+ * Removes a dataset from the map, with the features picked from it and its
+ * place on the timeline
+ */
+export const removeDataset = action(
+  (terria: Terria, dataset: WorkbenchDataset): void => {
+    const { item } = dataset;
+    terria.workbench.remove(item);
+    terria.removeSelectedFeaturesForModel(item);
+    if (TimeVarying.is(item)) {
+      terria.timelineStack.remove(item);
+    }
+    terria.analytics.logEvent(
+      Category.dataSource,
+      DataSourceAction.removeFromWorkbench,
+      getPath(item)
     );
   }
 );
