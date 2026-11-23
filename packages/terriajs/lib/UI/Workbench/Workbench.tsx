@@ -5,6 +5,7 @@ import { useId, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { useViewState } from "../../ReactViewModels/ViewStateContext";
 import { reorderDatasets, workbenchDatasets } from "./workbench.model";
+import { WorkbenchActions } from "./WorkbenchActions";
 import { WorkbenchItem } from "./WorkbenchItem";
 import "./Workbench.css";
 
@@ -14,9 +15,10 @@ type WorkbenchProps = {
 
 /**
  * The map's datasets, set apart from what's above by a line, under a heading
- * saying how many: a card for each, in the workbench's order, which dragging
- * a card's header changes. The cards take the rest of its height, and scroll
- * there. Left out, line and all, while there are none
+ * saying how many, with actions for them all: a card for each, in the
+ * workbench's order, which dragging a card's header changes. The cards take
+ * the rest of its height, and scroll there. Left out, line and all, while
+ * there are none
  */
 const Workbench = observer(
   ({ className }: WorkbenchProps): ReactElement | null => {
@@ -39,8 +41,9 @@ const Workbench = observer(
           <h2 id={headingId} className="tjs-workbench__heading tds-body-xs">
             {t(($) => $.workbench.label)} ({datasets.length})
           </h2>
+          <WorkbenchActions />
         </div>
-        {/* Scrolls on its own, under the heading */}
+        {/* Scrolls on its own, under the heading and its actions */}
         <div className="tjs-workbench__datasets">
           {/* Dragged by its header; the dragged card itself shows where it
               would land */}

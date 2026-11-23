@@ -1,0 +1,6 @@
+@layer tjs.components {
+  /* The icon set has collapse only: turned over, it expands */
+  .tjs-collapse-all-datasets-button--expand svg {
+    rotate: 180deg;
+  }
+}

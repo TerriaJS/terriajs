@@ -140,6 +140,19 @@ describe("Workbench", () => {
       ).toEqual([]);
     });
 
+    it("closes when every dataset is collapsed", async () => {
+      const { terria, screen } = await renderWithTerria(<Workbench />);
+      await addDatasets(terria, ["Streets"]);
+
+      await userEvent.click(
+        screen.getByRole("button", { name: "Collapse All" })
+      );
+
+      await expect
+        .element(screen.getByRole("button", { name: "Details for Streets" }))
+        .toHaveAttribute("aria-expanded", "false");
+    });
+
     it("removes the dataset from the map, from its menu", async () => {
       const { terria, screen } = await renderWithTerria(<Workbench />);
       await addDatasets(terria, ["Streets", "Suburbs"]);
@@ -404,6 +417,79 @@ describe("Workbench", () => {
       await expect
         .element(screen.getByRole("button", { name: "About data" }))
         .toBeDisabled();
+    });
+  });
+
+  describe("its actions for every dataset", () => {
+    it("hides every dataset, then shows them all again", async () => {
+      const { terria, screen } = await renderWithTerria(<Workbench />);
+      const items = await addDatasets(terria, ["Streets", "Suburbs"]);
+
+      await userEvent.click(
+        screen.getByRole("button", { name: "Disable All" })
+      );
+      expect(items.map((item) => item.show)).toEqual([false, false]);
+
+      await userEvent.click(screen.getByRole("button", { name: "Enable All" }));
+      expect(items.map((item) => item.show)).toEqual([true, true]);
+    });
+
+    it("closes every dataset, then opens them all again", async () => {
+      const { terria, screen } = await renderWithTerria(<Workbench />);
+      const items = await addDatasets(terria, ["Streets", "Suburbs"]);
+      runInAction(() =>
+        items[0].setTrait(CommonStrata.user, "isOpenInWorkbench", true)
+      );
+
+      await userEvent.click(
+        screen.getByRole("button", { name: "Collapse All" })
+      );
+      expect(items.map((item) => item.isOpenInWorkbench)).toEqual([
+        false,
+        false
+      ]);
+
+      await userEvent.click(screen.getByRole("button", { name: "Expand All" }));
+      expect(items.map((item) => item.isOpenInWorkbench)).toEqual([true, true]);
+    });
+
+    it("removes every dataset from the map", async () => {
+      const { terria, screen } = await renderWithTerria(<Workbench />);
+      await addDatasets(terria, ["Streets", "Suburbs"]);
+
+      await userEvent.click(screen.getByRole("button", { name: "Remove All" }));
+
+      expect(terria.workbench.items).toHaveLength(0);
+      await expect
+        .element(screen.getByRole("region", { name: /Datasets/ }))
+        .not.toBeInTheDocument();
+    });
+
+    it("leaves out removing them all when the map's config hides it", async () => {
+      const { terria, screen } = await renderWithTerria(<Workbench />);
+      await addDatasets(terria, ["Streets"]);
+      await expect
+        .element(screen.getByRole("button", { name: "Remove All" }))
+        .toBeVisible();
+
+      runInAction(() =>
+        terria.elements.set("workbench-remove-all", { visible: false })
+      );
+
+      await expect
+        .element(screen.getByRole("button", { name: "Remove All" }))
+        .not.toBeInTheDocument();
+    });
+
+    it("names each action in a tooltip", async () => {
+      const { terria, screen } = await renderWithTerria(<Workbench />);
+      await addDatasets(terria, ["Streets"]);
+
+      await userEvent.hover(screen.getByRole("button", { name: "Remove All" }));
+
+      await expect
+        .element(screen.getByRole("tooltip"))
+        .toHaveTextContent("Remove All");
     });
   });
 });
