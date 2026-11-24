@@ -47,6 +47,31 @@
     /* Only the controls take the pointer: the map stays under the space
        between and beside them */
     pointer-events: none;
+
+    /* The story editor is a panel at the map's right, inside its 16px
+       margin: the controls move to its left while it's open, past its 320px
+       (StoryPanel.css), and slide there with it, at its timing: in as it
+       slides in, and back as it starts sliding out, while it's still in the
+       page. Dragged, it sets how far on the layout, and they follow it at
+       once, then spring back with it */
+    transition: inset-inline-end var(--terria-ds-duration-200)
+      var(--terria-ds-ease-out-fluid);
+
+    .tjs-user-interface:has(.tjs-story-panel-frame:not([data-exiting])) & {
+      inset-inline-end: calc(
+        var(--terria-ds-dimensions-spacing-80) + 2 * var(--terria-ds-space-lg) -
+          var(--_story-panel-drag, 0px)
+      );
+      transition-duration: var(--terria-ds-duration-250);
+    }
+
+    .tjs-user-interface:has(.tjs-story-panel-frame[data-dragging]) & {
+      transition: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
   }
 
   /* Each part here takes the pointer back, unless it lays out controls of

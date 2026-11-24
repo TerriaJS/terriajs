@@ -1,0 +1,110 @@
+@layer tjs.components {
+  /* A surface at the map's right, inside its 16px margins, 320px wide, with
+     its header, sections and scenes in a column. It slides in and out from
+     the map's edge; dragged, it follows the pointer, through the offset its
+     drag sets on the layout it's in, and springs back if let go short */
+  .tjs-story-panel-frame {
+    --_padding-inline: var(--terria-ds-space-lg);
+
+    /* Buttons in it don't blur again */
+    --terria-ds-button-backdrop: none;
+
+    position: absolute;
+    inset-block: var(--terria-ds-space-lg);
+    inset-inline-end: var(--terria-ds-space-lg);
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    inline-size: var(--terria-ds-dimensions-spacing-80);
+    padding-block: var(--terria-ds-space-md);
+    padding-inline: var(--_padding-inline);
+    border-radius: var(--terria-ds-radius-lg);
+    background-color: var(--terria-ds-surface-overlay);
+    box-shadow: var(--terria-ds-shadow-overlay);
+    color: var(--terria-ds-text-foreground);
+    font-size: var(--terria-ds-text-size-body);
+    line-height: var(--terria-ds-line-height-body);
+    backdrop-filter: var(--terria-ds-backdrop-blur);
+    translate: var(--_story-panel-drag, 0) 0;
+    transition: translate var(--terria-ds-duration-250)
+      var(--terria-ds-ease-out-fluid);
+    animation: tjs-story-panel-frame-in var(--terria-ds-duration-250)
+      var(--terria-ds-ease-out-fluid);
+
+    /* Touch drags it sideways and scrolls its scenes up and down */
+    touch-action: pan-y;
+
+    &[data-dragging] {
+      transition: none;
+    }
+
+    &[data-exiting] {
+      animation: tjs-story-panel-frame-out var(--terria-ds-duration-200)
+        var(--terria-ds-ease-out-fluid) forwards;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+      animation: none;
+
+      &[data-exiting] {
+        animation: none;
+      }
+    }
+  }
+
+  /* Off past the map's edge, its margin with it */
+  @keyframes tjs-story-panel-frame-in {
+    from {
+      translate: calc(100% + var(--terria-ds-space-lg)) 0;
+    }
+  }
+
+  @keyframes tjs-story-panel-frame-out {
+    to {
+      translate: calc(100% + var(--terria-ds-space-lg)) 0;
+    }
+  }
+
+  .tjs-story-panel-frame__close {
+    position: absolute;
+    inset-block-start: var(--terria-ds-space-lg);
+    inset-inline-end: var(--terria-ds-space-lg);
+  }
+
+  /* Its title and what it's for, clear of the close button */
+  .tjs-story-panel-frame__header {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    gap: var(--terria-ds-dimensions-spacing-3);
+    padding-inline-end: var(--terria-ds-dimensions-spacing-6);
+  }
+
+  /* Its sections, 12px below the header and apart, shrinking once they
+     don't fit. Only the list of scenes scrolls */
+  .tjs-story-panel-frame__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--terria-ds-space-md);
+    min-block-size: 0;
+    margin-block-start: var(--terria-ds-space-md);
+  }
+
+  /* Each section starts 12px below a line across the panel, which lets
+     presses through to the panel's padding, so that still drags it */
+  .tjs-story-panel-frame__body > * {
+    position: relative;
+    padding-block-start: var(--terria-ds-space-md);
+
+    &::before {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline: calc(-1 * var(--_padding-inline));
+      border-block-start: var(--terria-ds-border-width-default) solid
+        var(--terria-ds-border-color-subtle);
+      pointer-events: none;
+      content: "";
+    }
+  }
+}
