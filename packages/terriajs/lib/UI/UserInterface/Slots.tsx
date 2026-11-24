@@ -30,6 +30,12 @@ interface UISlots {
   SidePanel: ComponentType<SidePanelProps>;
   /** Given the app's own items, from the entry's menuItems, as children */
   MenuBar: ComponentType<MenuBarProps>;
+  /**
+   * The story editor, drawn whole: by default, playing and sharing the story
+   * and its scenes in a StoryPanelFrame. A replacement puts its own sections
+   * in a StoryPanelFrame, which opens and closes with the story editor
+   */
+  StoryPanel: ComponentType;
 }
 
 // Only an app's replacements: each slot's default is given where it's rendered

@@ -51,6 +51,26 @@ describe("StoryButton", () => {
       .not.toBeInTheDocument();
   });
 
+  it("opens the story editor, and closes it again", async () => {
+    const { viewState } = createTerria();
+    const screen = await render(
+      <ViewStateProvider viewState={viewState}>
+        <StoryButton />
+      </ViewStateProvider>
+    );
+    const story = screen.getByRole("button", { name: "Story" });
+    await expect.element(story).toHaveAttribute("aria-expanded", "false");
+
+    await story.click();
+
+    await expect.element(story).toHaveAttribute("aria-expanded", "true");
+    expect(viewState.storyBuilderShown).toBe(true);
+    await story.click();
+
+    await expect.element(story).toHaveAttribute("aria-expanded", "false");
+    expect(viewState.storyBuilderShown).toBe(false);
+  });
+
   it("has its base class, and keeps one it's given", async () => {
     const { viewState } = createTerria();
     await expectClassNames(

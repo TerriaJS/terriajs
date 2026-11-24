@@ -8,6 +8,7 @@ import type Terria from "../../Models/Terria";
 import type ViewState from "../../ReactViewModels/ViewState";
 import { ViewStateProvider } from "../../ReactViewModels/ViewStateContext";
 import { MapView } from "../MapView/MapView";
+import { StoryPanel } from "../Stories/StoryPanel";
 import { Splitter } from "../MapTools/Compare/Splitter";
 import { MapNavigation } from "./MapNavigation/MapNavigation";
 import { MenuBar } from "./MenuBar/MenuBar";
@@ -53,6 +54,7 @@ const UserInterface = ({
         </Slot>
         <MapNavigation />
       </div>
+      <Slot name="StoryPanel" defaultComponent={StoryPanel} />
     </div>
   </ViewStateProvider>
 );

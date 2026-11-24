@@ -379,6 +379,8 @@
   },
   "story": {
     "panelTitle": "Story editor",
+    "closeEditor": "Close the story editor",
+    "scenesCount": "Scenes ({{count}})",
     "panelBody": "Create and share interactive stories directly from your map.",
     "panelBodyCapped": "Each story is capped at {{ shareMaxRequestSize }} - split large data or many scenes into multiple stories to stay under the limit.",
     "gettingStarted": "Getting started",

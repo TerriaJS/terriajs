@@ -4,6 +4,7 @@ import { render } from "vitest-browser-react";
 import { page } from "vitest/browser";
 import { addDatasets } from "../../test/datasets";
 import { TILES } from "../../test/tiles";
+import { StoryPanelFrame } from "../../Stories/StoryPanelFrame";
 import { UISlotsProvider } from "../Slots";
 import { createTerria, waitForMap } from "../../test/terria";
 import type { MenuBarProps } from "../MenuBar/MenuBar";
@@ -275,6 +276,33 @@ describe("UserInterface", () => {
       .toBeVisible();
   });
 
+  it("shows an app's own story editor in place of its default, in the story editor's frame", async () => {
+    const { terria, viewState } = createTerria();
+    const screen = await render(
+      <UISlotsProvider
+        slots={{
+          StoryPanel: () => (
+            <StoryPanelFrame>
+              <p>Our story</p>
+            </StoryPanelFrame>
+          )
+        }}
+      >
+        <UserInterface terria={terria} viewState={viewState} />
+      </UISlotsProvider>
+    );
+
+    await screen.getByRole("button", { name: "Story" }).click();
+
+    const editor = screen.getByRole("complementary", { name: "Story editor" });
+    await expect.element(editor.getByText("Our story")).toBeVisible();
+    expect(editor.getByRole("button", { name: "Play" }).query()).toBeNull();
+    await editor
+      .getByRole("button", { name: "Close the story editor" })
+      .click();
+    await expect.element(editor).not.toBeInTheDocument();
+  });
+
   it("shows the app's own menu items in the menu bar", async () => {
     const { terria, viewState } = createTerria();
     const screen = await render(
@@ -350,5 +378,102 @@ describe("UserInterface", () => {
         .elementFromPoint(left + width / 2, top + height / 2)
         ?.closest('[role="progressbar"]')
     ).toBe(bar.element());
+  });
+
+  it("opens the story editor at the right of the map, with the map's controls beside it", async () => {
+    const { terria, viewState } = createTerria();
+    const screen = await render(
+      <UserInterface terria={terria} viewState={viewState} />
+    );
+
+    await screen.getByRole("button", { name: "Story" }).click();
+
+    const editor = screen.getByRole("complementary", { name: "Story editor" });
+    await expect.element(editor).toBeVisible();
+    const map = screen.getByRole("main").element().getBoundingClientRect();
+    const menuBar = (): DOMRect =>
+      screen.getByRole("navigation").element().getBoundingClientRect();
+    // Once it has slid in, and the controls have moved beside it
+    const gaps = (): number[] => {
+      const panel = editor.element().getBoundingClientRect();
+      return [
+        map.right - panel.right,
+        panel.top - map.top,
+        map.bottom - panel.bottom,
+        panel.left - menuBar().right
+      ].map(Math.round);
+    };
+    await expect.poll(gaps).toEqual([16, 16, 16, 16]);
+  });
+
+  it("moves the map's controls aside with the story editor's slide, both ways", async () => {
+    const { terria, viewState } = createTerria();
+    const screen = await render(
+      <UserInterface terria={terria} viewState={viewState} />
+    );
+    const story = screen.getByRole("button", { name: "Story" });
+    const controls = screen
+      .getByRole("navigation")
+      .element()
+      .closest(".tjs-user-interface__controls");
+    if (!controls) throw new Error("No controls");
+    const moving = (): boolean =>
+      controls
+        .getAnimations()
+        .some((animation) => animation instanceof CSSTransition);
+    const editor = screen.getByRole("complementary", { name: "Story editor" });
+
+    await story.click();
+
+    // While the drawer slides in, not after it
+    expect(moving()).toBe(true);
+    await expect.poll(moving).toBe(false);
+    await story.click();
+
+    // While it slides out, still in the page
+    expect(editor.query()).not.toBeNull();
+    expect(moving()).toBe(true);
+    await expect.element(editor).not.toBeInTheDocument();
+  });
+
+  it("keeps the map's controls beside the story editor while it's dragged, and after it springs back", async () => {
+    const { terria, viewState } = createTerria();
+    const screen = await render(
+      <UserInterface terria={terria} viewState={viewState} />
+    );
+    await screen.getByRole("button", { name: "Story" }).click();
+    const editor = screen.getByRole("complementary", { name: "Story editor" });
+    await expect.element(editor).toBeVisible();
+    await expect.poll(() => document.getAnimations().length).toBe(0);
+    const panel = editor.element();
+    const gap = (): number =>
+      Math.round(
+        panel.getBoundingClientRect().left -
+          screen.getByRole("navigation").element().getBoundingClientRect().right
+      );
+    const { left, top } = panel.getBoundingClientRect();
+    const at = (x: number): PointerEventInit => ({
+      bubbles: true,
+      pointerId: 1,
+      button: 0,
+      clientX: left + 4 + x,
+      clientY: top + 4
+    });
+
+    // Held 60px along, from its edge facing the map, too slowly for a flick
+    panel.dispatchEvent(new PointerEvent("pointerdown", at(0)));
+    for (let x = 5; x <= 60; x += 5) {
+      await new Promise((resolve) => setTimeout(resolve, 16));
+      panel.dispatchEvent(new PointerEvent("pointermove", at(x)));
+    }
+
+    expect(Math.round(panel.getBoundingClientRect().left - left)).toBe(60);
+    expect(gap()).toBe(16);
+
+    panel.dispatchEvent(new PointerEvent("pointerup", at(60)));
+
+    await expect.poll(() => document.getAnimations().length).toBe(0);
+    expect(panel.getBoundingClientRect().left).toBe(left);
+    expect(gap()).toBe(16);
   });
 });

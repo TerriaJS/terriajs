@@ -1,0 +1,25 @@
+@layer tjs.components {
+  /* Play and share side by side, as wide as each other */
+  .tjs-story-panel__actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--terria-ds-space-sm);
+  }
+
+  /* Once the scenes don't fit, their list shrinks and scrolls, and capturing
+     one stays in view below it */
+  .tjs-story-panel__scenes {
+    display: flex;
+    flex-direction: column;
+    gap: var(--terria-ds-space-xs);
+    min-block-size: 0;
+  }
+
+  .tjs-story-panel__scenes-heading {
+    margin: 0;
+    color: var(--terria-ds-text-muted);
+    font-size: var(--terria-ds-text-size-body);
+    font-weight: var(--terria-ds-font-medium);
+    line-height: var(--terria-ds-line-height-body);
+  }
+}
