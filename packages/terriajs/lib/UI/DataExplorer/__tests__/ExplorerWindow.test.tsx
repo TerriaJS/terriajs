@@ -31,7 +31,7 @@ describe("ExplorerWindow", () => {
       .toBeVisible();
     await expect
       .element(dialog.getByRole("region", { name: "Preview" }))
-      .toHaveTextContent("Select a dataset to see a preview");
+      .toHaveTextContent("Select a dataset to see its details");
   });
 
   it("lists the catalogue in its catalogue section", async () => {

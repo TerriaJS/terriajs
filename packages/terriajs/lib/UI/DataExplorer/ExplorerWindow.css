@@ -48,10 +48,4 @@
       var(--terria-ds-border-color-subtle);
     background-color: var(--terria-ds-surface-sunken);
   }
-
-  .tjs-explorer-window__preview {
-    display: grid;
-    place-items: center;
-    padding: var(--terria-ds-dimensions-spacing-4);
-  }
 }

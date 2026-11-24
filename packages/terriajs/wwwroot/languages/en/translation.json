@@ -532,6 +532,7 @@
     "dataPreviewError": "DATA PREVIEW ERROR",
     "removeFromMap": "Remove from the map",
     "addToMap": "Add to the map",
+    "whereInCatalogue": "Where it is in the catalogue",
     "disclaimer": "Disclaimer",
     "dataDescription": "Data Description",
     "datasetDescription": "Dataset Description",
@@ -713,7 +714,12 @@
     "groupDatasets_one": "{{name}}, {{count}} dataset",
     "groupDatasets_other": "{{name}}, {{count}} datasets",
     "groupSomeDatasets_one": "{{name}}, at least {{count}} dataset",
-    "groupSomeDatasets_other": "{{name}}, at least {{count}} datasets"
+    "groupSomeDatasets_other": "{{name}}, at least {{count}} datasets",
+    "selectToSeeDetails": "Select a dataset to see its details",
+    "loadingDetails": "Loading details",
+    "datasetLoadError": "Couldn't load this dataset",
+    "datasetLoadErrorHint": "The data server didn't respond. Try again, or contact the provider if it keeps happening.",
+    "retry": "Retry"
   },
   "catalogItem": {
     "privateIndicatorTitle": "Private Dataset",

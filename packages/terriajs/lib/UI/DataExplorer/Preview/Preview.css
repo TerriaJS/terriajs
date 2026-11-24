@@ -1,0 +1,67 @@
+@layer tjs.components {
+  /* The body takes the height the footer leaves, and scrolls in it */
+  .tjs-preview {
+    display: flex;
+    flex-direction: column;
+    block-size: 100%;
+  }
+
+  .tjs-preview__body {
+    flex: 1;
+    min-block-size: 0;
+    overflow: auto;
+  }
+
+  /* The member's name stands out from the muted text around it */
+  .tjs-preview__title {
+    color: var(--terria-ds-text-foreground);
+  }
+
+  /* Tall enough for a button with a gap above and below it */
+  .tjs-preview__footer {
+    flex-shrink: 0;
+    min-block-size: calc(
+      var(--terria-ds-dimensions-spacing-9) + 2 * var(--terria-ds-space-md)
+    );
+    border-block-start: var(--terria-ds-border-width-default) solid
+      var(--terria-ds-border-color-subtle);
+  }
+
+  /* The trail takes the room the footer's actions leave */
+  .tjs-preview__footer > nav {
+    flex: 1;
+    min-inline-size: 0;
+  }
+}
+
+@layer tjs.components {
+  /* A catalogue's own headings stay below the preview's title: the text's
+     size, in their heading weight */
+  .tjs-preview__description :is(h1, h2, h3, h4, h5, h6) {
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  .tjs-preview__description > :first-child {
+    margin-block-start: 0;
+  }
+
+  .tjs-preview__description > :last-child {
+    margin-block-end: 0;
+  }
+
+  /* Where the map preview, the name and the description will be */
+  .tjs-preview__loading-map {
+    aspect-ratio: 3;
+    border-radius: var(--terria-ds-radius-lg);
+  }
+
+  .tjs-preview__loading-title {
+    inline-size: 40%;
+    block-size: var(--terria-ds-dimensions-spacing-5);
+  }
+
+  .tjs-preview__loading-line {
+    block-size: var(--terria-ds-dimensions-spacing-3);
+  }
+}
