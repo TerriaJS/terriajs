@@ -10,6 +10,7 @@ import {
 } from "../../ReactViewModels/ViewState";
 import { useViewState } from "../../ReactViewModels/ViewStateContext";
 import { CatalogTree } from "./Catalog/CatalogTree";
+import { DataPreview } from "./Preview/DataPreview";
 import { showExplorerSection } from "./explorer.model";
 import "./ExplorerWindow.css";
 
@@ -91,7 +92,7 @@ const ExplorerWindow = observer(
                       aria-label={t(($) => $.catalogItem.preview)}
                       className="tjs-explorer-window__preview"
                     >
-                      {t(($) => $.preview.selectToPreviewDataset)}
+                      <DataPreview />
                     </section>
                   </div>
                 </Tabs.Panel>

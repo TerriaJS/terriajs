@@ -111,6 +111,23 @@ const setGroupOpen = async (
   if (isOpen) (await group.loadMembers()).raiseError(group.terria);
 };
 
+/** Whether a member's details, its metadata, are loading */
+export const isLoadingDetails = (member: BaseModel): boolean =>
+  CatalogMemberMixin.isMixedInto(member) && member.isLoadingMetadata;
+
+/** Whether a member's details, its metadata, couldn't load */
+export const detailsLoadFailed = (member: BaseModel): boolean =>
+  CatalogMemberMixin.isMixedInto(member) &&
+  !member.isLoadingMetadata &&
+  member.loadMetadataResult?.error !== undefined;
+
+/** Loads a member's details that couldn't load again, from the start */
+export const loadDetailsAgain = async (member: BaseModel): Promise<void> => {
+  if (!CatalogMemberMixin.isMixedInto(member)) return;
+
+  (await member.loadMetadata(true)).raiseError(member.terria);
+};
+
 /** Loads a group that couldn't load again, from the start */
 export const loadGroupAgain = async (
   group: GroupMixin.Instance

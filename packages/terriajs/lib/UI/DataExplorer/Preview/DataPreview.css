@@ -1,0 +1,18 @@
+@layer tjs.components {
+  .tjs-data-preview {
+    block-size: 100%;
+  }
+
+  /* In the middle of the space the preview would take */
+  .tjs-data-preview__empty {
+    align-items: center;
+    justify-content: center;
+    color: var(--terria-ds-text-subtle);
+    padding: var(--terria-ds-dimensions-spacing-4);
+    block-size: 100%;
+
+    > p {
+      margin: 0;
+    }
+  }
+}
