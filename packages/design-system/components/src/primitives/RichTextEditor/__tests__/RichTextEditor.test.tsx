@@ -867,6 +867,117 @@ describe("RichTextEditor", () => {
     await expect.element(button("Add row above")).toBeEnabled();
   });
 
+  it("can't delete a table's only row or column", async () => {
+    await render(
+      <Form defaultValue="<table><tbody><tr><td><p>1</p></td></tr></tbody></table>" />
+    );
+
+    await textbox().getByText("1").click();
+
+    await expect.element(button("Delete row")).toBeDisabled();
+    await expect.element(button("Delete column")).toBeDisabled();
+  });
+
+  it("adds rows and columns beside the caret's cell with Ctrl-Alt and the arrow keys", async () => {
+    await render(<Form defaultValue={TABLE} />);
+
+    await textbox().getByText("1").click();
+    await userEvent.keyboard("{Control>}{Alt>}{ArrowRight}{/Alt}{/Control}");
+    await expect.poll(() => cellsOf(0).length).toBe(3);
+    await userEvent.keyboard("{Control>}{Alt>}{ArrowLeft}{/Alt}{/Control}");
+    await expect.poll(() => cellsOf(0).length).toBe(4);
+    await userEvent.keyboard("{Control>}{Alt>}{ArrowDown}{/Alt}{/Control}");
+    await expect.poll(() => rows().length).toBe(3);
+    await userEvent.keyboard("{Control>}{Alt>}{ArrowUp}{/Alt}{/Control}");
+
+    await expect.poll(() => rows().length).toBe(4);
+  });
+
+  it("adds no row above a header row with its shortcut either", async () => {
+    await render(<Form defaultValue={TABLE} />);
+
+    await textbox().getByText("A").click();
+    await userEvent.keyboard("{Control>}{Alt>}{ArrowUp}{/Alt}{/Control}");
+
+    expect(rows().map((row) => row.textContent)).toEqual(["AB", "12"]);
+  });
+
+  it("names a table action's shortcut in its tooltip", async () => {
+    // Tooltips open at once, rather than after the page's delay
+    document.documentElement.style.setProperty(
+      "--terria-ds-tooltip-delay",
+      "0ms"
+    );
+    onTestFinished(() => {
+      document.documentElement.style.removeProperty(
+        "--terria-ds-tooltip-delay"
+      );
+    });
+    await render(<Form defaultValue={TABLE} />);
+
+    await textbox().getByText("1").click();
+    await button("Add column after").hover();
+
+    await expect
+      .poll(() => page.getByRole("tooltip").element().textContent)
+      .toMatch(/^Add column after.*⌃.*⌥.*→/);
+  });
+
+  it("shows a resize cursor while the pointer is at a column's edge", async () => {
+    await render(<Form defaultValue={TABLE} />);
+    const [first] = cellsOf(0);
+    if (!first) throw new Error("No first cell");
+    const box = first.getBoundingClientRect();
+    const at = (x: number): void => {
+      first.dispatchEvent(
+        new MouseEvent("mousemove", {
+          bubbles: true,
+          clientX: x,
+          clientY: box.top + box.height / 2
+        })
+      );
+    };
+    const cursor = (): string => getComputedStyle(textbox().element()).cursor;
+
+    at(box.right - 1);
+    await expect.poll(cursor).toBe("col-resize");
+    at(box.left + box.width / 2);
+
+    await expect.poll(cursor).not.toBe("col-resize");
+  });
+
+  it("resizes a column by dragging its edge, keeping its width", async () => {
+    await render(<Form defaultValue={TABLE} />);
+    const [first] = cellsOf(0);
+    if (!first) throw new Error("No first cell");
+    const box = first.getBoundingClientRect();
+    const y = box.top + box.height / 2;
+    const edge = box.right - 1;
+    const mouse = (type: string, target: EventTarget, x: number): void => {
+      target.dispatchEvent(
+        new MouseEvent(type, {
+          bubbles: true,
+          clientX: x,
+          clientY: y,
+          button: 0,
+          buttons: type === "mouseup" ? 0 : 1
+        })
+      );
+    };
+
+    mouse("mousemove", first, edge);
+    await expect
+      .poll(() => document.querySelector(".column-resize-handle"))
+      .not.toBeNull();
+    mouse("mousedown", first, edge);
+    mouse("mousemove", window, edge + 80);
+    mouse("mouseup", window, edge + 80);
+
+    await expect.poll(html).toMatch(/<th colwidth="\d+"/);
+    const width = Number(/<th colwidth="(\d+)"/.exec(html())?.[1]);
+    expect(width).toBeGreaterThan(Math.round(box.width));
+  });
+
   it("deletes the caret's row and column", async () => {
     await render(<Form defaultValue={TABLE} />);
 

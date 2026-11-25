@@ -9,7 +9,6 @@ import {
   TableOffIcon,
   TableRowIcon
 } from "@terria/design-system-icons";
-import { findParentNode } from "@tiptap/core";
 import type { ChainedCommands, Editor } from "@tiptap/react";
 import { BubbleMenu } from "@tiptap/react/menus";
 import type { ReactElement, ReactNode } from "react";
@@ -19,28 +18,13 @@ import { Button } from "../Button";
 import { Separator } from "../Separator";
 import { ToggleButton } from "../ToggleButton";
 import { Toolbar } from "../Toolbar";
+import { Kbd, type KbdKey } from "../Kbd";
 import {
   useRichTextEditor,
   useRichTextEditorState
 } from "./RichTextEditorContext";
 import { Tip, type ToolbarButtonProps } from "./RichTextEditorToolbar";
-
-const findTable = findParentNode((node) => node.type.name === "table");
-const findRow = findParentNode((node) => node.type.name === "tableRow");
-
-// Whether the table the selection is in starts with a row of headers
-const hasHeaderRow = (editor: Editor): boolean =>
-  findTable(editor.state.selection)?.node.firstChild?.firstChild?.type.name ===
-  "tableHeader";
-
-// Whether the selection is in the table's header row, which stays first
-const isInHeaderRow = (editor: Editor): boolean => {
-  const table = findTable(editor.state.selection);
-  const row = findRow(editor.state.selection);
-  return (
-    table !== undefined && row?.pos === table.start && hasHeaderRow(editor)
-  );
-};
+import { hasHeaderRow, isInHeaderRow, spansTable } from "./tableState";
 
 // The table the selection is in, on the page, for its menu to sit by
 const tableElementOf = (editor: Editor): HTMLElement | null => {
@@ -88,18 +72,31 @@ const RichTextEditorTable = ({
 
 RichTextEditorTable.displayName = "RichTextEditor.Table";
 
+// The names aria-keyshortcuts gives the shortcuts' keys
+const KEY_NAMES: Partial<Record<KbdKey, string>> = {
+  ctrl: "Control",
+  alt: "Alt",
+  up: "ArrowUp",
+  down: "ArrowDown",
+  left: "ArrowLeft",
+  right: "ArrowRight"
+};
+
 type TableAction = {
   labelKey: LocalizedStringKey;
   icon: ReactNode;
   run: (chain: ChainedCommands) => ChainedCommands;
   /** Where it can't run */
   isDisabled?: (editor: Editor) => boolean;
+  /** Its keyboard shortcut, named in its tooltip */
+  shortcut?: readonly KbdKey[];
 };
 
 // What the table menu does, in its groups: rows, then columns
 const ROW_ACTIONS: readonly TableAction[] = [
   {
     labelKey: "richTextEditor.addRowBefore",
+    shortcut: ["ctrl", "alt", "up"],
     icon: <RowInsertTopIcon size="sm" />,
     run: (chain) => chain.addRowBefore(),
     // A row above the header row would come before it
@@ -107,31 +104,37 @@ const ROW_ACTIONS: readonly TableAction[] = [
   },
   {
     labelKey: "richTextEditor.addRowAfter",
+    shortcut: ["ctrl", "alt", "down"],
     icon: <RowInsertBottomIcon size="sm" />,
     run: (chain) => chain.addRowAfter()
   },
   {
     labelKey: "richTextEditor.deleteRow",
     icon: <RowRemoveIcon size="sm" />,
-    run: (chain) => chain.deleteRow()
+    run: (chain) => chain.deleteRow(),
+    // A table keeps its last row and column. Tiptap's can() doesn't check
+    isDisabled: (editor) => spansTable(editor, "rows")
   }
 ];
 
 const COLUMN_ACTIONS: readonly TableAction[] = [
   {
     labelKey: "richTextEditor.addColumnBefore",
+    shortcut: ["ctrl", "alt", "left"],
     icon: <ColumnInsertLeftIcon size="sm" />,
     run: (chain) => chain.addColumnBefore()
   },
   {
     labelKey: "richTextEditor.addColumnAfter",
+    shortcut: ["ctrl", "alt", "right"],
     icon: <ColumnInsertRightIcon size="sm" />,
     run: (chain) => chain.addColumnAfter()
   },
   {
     labelKey: "richTextEditor.deleteColumn",
     icon: <ColumnRemoveIcon size="sm" />,
-    run: (chain) => chain.deleteColumn()
+    run: (chain) => chain.deleteColumn(),
+    isDisabled: (editor) => spansTable(editor, "columns")
   }
 ];
 
@@ -139,7 +142,8 @@ const ActionButton = ({
   labelKey,
   icon,
   run,
-  isDisabled
+  isDisabled,
+  shortcut
 }: TableAction): ReactElement => {
   const { editor } = useRichTextEditor();
   const isActionDisabled = useRichTextEditorState(
@@ -148,12 +152,30 @@ const ActionButton = ({
   const strings = useLocalizedStrings();
   const label = strings.format(labelKey);
   return (
-    <Tip label={label}>
+    <Tip
+      label={
+        shortcut ? (
+          <span className="tds-row tds-flex-gap-sm">
+            {label}
+            <Kbd>
+              {shortcut.map((key) => (
+                <Kbd.Abbr key={key} keyValue={key} />
+              ))}
+            </Kbd>
+          </span>
+        ) : (
+          label
+        )
+      }
+    >
       <Button
         variant="ghost"
         size="sm"
         isIconOnly
         aria-label={label}
+        aria-keyshortcuts={shortcut
+          ?.map((key) => KEY_NAMES[key] ?? key)
+          .join("+")}
         isDisabled={isActionDisabled}
         onPress={() => {
           run(editor.chain().focus()).run();
