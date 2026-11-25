@@ -46,6 +46,7 @@ import {
   useRichTextEditor,
   useRichTextEditorState
 } from "./RichTextEditorContext";
+import { isEmpty } from "./isEmpty";
 import { canAlign, canFormatText, canStyleBlocks } from "./selectionState";
 
 type Command = {
@@ -248,13 +249,13 @@ const ACTIONS = {
   clearFormatting: {
     label: (strings) => strings.format("richTextEditor.clearFormatting"),
     icon: <ClearFormattingIcon size="sm" />,
-    canRun: (editor) => !editor.isEmpty && canStyleBlocks(editor),
+    canRun: (editor) => !isEmpty(editor) && canStyleBlocks(editor),
     run: (chain) => chain.unsetAllMarks().clearNodes()
   },
   clearContent: {
     label: (strings) => strings.format("richTextEditor.clearContent"),
     icon: <TrashIcon size="sm" />,
-    canRun: (editor) => !editor.isEmpty,
+    canRun: (editor) => !isEmpty(editor),
     run: (chain) => chain.clearContent(true)
   }
 } satisfies Record<string, Action>;

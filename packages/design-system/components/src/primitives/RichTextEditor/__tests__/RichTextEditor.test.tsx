@@ -92,6 +92,14 @@ const html = (): string => page.getByTestId("html").element().textContent;
 // Exactly so: Link isn't Edit link, Copy link or Unlink
 // An image the test browser can load, served beside the tests
 const IMAGE = new URL("./harbour.svg", import.meta.url).href;
+// The image's caption, written in the editor as its text
+const caption = (): HTMLElement => {
+  const element = textbox().element().querySelector<HTMLElement>("figcaption");
+  if (!element) throw new Error("No caption");
+  return element;
+};
+const placeholderOf = (element: Element): string =>
+  getComputedStyle(element, "::before").content;
 const images = (): HTMLImageElement[] => [
   ...textbox().element().querySelectorAll("img")
 ];
@@ -1170,7 +1178,7 @@ describe("RichTextEditor", () => {
     await page.getByRole("textbox", { name: "Image URL" }).fill(IMAGE);
     await page.getByRole("textbox", { name: /^Alt text/ }).fill("The harbour");
     await button("Apply").click();
-    await textbox().getByRole("textbox", { name: "Caption" }).click();
+    await userEvent.click(caption());
     await userEvent.keyboard("The harbour from the quay");
 
     await expect
@@ -1317,25 +1325,17 @@ describe("RichTextEditor", () => {
         defaultValue={`<p>Harbour</p><img src="${IMAGE}" alt="The harbour">`}
       />
     );
-    // Hidden, and so not in the accessibility tree, until the image is
-    // selected
-    const line = (): Element | null =>
-      textbox().element().querySelector("figcaption");
-    expect(line()?.checkVisibility()).toBe(false);
+    expect(caption().checkVisibility()).toBe(false);
 
     await textbox().getByRole("img", { name: "The harbour" }).click();
-    const caption = textbox().getByRole("textbox", { name: "Caption" });
-    await expect
-      .element(caption)
-      .toHaveAttribute("aria-placeholder", "Add a caption");
-    await expect.element(caption).toBeVisible();
-    await caption.click();
-    await userEvent.keyboard("From the quay{Enter}");
+    await expect.poll(() => placeholderOf(caption())).toBe('"Add a caption"');
+    expect(caption().checkVisibility()).toBe(true);
+    await userEvent.click(caption());
+    await userEvent.keyboard("From the quay");
 
     await expect
       .poll(html)
       .toContain("<figcaption>From the quay</figcaption></figure>");
-    await expect.element(caption).toHaveTextContent("From the quay");
   });
 
   it("hides a caption's placeholder once the caret's in it", async () => {
@@ -1345,41 +1345,91 @@ describe("RichTextEditor", () => {
       />
     );
     await textbox().getByRole("img", { name: "The harbour" }).click();
-    const caption = textbox().getByRole("textbox", { name: "Caption" });
-    const placeholder = (): string =>
-      getComputedStyle(caption.element(), "::before").content;
-    await expect.poll(placeholder).toBe('"Add a caption"');
+    await expect.poll(() => placeholderOf(caption())).toBe('"Add a caption"');
 
-    await caption.click();
+    await userEvent.click(caption());
 
-    await expect.poll(placeholder).toBe("none");
-    // Empty, it still has room for the caret
-    await expect.element(caption).toBeVisible();
-    expect(caption.element().getBoundingClientRect().width).toBeGreaterThan(0);
+    await expect.poll(() => placeholderOf(caption())).toBe("none");
+    // Empty, it still has room for the caret, as editor text
+    expect(caption().checkVisibility()).toBe(true);
+    expect(caption().getBoundingClientRect().width).toBeGreaterThan(0);
+    expect(
+      textbox().element().classList.contains("ProseMirror-hideselection")
+    ).toBe(false);
   });
 
-  it("shows its caret and selection in a selected image's caption", async () => {
+  it("formats a caption's text as any text", async () => {
     await render(
       <Form
         defaultValue={`<p>Harbour</p><figure><img src="${IMAGE}" alt="The harbour"><figcaption>From the quay</figcaption></figure>`}
       />
     );
 
-    await textbox().getByRole("img", { name: "The harbour" }).click();
-    const caption = textbox().getByRole("textbox", { name: "Caption" });
-    await caption.click();
-
-    // A selected image hides the editor's caret and selection, which the
-    // caption mustn't
-    await expect
-      .poll(() =>
-        textbox().element().classList.contains("ProseMirror-hideselection")
-      )
-      .toBe(false);
-    expect(getComputedStyle(caption.element()).caretColor).not.toBe(
-      "rgba(0, 0, 0, 0)"
+    await userEvent.click(caption());
+    await userEvent.keyboard(
+      "{End}{Shift>}{ArrowLeft}{ArrowLeft}{ArrowLeft}{ArrowLeft}{/Shift}"
     );
-    await expect.element(caption).toHaveFocus();
+    await button("Bold").click();
+
+    await expect
+      .poll(html)
+      .toContain("<figcaption>From the <strong>quay</strong></figcaption>");
+  });
+
+  it("disables what doesn't apply in a caption: its paragraph's style, and blocks", async () => {
+    await render(
+      <Form
+        defaultValue={`<p>Harbour</p><figure><img src="${IMAGE}" alt="The harbour"><figcaption>From the quay</figcaption></figure>`}
+      />
+    );
+
+    await userEvent.click(caption());
+
+    for (const name of [
+      "Heading 1",
+      "Bulleted list",
+      "Table",
+      "Video",
+      "Clear formatting"
+    ]) {
+      await expect.element(button(name)).toBeDisabled();
+    }
+    for (const name of ["Bold", "Italic", "Text color", "Link", "Alignment"]) {
+      await expect.element(button(name)).toBeEnabled();
+    }
+  });
+
+  it("leaves a caption on Enter, for the text after its image", async () => {
+    await render(
+      <Form
+        defaultValue={`<p>Harbour</p><figure><img src="${IMAGE}" alt="The harbour"><figcaption>From the quay</figcaption></figure><p>Walk</p>`}
+      />
+    );
+
+    await userEvent.click(caption());
+    await userEvent.keyboard("{End}{Enter}On ");
+
+    await expect
+      .poll(html)
+      .toContain(
+        "<figcaption>From the quay</figcaption></figure><p>On Walk</p>"
+      );
+    expect(images()).toHaveLength(1);
+  });
+
+  it("selects its image on Backspace at a caption's start, rather than joining it to the text before", async () => {
+    await render(
+      <Form
+        defaultValue={`<p>Harbour</p><figure><img src="${IMAGE}" alt="The harbour"><figcaption>From the quay</figcaption></figure>`}
+      />
+    );
+
+    await userEvent.click(caption());
+    await userEvent.keyboard("{Home}{Backspace}");
+
+    await expect.element(button("Edit image")).toBeVisible();
+    expect(images()).toHaveLength(1);
+    expect(textbox().element().textContent).toContain("Harbour");
   });
 
   it("edits an image's caption where it is", async () => {
@@ -1389,8 +1439,7 @@ describe("RichTextEditor", () => {
       />
     );
 
-    const caption = textbox().getByRole("textbox", { name: "Caption" });
-    await caption.click();
+    await userEvent.click(caption());
     await userEvent.keyboard("{End} at dusk");
 
     await expect
@@ -1864,6 +1913,38 @@ describe("RichTextEditor", () => {
     await button("Clear content").click();
 
     await expect.element(textbox()).toHaveTextContent("");
+  });
+
+  it("clears an image without a caption, the only thing in it", async () => {
+    await render(<Form defaultValue={`<img src="${IMAGE}" alt="Quay">`} />);
+
+    await button("Clear content").click();
+
+    await expect
+      .element(textbox().getByRole("img", { name: "Quay" }))
+      .not.toBeInTheDocument();
+  });
+
+  it("gives back an image without a caption, its text deleted", async () => {
+    await render(
+      <Form defaultValue={`<p>Harbour</p><img src="${IMAGE}" alt="Quay">`} />
+    );
+
+    await textbox().getByText("Harbour").click();
+    await userEvent.keyboard("{End}{Backspace>7/}");
+
+    await expect.poll(html).toContain(`<img src="${IMAGE}" alt="Quay">`);
+  });
+
+  it("gives back a table nothing's written in yet, the only thing in it", async () => {
+    await render(<Form />);
+
+    await textbox().click();
+    await button("Table").click();
+    await page.getByRole("gridcell", { name: "2 rows, 2 columns" }).click();
+
+    await expect.poll(html).toContain("<table");
+    await expect.element(button("Clear content")).toBeEnabled();
   });
 
   it("is one tab stop in its toolbar, with arrow keys between the controls", async () => {

@@ -1,13 +1,15 @@
-import { mergeAttributes, type NodeViewRendererProps } from "@tiptap/core";
+import {
+  mergeAttributes,
+  type Editor,
+  type NodeViewRendererProps
+} from "@tiptap/core";
 import { Image, type ImageOptions } from "@tiptap/extension-image";
 import type { Node } from "@tiptap/pm/model";
-import { TextSelection } from "@tiptap/pm/state";
+import { NodeSelection, TextSelection } from "@tiptap/pm/state";
 
 type ImageAlignment = "left" | "center" | "right";
 
 type CaptionedImageOptions = ImageOptions & {
-  /** The caption's name, for assistive technology */
-  captionLabel: string;
   /** Shown on a selected image's empty caption */
   captionPlaceholder: string;
 };
@@ -53,29 +55,37 @@ const FIGURE_ALIGNMENTS: Record<ImageAlignment, string> = {
   right: "flex-end"
 };
 
-const captionOf = (node: Node): string | null => {
-  const caption: unknown = node.attrs["caption"];
-  return typeof caption === "string" && caption ? caption : null;
-};
-
 const imageAlignmentOf = (node: Node): ImageAlignment | null => {
   const alignment: unknown = node.attrs["textAlign"];
   return isAlignment(alignment) ? alignment : null;
 };
 
+// The image whose caption the caret is in, if it's in one
+const captionedImageAt = (
+  editor: Editor
+): { pos: number; node: Node } | undefined => {
+  const { $from } = editor.state.selection;
+  if (editor.state.selection instanceof NodeSelection) return undefined;
+  const node = $from.parent;
+  return node.type.name === "image" ? { pos: $from.before(), node } : undefined;
+};
+
 /**
- * An image from an address, with its alt text, an optional caption under
- * it, an alignment, and a size it's resized to by its corners and sides. Its
- * caption is written where it is, on a line under the selected image. It's
- * written as an img, or a figure with its caption, and read from either:
- * from an img's width and height attributes, or the pixels of its style's,
- * and its alignment from its float or margins
+ * An image from an address, with its alt text, an alignment, a size it's
+ * resized to by its corners and sides, and a caption under it: text of its
+ * own, written and formatted where it is, as any text. It's written as an
+ * img, or a figure with its caption, and read from either: from an img's
+ * width and height attributes, or the pixels of its style's, and its
+ * alignment from its float or margins
  */
 const CaptionedImage = Image.extend<CaptionedImageOptions>({
+  content: "inline*",
+  // Its caption isn't joined to the text around it
+  isolating: true,
+
   addOptions() {
     return {
       ...(this.parent?.() as ImageOptions),
-      captionLabel: "Caption",
       captionPlaceholder: "Add a caption"
     };
   },
@@ -91,8 +101,6 @@ const CaptionedImage = Image.extend<CaptionedImageOptions>({
         default: null,
         parseHTML: (element: HTMLElement) => sizeOf(element, "height")
       },
-      // Written as the figure's caption, not on the img
-      caption: { default: null, rendered: false, parseHTML: () => null },
       // Written as the img's margins, or its figure's text alignment
       textAlign: {
         default: null,
@@ -106,6 +114,7 @@ const CaptionedImage = Image.extend<CaptionedImageOptions>({
     return [
       {
         tag: "figure",
+        contentElement: "figcaption",
         getAttrs: (element: HTMLElement) => {
           const image = element.querySelector<HTMLImageElement>("img[src]");
           const src = image?.getAttribute("src");
@@ -117,8 +126,6 @@ const CaptionedImage = Image.extend<CaptionedImageOptions>({
             title: image.getAttribute("title"),
             width: sizeOf(image, "width"),
             height: sizeOf(image, "height"),
-            caption:
-              element.querySelector("figcaption")?.textContent.trim() ?? null,
             textAlign: isAlignment(figureAlignment)
               ? figureAlignment
               : alignmentOf(image)
@@ -130,10 +137,10 @@ const CaptionedImage = Image.extend<CaptionedImageOptions>({
   },
 
   renderHTML({ node, HTMLAttributes }) {
-    const caption = captionOf(node);
+    const isCaptioned = node.content.size > 0;
     const alignment = imageAlignmentOf(node);
     const imageStyle =
-      !caption && alignment ? IMAGE_ALIGNMENTS[alignment] : null;
+      !isCaptioned && alignment ? IMAGE_ALIGNMENTS[alignment] : null;
     const image = [
       "img",
       mergeAttributes(
@@ -142,101 +149,116 @@ const CaptionedImage = Image.extend<CaptionedImageOptions>({
         imageStyle ? { style: imageStyle } : {}
       )
     ] as const;
-    if (!caption) return image;
+    if (!isCaptioned) return image;
     return [
       "figure",
       alignment ? { style: `text-align: ${alignment};` } : {},
       image,
-      ["figcaption", {}, caption]
+      ["figcaption", {}, 0]
     ];
   },
 
-  // The resizable image, in a figure with its caption line under it: written
-  // where it is, as an attribute, shown while the image is selected or the
-  // caption has text
+  addKeyboardShortcuts() {
+    return {
+      // Enter leaves the caption for the text after its image
+      Enter: () => {
+        const captioned = captionedImageAt(this.editor);
+        if (!captioned) return false;
+        const after = captioned.pos + captioned.node.nodeSize;
+        return this.editor.commands.command(({ tr, state }) => {
+          const paragraph = state.schema.nodes["paragraph"];
+          if (!tr.doc.resolve(after).nodeAfter?.isTextblock && paragraph) {
+            tr.insert(after, paragraph.create());
+          }
+          tr.setSelection(TextSelection.create(tr.doc, after + 1));
+          tr.scrollIntoView();
+          return true;
+        });
+      },
+      // Backspace at the caption's start selects its image
+      Backspace: () => {
+        const captioned = captionedImageAt(this.editor);
+        const { selection } = this.editor.state;
+        if (!captioned || !selection.empty || selection.$from.parentOffset > 0)
+          return false;
+        return this.editor.commands.setNodeSelection(captioned.pos);
+      }
+    };
+  },
+
+  // The resizable image, in a figure with its caption under it, the node's
+  // own text. An empty caption shows while its image is selected or the
+  // caret's in it
   addNodeView() {
     const parent = this.parent?.();
     if (!parent) return null;
-    const { captionLabel, captionPlaceholder } = this.options;
+    const { captionPlaceholder } = this.options;
     return (props: NodeViewRendererProps) => {
       const view = parent(props);
       const { editor, getPos } = props;
+      let node = props.node;
       const figure = document.createElement("figure");
       figure.dataset["tds"] = "rich-text-editor-image";
       const caption = document.createElement("figcaption");
-      caption.contentEditable = "true";
-      caption.setAttribute("role", "textbox");
-      caption.setAttribute("aria-label", captionLabel);
-      caption.setAttribute("aria-placeholder", captionPlaceholder);
       caption.dataset["placeholder"] = captionPlaceholder;
+      view.dom.contentEditable = "false";
       figure.append(view.dom, caption);
+      // A click on the image selects it whole, as it would without a caption;
+      // its handles resize it
+      const isOnImage = (event: Event): boolean =>
+        event.target instanceof Element &&
+        view.dom.contains(event.target) &&
+        !event.target.closest("[data-resize-handle]");
+      view.dom.addEventListener("mousedown", (event) => {
+        const pos = getPos();
+        if (!isOnImage(event) || pos === undefined) return;
+        event.preventDefault();
+        editor.chain().focus().setNodeSelection(pos).run();
+      });
 
-      const markEmpty = (): void => {
-        caption.toggleAttribute("data-empty", !caption.textContent.trim());
-      };
-      const show = (node: Node): void => {
-        const text = captionOf(node) ?? "";
-        // Not while it's being written, which would move its caret
-        if (
-          document.activeElement !== caption &&
-          caption.textContent !== text
-        ) {
-          caption.textContent = text;
-        }
-        markEmpty();
+      const show = (): void => {
+        caption.toggleAttribute("data-empty", node.content.size === 0);
         const alignment = imageAlignmentOf(node) ?? "left";
         figure.style.alignItems = FIGURE_ALIGNMENTS[alignment];
         figure.style.textAlign = alignment;
       };
-
-      caption.addEventListener("input", () => {
-        markEmpty();
+      const showEditing = (): void => {
         const pos = getPos();
-        if (pos === undefined) return;
-        const text = caption.textContent.trim();
-        editor.view.dispatch(
-          editor.state.tr.setNodeAttribute(pos, "caption", text || null)
-        );
-      });
-      // Written in, the caption takes the selection off its image: a
-      // selected image hides the editor's caret and selection, which the
-      // caption needs. The editor's text, not focused, keeps the caption's
-      // focus
-      caption.addEventListener("focus", () => {
-        const pos = getPos();
-        if (pos === undefined) return;
-        const { state } = editor;
-        const after = state.doc.resolve(
-          Math.min(pos + props.node.nodeSize, state.doc.content.size)
-        );
-        editor.view.dispatch(state.tr.setSelection(TextSelection.near(after)));
-      });
-      // Enter finishes the caption, back to its image, rather than starting
-      // a line in it
-      caption.addEventListener("keydown", (event) => {
-        if (event.key !== "Enter") return;
-        event.preventDefault();
-        const pos = getPos();
-        if (pos !== undefined) {
-          editor.chain().setNodeSelection(pos).focus().run();
-        }
-      });
-      show(props.node);
+        const { selection } = editor.state;
+        const isEditing =
+          pos !== undefined &&
+          !(selection instanceof NodeSelection) &&
+          selection.from > pos &&
+          selection.to < pos + node.nodeSize;
+        caption.toggleAttribute("data-editing", isEditing);
+      };
+      editor.on("selectionUpdate", showEditing);
+      show();
 
       return {
         dom: figure,
-        update: (node, decorations, innerDecorations) => {
-          if (!view.update?.(node, decorations, innerDecorations)) return false;
-          show(node);
+        contentDOM: caption,
+        update: (updated, decorations, innerDecorations) => {
+          if (!view.update?.(updated, decorations, innerDecorations))
+            return false;
+          node = updated;
+          show();
+          showEditing();
           return true;
         },
-        destroy: () => view.destroy?.(),
-        // The caption's own events and edits are its, not the editor's
-        stopEvent: (event: Event) =>
-          event.target instanceof globalThis.Node &&
-          caption.contains(event.target),
-        // The resizing and the caption change what's shown, not the document
-        ignoreMutation: () => true
+        // The image's clicks are its own, selecting it
+        stopEvent: (event) => event.type === "mousedown" && isOnImage(event),
+        destroy: () => {
+          editor.off("selectionUpdate", showEditing);
+          view.destroy?.();
+        },
+        // Resizing changes what's shown, not the document; the caption's
+        // text is the editor's
+        ignoreMutation: (mutation) =>
+          mutation.type === "selection"
+            ? false
+            : !caption.contains(mutation.target) ||
+              mutation.type === "attributes"
       };
     };
   }
