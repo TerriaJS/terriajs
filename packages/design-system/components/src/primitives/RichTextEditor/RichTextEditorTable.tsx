@@ -11,10 +11,11 @@ import {
 } from "@terria/design-system-icons";
 import type { ChainedCommands, Editor } from "@tiptap/react";
 import { BubbleMenu } from "@tiptap/react/menus";
-import type { ReactElement, ReactNode } from "react";
+import { useState, type ReactElement, type ReactNode } from "react";
 import type { LocalizedStringKey } from "../../i18n/strings";
 import { useLocalizedStrings } from "../../i18n/useLocalizedStrings";
 import { Button } from "../Button";
+import { Popover } from "../Popover";
 import { Separator } from "../Separator";
 import { ToggleButton } from "../ToggleButton";
 import { Toolbar } from "../Toolbar";
@@ -24,6 +25,7 @@ import {
   useRichTextEditorState
 } from "./RichTextEditorContext";
 import { Tip, type ToolbarButtonProps } from "./RichTextEditorToolbar";
+import { TableSizeGrid } from "./TableSizeGrid";
 import { hasHeaderRow, isInHeaderRow, spansTable } from "./tableState";
 
 // The table the selection is in, on the page, for its menu to sit by
@@ -35,8 +37,8 @@ const tableElementOf = (editor: Editor): HTMLElement | null => {
 
 type RichTextEditorTableProps = Omit<ToolbarButtonProps, "children">;
 
-// Inserts a table of three rows and columns, the first a row of headers,
-// wherever a table can go
+// Inserts a table of the size drawn on its grid, its first row a header
+// row, wherever a table can go
 const RichTextEditorTable = ({
   "aria-label": ariaLabel,
   tooltip
@@ -47,26 +49,36 @@ const RichTextEditorTable = ({
     current.can().insertTable({ rows: 3, cols: 3, withHeaderRow: true })
   );
   const name = ariaLabel ?? strings.format("richTextEditor.table");
+  const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <Tip label={tooltip ?? name}>
-      <Button
-        variant="ghost"
-        size="sm"
-        isIconOnly
-        aria-label={name}
-        isDisabled={isDisabled || isReadOnly || !canInsert}
-        onPress={() => {
-          editor
-            .chain()
-            .focus()
-            .insertTable({ rows: 3, cols: 3, withHeaderRow: true })
-            .run();
-        }}
-      >
-        <TableIcon size="sm" />
-      </Button>
-    </Tip>
+    <Popover isOpen={isOpen} onOpenChange={setIsOpen}>
+      <Tip label={tooltip ?? name}>
+        <Button
+          variant="ghost"
+          size="sm"
+          isIconOnly
+          aria-label={name}
+          isDisabled={isDisabled || isReadOnly || !canInsert}
+        >
+          <TableIcon size="sm" />
+        </Button>
+      </Tip>
+      <Popover.Content placement="bottom">
+        <Popover.Dialog aria-label={name}>
+          <TableSizeGrid
+            onPick={({ rows, columns }) => {
+              editor
+                .chain()
+                .focus()
+                .insertTable({ rows, cols: columns, withHeaderRow: true })
+                .run();
+              setIsOpen(false);
+            }}
+          />
+        </Popover.Dialog>
+      </Popover.Content>
+    </Popover>
   );
 };
 

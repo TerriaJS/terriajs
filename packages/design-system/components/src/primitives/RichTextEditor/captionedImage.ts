@@ -19,7 +19,7 @@ const captionOf = (node: Node): string | null => {
 
 /**
  * An image from an address, with its alt text, an optional caption under it,
- * and a size it's resized to by its corners. It's written as an img, or a
+ * and a size it's resized to by its corners and sides. It's written as an img, or a
  * figure with its caption, and read from either: from an img's width and
  * height attributes, or the pixels of its style's
  */
@@ -107,7 +107,16 @@ const CaptionedImage = Image.extend({
   allowBase64: true,
   resize: {
     enabled: true,
-    directions: ["top-left", "top-right", "bottom-left", "bottom-right"],
+    directions: [
+      "top-left",
+      "top",
+      "top-right",
+      "right",
+      "bottom-right",
+      "bottom",
+      "bottom-left",
+      "left"
+    ],
     minWidth: 48,
     minHeight: 48,
     alwaysPreserveAspectRatio: true

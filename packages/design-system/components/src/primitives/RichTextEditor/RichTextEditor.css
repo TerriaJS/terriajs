@@ -183,7 +183,7 @@
     }
 
     /* An image's corners, to resize it by, shown while it's selected */
-    & [data-tds="rich-text-editor-image"] [data-resize-handle] {
+    & [data-tds="rich-text-editor-image"] [data-resize-handle*="-"] {
       --_handle-size: var(--terria-ds-dimensions-spacing-2-5);
 
       /* Over the image it's at the corner of */
@@ -215,6 +215,60 @@
       [data-tds="rich-text-editor-image"][class~="ProseMirror-selectednode"]
       img {
       outline: var(--terria-ds-focus-ring-width) solid var(--terria-ds-primary);
+    }
+
+    /* Its sides: a strip along each, easy to catch, shown by a pill at its
+       middle */
+    &
+      [data-tds="rich-text-editor-image"]
+      :is(
+        [data-resize-handle="left"],
+        [data-resize-handle="right"],
+        [data-resize-handle="top"],
+        [data-resize-handle="bottom"]
+      ) {
+      --_side-size: var(--terria-ds-dimensions-spacing-2);
+      --_pill-length: var(--terria-ds-dimensions-spacing-6);
+      --_pill-width: var(--terria-ds-dimensions-spacing-1);
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      visibility: hidden;
+
+      &::after {
+        border: var(--terria-ds-field-border-width) solid
+          var(--terria-ds-primary);
+        border-radius: var(--terria-ds-radius-full);
+        background-color: var(--terria-ds-surface-default);
+        content: "";
+      }
+    }
+
+    &
+      [data-tds="rich-text-editor-image"]
+      :is([data-resize-handle="left"], [data-resize-handle="right"]) {
+      inline-size: var(--_side-size);
+      margin-inline: calc(var(--_side-size) / -2);
+      cursor: ew-resize;
+
+      &::after {
+        inline-size: var(--_pill-width);
+        block-size: var(--_pill-length);
+      }
+    }
+
+    &
+      [data-tds="rich-text-editor-image"]
+      :is([data-resize-handle="top"], [data-resize-handle="bottom"]) {
+      block-size: var(--_side-size);
+      margin-block: calc(var(--_side-size) / -2);
+      cursor: ns-resize;
+
+      &::after {
+        inline-size: var(--_pill-length);
+        block-size: var(--_pill-width);
+      }
     }
 
     & [data-resize-handle="top-left"],
@@ -295,6 +349,50 @@
 
     &[data-tds-over-limit] {
       color: var(--terria-ds-danger);
+    }
+  }
+
+  /* The grid a table's size is drawn on: the cells up to the chosen one
+     filled */
+  [data-tds="rich-text-editor-table-size"] {
+    --_cell-size: var(--terria-ds-dimensions-spacing-4);
+
+    display: grid;
+    gap: var(--terria-ds-dimensions-spacing-0-5);
+
+    & [role="row"] {
+      display: flex;
+      gap: var(--terria-ds-dimensions-spacing-0-5);
+    }
+
+    & button {
+      inline-size: var(--_cell-size);
+      block-size: var(--_cell-size);
+      padding: 0;
+      border: var(--terria-ds-field-border-width) solid
+        var(--terria-ds-field-border);
+      border-radius: var(--terria-ds-dimensions-radius-rounded-sm);
+      outline: none;
+      background-color: var(--terria-ds-surface-default);
+      cursor: pointer;
+
+      &[data-tds-selected] {
+        border-color: var(--terria-ds-primary);
+        background-color: color-mix(
+          in oklch,
+          var(--terria-ds-primary) 20%,
+          transparent
+        );
+      }
+
+      &:focus-visible {
+        box-shadow: var(--terria-ds-shadow-focus-ring);
+
+        /* Shadows are dropped in forced-colors mode; this outline shows
+           there instead */
+        outline: var(--terria-ds-focus-ring-width) solid transparent;
+        outline-offset: var(--terria-ds-focus-ring-offset);
+      }
     }
   }
 }
