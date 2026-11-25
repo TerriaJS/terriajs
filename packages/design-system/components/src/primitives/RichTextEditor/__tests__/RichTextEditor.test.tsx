@@ -1123,29 +1123,25 @@ describe("RichTextEditor", () => {
       .toBeVisible();
   });
 
-  it("captions an image, under it", async () => {
+  it("captions a new image under it, where it is", async () => {
     await render(<Form defaultValue="<p>Harbour</p>" />);
 
     await textbox().getByText("Harbour").click();
     await button("Image").click();
     await page.getByRole("textbox", { name: "Image URL" }).fill(IMAGE);
     await page.getByRole("textbox", { name: /^Alt text/ }).fill("The harbour");
-    await page
-      .getByRole("textbox", { name: "Caption" })
-      .fill("The harbour from the quay");
     await button("Apply").click();
+    await textbox().getByRole("textbox", { name: "Caption" }).click();
+    await userEvent.keyboard("The harbour from the quay");
 
     await expect
       .poll(html)
       .toContain(
         `<figure><img src="${IMAGE}" alt="The harbour"><figcaption>The harbour from the quay</figcaption></figure>`
       );
-    await expect
-      .element(textbox().getByText("The harbour from the quay"))
-      .toBeVisible();
   });
 
-  it("edits a selected image's address, alt text and caption from its menu", async () => {
+  it("edits a selected image's address and alt text from its menu", async () => {
     await render(
       <Form defaultValue={`<p>Harbour</p><img src="${IMAGE}" alt="Old">`} />
     );
@@ -1156,14 +1152,9 @@ describe("RichTextEditor", () => {
       .element(page.getByRole("textbox", { name: /^Alt text/ }))
       .toHaveValue("Old");
     await page.getByRole("textbox", { name: /^Alt text/ }).fill("New");
-    await page.getByRole("textbox", { name: "Caption" }).fill("Now captioned");
     await button("Apply").click();
 
-    await expect
-      .poll(html)
-      .toContain(
-        `<figure><img src="${IMAGE}" alt="New"><figcaption>Now captioned</figcaption></figure>`
-      );
+    await expect.poll(html).toContain(`<img src="${IMAGE}" alt="New">`);
   });
 
   it("removes a selected image from its menu", async () => {
@@ -1244,6 +1235,123 @@ describe("RichTextEditor", () => {
     await expect.poll(html).toMatch(/<img [^>]*width="100"/);
     expect(html()).toMatch(/<img [^>]*height="50"/);
   });
+
+  it("captions a selected image where it is, its caption line showing a placeholder", async () => {
+    await render(
+      <Form
+        defaultValue={`<p>Harbour</p><img src="${IMAGE}" alt="The harbour">`}
+      />
+    );
+    // Hidden, and so not in the accessibility tree, until the image is
+    // selected
+    const line = (): Element | null =>
+      textbox().element().querySelector("figcaption");
+    expect(line()?.checkVisibility()).toBe(false);
+
+    await textbox().getByRole("img", { name: "The harbour" }).click();
+    const caption = textbox().getByRole("textbox", { name: "Caption" });
+    await expect
+      .element(caption)
+      .toHaveAttribute("aria-placeholder", "Add a caption");
+    await expect.element(caption).toBeVisible();
+    await caption.click();
+    await userEvent.keyboard("From the quay{Enter}");
+
+    await expect
+      .poll(html)
+      .toContain("<figcaption>From the quay</figcaption></figure>");
+    await expect.element(caption).toHaveTextContent("From the quay");
+  });
+
+  it("edits an image's caption where it is", async () => {
+    await render(
+      <Form
+        defaultValue={`<p>Harbour</p><figure><img src="${IMAGE}" alt="The harbour"><figcaption>From the quay</figcaption></figure>`}
+      />
+    );
+
+    const caption = textbox().getByRole("textbox", { name: "Caption" });
+    await caption.click();
+    await userEvent.keyboard("{End} at dusk");
+
+    await expect
+      .poll(html)
+      .toContain("<figcaption>From the quay at dusk</figcaption>");
+  });
+
+  it("aligns a selected image from the alignment menu", async () => {
+    await render(
+      <Form
+        defaultValue={`<p>Harbour</p><img src="${IMAGE}" alt="The harbour" width="100" height="50">`}
+      />
+    );
+    const image = textbox().getByRole("img", { name: "The harbour" });
+    const offsets = (): [number, number] => {
+      const box = image.element().getBoundingClientRect();
+      const text = textbox().element().getBoundingClientRect();
+      return [
+        Math.round(box.left - text.left),
+        Math.round(text.right - box.right)
+      ];
+    };
+
+    await image.click();
+    await button("Alignment").click();
+    await page.getByRole("menuitemradio", { name: "Align center" }).click();
+
+    await expect
+      .poll(html)
+      .toMatch(/<img [^>]*style="display: block; margin-inline: auto;?"/);
+    await expect
+      .poll(() => Math.abs(offsets()[0] - offsets()[1]))
+      .toBeLessThan(3);
+
+    await button("Alignment").click();
+    await page.getByRole("menuitemradio", { name: "Align right" }).click();
+    await expect
+      .poll(html)
+      .toMatch(/<img [^>]*style="display: block; margin-inline-start: auto;?"/);
+  });
+
+  it("aligns a captioned image, its caption with it", async () => {
+    await render(
+      <Form
+        defaultValue={`<p>Harbour</p><figure><img src="${IMAGE}" alt="The harbour"><figcaption>From the quay</figcaption></figure>`}
+      />
+    );
+
+    await textbox().getByRole("img", { name: "The harbour" }).click();
+    await button("Alignment").click();
+    await page.getByRole("menuitemradio", { name: "Align right" }).click();
+
+    await expect.poll(html).toContain('<figure style="text-align: right;">');
+  });
+
+  it.each([
+    [
+      "centered",
+      "display: block; margin-left: auto; margin-right: auto;",
+      "Align center"
+    ],
+    ["floated right", "float: right;", "Align right"],
+    ["floated left", "float: left;", "Align left"]
+  ])(
+    "keeps an image an older editor %s, aligned so",
+    async (_, style, alignment) => {
+      await render(
+        <Form
+          defaultValue={`<p>Harbour</p><img src="${IMAGE}" alt="The harbour" style="${style}">`}
+        />
+      );
+
+      await textbox().getByRole("img", { name: "The harbour" }).click();
+      await button("Alignment").click();
+
+      await expect
+        .element(page.getByRole("menuitemradio", { name: alignment }))
+        .toHaveAttribute("aria-checked", "true");
+    }
+  );
 
   it.each([
     [

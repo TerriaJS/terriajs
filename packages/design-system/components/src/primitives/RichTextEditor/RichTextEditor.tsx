@@ -208,7 +208,10 @@ const RichTextEditorRoot = ({
       // Columns resize by dragging their edges
       TableKit.configure({ table: { resizable: true } }),
       TableShortcuts,
-      CaptionedImage,
+      CaptionedImage.configure({
+        captionLabel: strings.format("richTextEditor.imageCaption"),
+        captionPlaceholder: strings.format("richTextEditor.captionPlaceholder")
+      }),
       VideoEmbed.configure({ providers: videoProviders }),
       TextAlign.configure({ types: ["heading", "paragraph"] }),
       Placeholder.configure({ placeholder: placeholder ?? "" }),

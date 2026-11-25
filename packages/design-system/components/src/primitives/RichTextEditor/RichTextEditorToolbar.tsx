@@ -121,16 +121,35 @@ const alignmentOf = (editor: Editor): Alignment =>
       alignment !== "left" && editor.isActive({ textAlign: alignment })
   ) ?? "left";
 
+// Aligns the selected image, or the paragraphs and headings the selection
+// is in. Left is where they are without an alignment
+const setAlignment = (
+  chain: ChainedCommands,
+  alignment: Alignment
+): ChainedCommands =>
+  chain.command(({ editor, commands }) => {
+    if (editor.isActive("image")) {
+      return commands.updateAttributes("image", {
+        textAlign: alignment === "left" ? null : alignment
+      });
+    }
+    if (alignment === "left") return commands.unsetTextAlign();
+    return commands.setTextAlign(alignment);
+  });
+
 // Aligning as it is already sets it back to the start
 const align = (alignment: Alignment): Command => ({
   label: (strings) => strings.format(ALIGNMENTS[alignment].key),
   icon: ALIGNMENTS[alignment].icon,
   isActive: (editor) => alignmentOf(editor) === alignment,
   run: (chain) =>
-    chain.command(({ editor, commands }) =>
-      alignment !== "left" && alignmentOf(editor) === alignment
-        ? commands.unsetTextAlign()
-        : commands.setTextAlign(alignment)
+    chain.command(({ editor, chain: next }) =>
+      setAlignment(
+        next(),
+        alignment !== "left" && alignmentOf(editor) === alignment
+          ? "left"
+          : alignment
+      ).run()
     )
 });
 
@@ -658,7 +677,9 @@ const RichTextEditorAlignment = ({
           selectionMode="single"
           selectedKeys={[alignment]}
           onAction={(key) => {
-            editor.chain().focus().setTextAlign(String(key)).run();
+            const alignment = ALIGNMENT_ORDER.find((each) => each === key);
+            if (alignment)
+              setAlignment(editor.chain().focus(), alignment).run();
           }}
         >
           {ALIGNMENT_ORDER.map((each) => (

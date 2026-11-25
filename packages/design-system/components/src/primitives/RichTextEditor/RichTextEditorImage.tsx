@@ -19,35 +19,28 @@ import {
 } from "./RichTextEditorContext";
 import { Tip, type ToolbarButtonProps } from "./RichTextEditorToolbar";
 
-type ImageTarget = { src: string; alt: string; caption: string };
+type ImageTarget = { src: string; alt: string };
 
 const textAttribute = (editor: Editor, name: string): string => {
   const value: unknown = editor.getAttributes("image")[name];
   return typeof value === "string" ? value : "";
 };
 
-// The selected image's address, alt text and caption, or none for a new one
+// The selected image's address and alt text, or none for a new one
 const imageTargetOf = (editor: Editor): ImageTarget =>
   editor.isActive("image")
     ? {
         src: textAttribute(editor, "src"),
-        alt: textAttribute(editor, "alt"),
-        caption: textAttribute(editor, "caption")
+        alt: textAttribute(editor, "alt")
       }
-    : { src: "", alt: "", caption: "" };
+    : { src: "", alt: "" };
 
-// Changes the selected image, or inserts one where the selection is
-const applyImage = (
-  editor: Editor,
-  { src, alt, caption }: ImageTarget
-): void => {
+// Changes the selected image, or inserts one where the selection is. Its
+// caption is written under it, where it is
+const applyImage = (editor: Editor, { src, alt }: ImageTarget): void => {
   // Without alt text, it's decorative: an empty alt, which assistive
   // technology skips, rather than none, where it reads out the address
-  const attrs = {
-    src,
-    alt: alt.trim(),
-    caption: caption.trim() || null
-  };
+  const attrs = { src, alt: alt.trim() };
   const chain = editor.chain().focus();
   if (editor.isActive("image")) {
     chain.updateAttributes("image", attrs).run();
@@ -62,8 +55,8 @@ type ImageFormProps = {
   onCancel?: () => void;
 };
 
-// An image's address, its alt text and its caption, applied on Enter or
-// Apply; Escape cancels it, where it can be
+// An image's address and its alt text, applied on Enter or Apply; Escape
+// cancels it, where it can be
 const ImageForm = ({
   initial,
   onApply,
@@ -72,7 +65,6 @@ const ImageForm = ({
   const strings = useLocalizedStrings();
   const [src, setSrc] = useState(initial.src);
   const [alt, setAlt] = useState(initial.alt);
-  const [caption, setCaption] = useState(initial.caption);
   const onKeyDown = (event: KeyboardEvent): void => {
     if (event.key === "Escape" && onCancel) {
       event.stopPropagation();
@@ -88,7 +80,7 @@ const ImageForm = ({
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
-        if (src.trim()) onApply({ src: src.trim(), alt, caption });
+        if (src.trim()) onApply({ src: src.trim(), alt });
       }}
     >
       <TextField
@@ -107,10 +99,6 @@ const ImageForm = ({
           {strings.format("richTextEditor.imageAltHint")}
         </Description>
       </TextField>
-      <TextField value={caption} onChange={setCaption}>
-        <Label>{strings.format("richTextEditor.imageCaption")}</Label>
-        <Input onKeyDown={onKeyDown} />
-      </TextField>
       <div className="tds-row tds-justify-end tds-flex-gap-sm">
         {onCancel && (
           <Button size="sm" variant="tertiary" onPress={onCancel}>
@@ -128,7 +116,7 @@ const ImageForm = ({
 type RichTextEditorImageProps = Omit<ToolbarButtonProps, "children">;
 
 // Inserts an image from its address, or edits the selected one: pressed
-// while an image is selected
+// while an image is selected. Its caption is written under it
 const RichTextEditorImage = ({
   "aria-label": ariaLabel,
   tooltip
@@ -172,8 +160,8 @@ const RichTextEditorImage = ({
 
 RichTextEditorImage.displayName = "RichTextEditor.Image";
 
-// What can be done with the selected image: edit its address, alt text and
-// caption, or remove it. Editing shows its form instead
+// What can be done with the selected image: edit its address and alt text,
+// or remove it. Editing shows its form instead
 const ImageMenuContent = (): ReactElement => {
   const { editor } = useRichTextEditor();
   const strings = useLocalizedStrings();
