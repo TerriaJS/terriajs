@@ -190,4 +190,80 @@ describe("StoryPanel", () => {
       await expect.element(panel()).toBeVisible();
     });
   });
+
+  describe("its scenes", () => {
+    it("lists them in the story's order, with their text", async () => {
+      const { terria, viewState, panel } = await renderPanel();
+      addScenes(terria, ["Sydney", "Parramatta"]);
+
+      openEditor(viewState);
+
+      const scenes = panel().getByRole("grid", { name: "Scenes (2)" });
+      await expect.element(scenes).toBeVisible();
+      const rows = scenes.getByRole("row").all();
+      expect(rows.map((row) => row.element().textContent)).toEqual([
+        expect.stringMatching(/^Sydney.*Sydney/),
+        expect.stringMatching(/^Parramatta.*Parramatta/)
+      ]);
+    });
+
+    it("shows a scene's text without its markup", async () => {
+      const { terria, viewState, panel } = await renderPanel();
+      addScenes(terria, ["Sydney"]);
+      runInAction(() => {
+        terria.stories[0].text = "<h2>Harbour</h2><p>The <b>bridge</b>.</p>";
+      });
+
+      openEditor(viewState);
+
+      await expect
+        .element(panel().getByText("Harbour The bridge."))
+        .toBeVisible();
+    });
+
+    it("gives a scene with no words in its text no glance at it", async () => {
+      const { terria, viewState, panel } = await renderPanel();
+      addScenes(terria, ["Sydney"]);
+      runInAction(() => {
+        terria.stories[0].text = "<p> </p>\n<p></p>";
+      });
+
+      openEditor(viewState);
+
+      const scene = panel().getByRole("row");
+      await expect.element(scene).toBeVisible();
+      expect(scene.element().querySelector("p")).toBeNull();
+    });
+
+    it("reorders them by dragging, from the keyboard too", async () => {
+      const { terria, viewState, panel } = await renderPanel();
+      addScenes(terria, ["Sydney", "Parramatta"]);
+      openEditor(viewState);
+      const titles = () => terria.stories.map((scene) => scene.title);
+      const handle = panel().getByRole("button", { name: /Drag Sydney/ });
+      await expect.element(handle).toBeVisible();
+
+      // Enter on its handle picks it up; one down is past Parramatta
+      handle.element().focus();
+      await userEvent.keyboard("{Enter}");
+      await expect
+        .poll(() =>
+          document.activeElement?.getAttribute("aria-roledescription")
+        )
+        .toBe("drop indicator");
+      await userEvent.keyboard("{ArrowDown}");
+      await userEvent.keyboard("{Enter}");
+
+      await expect.poll(titles).toEqual(["Parramatta", "Sydney"]);
+    });
+
+    it("lists none while there are none", async () => {
+      const { viewState, panel } = await renderPanel();
+
+      openEditor(viewState);
+
+      await expect.element(panel()).toBeVisible();
+      expect(panel().getByRole("grid").query()).toBeNull();
+    });
+  });
 });

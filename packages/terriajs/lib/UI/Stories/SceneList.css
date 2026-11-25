@@ -1,0 +1,73 @@
+@layer tjs.components {
+  /* Once the scenes don't fit, they shrink and scroll, and capturing one
+     stays in view below them */
+  .tjs-scene-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--terria-ds-space-xs);
+    min-block-size: 0;
+  }
+
+  /* It scrolls to the panel's edge, past the panel's padding, with its
+     scrollbar there, and keeps room at its start, inside its scrolling, for
+     the scenes' focus rings */
+  .tjs-scene-list__scroll {
+    --_list-ring-room: calc(
+      var(--terria-ds-focus-ring-width) + var(--terria-ds-focus-ring-offset)
+    );
+
+    min-block-size: 0;
+    margin-inline: calc(-1 * var(--_list-ring-room))
+      calc(-1 * var(--terria-ds-space-lg));
+    padding-inline: var(--_list-ring-room) var(--terria-ds-space-lg);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .tjs-scene-list__heading {
+    margin: 0;
+    color: var(--terria-ds-text-muted);
+    font-size: var(--terria-ds-text-size-body);
+    font-weight: var(--terria-ds-font-medium);
+    line-height: var(--terria-ds-line-height-body);
+  }
+
+  /* A scene's card, as the workbench's datasets have: raised, bordered,
+     spaced by its margins so the focus ring goes round it */
+  .tjs-scene-list__scene {
+    margin-block: var(--terria-ds-space-xs);
+    padding: var(--terria-ds-space-sm) var(--terria-ds-space-md);
+    border: var(--terria-ds-border-width-default) solid
+      var(--terria-ds-border-color-default);
+    border-radius: var(--terria-ds-radius-sm);
+    background-color: var(--terria-ds-surface-raised);
+
+    /* Dragged, the card itself shows where it would land, as the list's
+       drop indicator is the item */
+    &[data-dragging] {
+      border-style: dashed;
+      border-color: var(--terria-ds-border-color-primary);
+      opacity: 0.5;
+    }
+  }
+
+  /* The title and text take the room the grip leaves */
+  .tjs-scene-list__text {
+    flex-grow: 1;
+    min-inline-size: 0;
+  }
+
+  .tjs-scene-list__title {
+    font-weight: var(--terria-ds-font-medium);
+  }
+
+  /* Two lines of the scene's text, as a glance at what it says */
+  .tjs-scene-list__summary {
+    display: -webkit-box;
+    margin: var(--terria-ds-space-xs) 0 0;
+    overflow: hidden;
+    color: var(--terria-ds-text-muted);
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+}
