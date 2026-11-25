@@ -1,0 +1,12 @@
+/* Layout for the Toolbar visual tests */
+
+@layer storybook {
+  /* Room around an attached toolbar for its shadow */
+  .toolbar-visual-backdrop {
+    padding: var(--terria-ds-dimensions-spacing-6);
+  }
+
+  .toolbar-visual-narrow {
+    inline-size: 10rem;
+  }
+}

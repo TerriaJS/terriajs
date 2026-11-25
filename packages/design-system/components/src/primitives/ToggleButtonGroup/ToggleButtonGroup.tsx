@@ -1,6 +1,8 @@
 import { forwardRef, useMemo } from "react";
+import { useSlottedContext } from "react-aria-components/slots";
 import {
   ToggleButtonGroup as AriaToggleButtonGroup,
+  ToggleButtonGroupContext,
   type ToggleButtonGroupProps as AriaToggleButtonGroupProps
 } from "react-aria-components/ToggleButtonGroup";
 import type { ButtonSize } from "../Button/Button";
@@ -29,11 +31,15 @@ const ToggleButtonGroupRoot = forwardRef<
       fullWidth,
       isDetached,
       isDisabled,
-      orientation = "horizontal",
+      orientation: ownOrientation,
       ...props
     },
     ref
   ) => {
+    // A toolbar hands its way to groups through React Aria's context
+    const racContext = useSlottedContext(ToggleButtonGroupContext);
+    const orientation =
+      ownOrientation ?? racContext?.orientation ?? "horizontal";
     const context = useMemo(
       () => ({ size, isDisabled, fullWidth }),
       [size, isDisabled, fullWidth]

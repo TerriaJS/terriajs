@@ -62,6 +62,7 @@ const FIGMA_PAGES = {
   TextArea: "17293-35712",
   TextField: "5375-69732",
   Toast: "5375-72573",
+  Toolbar: "21281-68821",
   ToggleButton: "15237-23433",
   ToggleButtonGroup: "15251-25651",
   TimeField: "17293-42243",
