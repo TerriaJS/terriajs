@@ -69,8 +69,11 @@
     }
 
     /* A menu leads its items with the indicator, where a list box ends
-       them with it: the item keeps room at its start instead */
-    [data-tds="list-box-item"]:has(> [data-tds="list-box-item-indicator"]) {
+       them with it: the item keeps room at its start instead. Placed at the
+       end, it sits there as in a list box */
+    [data-tds="list-box-item"]:has(
+      > [data-tds="list-box-item-indicator"]:not([data-tds-placement="end"])
+    ) {
       padding-inline: calc(
           var(--terria-ds-space-md) * 2 +
             var(--terria-ds-dimensions-icon-size-sm)
@@ -78,7 +81,7 @@
         var(--terria-ds-space-md);
     }
 
-    [data-tds="list-box-item-indicator"] {
+    [data-tds="list-box-item-indicator"]:not([data-tds-placement="end"]) {
       inset-inline: var(--terria-ds-space-md) auto;
     }
 

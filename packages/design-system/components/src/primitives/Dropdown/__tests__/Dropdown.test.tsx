@@ -177,6 +177,43 @@ describe("Dropdown", () => {
     ).toBeCloseTo(12, 0);
   });
 
+  it("ends an item with its indicator when it's placed at the end, as an item with an icon of its own does", async () => {
+    const screen = await render(
+      <Dropdown defaultOpen>
+        <Button>Alignment</Button>
+        <Dropdown.Popover>
+          <Dropdown.Menu selectionMode="single" defaultSelectedKeys={["left"]}>
+            <Dropdown.Item id="left" textValue="Align left">
+              <Label>Align left</Label>
+              <Dropdown.ItemIndicator placement="end" />
+            </Dropdown.Item>
+          </Dropdown.Menu>
+        </Dropdown.Popover>
+      </Dropdown>
+    );
+    const item = screen
+      .getByRole("menuitemradio", { name: "Align left" })
+      .element();
+    const indicator = item.querySelector(
+      "[data-tds='list-box-item-indicator']"
+    );
+    const label = item.querySelector("[data-tds='label']");
+    if (!indicator || !label) throw new Error("No indicator or label");
+
+    // 12px in from the item's end, the text from the item's start as an item
+    // without an indicator
+    await expect
+      .poll(
+        () =>
+          item.getBoundingClientRect().right -
+          indicator.getBoundingClientRect().right
+      )
+      .toBeCloseTo(12, 0);
+    expect(
+      label.getBoundingClientRect().left - item.getBoundingClientRect().left
+    ).toBeCloseTo(12, 0);
+  });
+
   it("checks several items when it selects many", async () => {
     const screen = await render(
       <Dropdown defaultOpen>
