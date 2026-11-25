@@ -129,6 +129,12 @@ const EN_US = {
   "richTextEditor.superscript": "Superscript",
   "richTextEditor.table": "Table",
   "richTextEditor.tableOptions": "Table options",
+  "richTextEditor.tableSize": (values, formatter) => {
+    const rows = Number(values["rows"]);
+    const columns = Number(values["columns"]);
+    return `${formatter.number(rows)} ${formatter.plural(rows, { one: "row", other: "rows" })}, ${formatter.number(columns)} ${formatter.plural(columns, { one: "column", other: "columns" })}`;
+  },
+  "richTextEditor.tableSizeGrid": "Table size",
   "richTextEditor.textColor": "Text color",
   "richTextEditor.toolbar": "Formatting",
   "richTextEditor.underline": "Underline",

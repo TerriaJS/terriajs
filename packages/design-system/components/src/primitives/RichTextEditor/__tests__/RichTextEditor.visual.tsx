@@ -147,6 +147,15 @@ describe("RichTextEditor", () => {
     await snap();
   });
 
+  // A table two rows by three columns, drawn on the grid
+  it("table size", async () => {
+    await render(editor({ defaultValue: sample }));
+    await page.getByText("Harbour walk").click();
+    await page.getByRole("button", { name: "Table", exact: true }).click();
+    await page.getByRole("gridcell", { name: "2 rows, 3 columns" }).hover();
+    await snap();
+  });
+
   it("secondary, on a surface", async () => {
     await render(
       <Surface className="tds-p-lg">

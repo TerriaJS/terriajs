@@ -824,10 +824,46 @@ describe("RichTextEditor", () => {
 
     await textbox().getByText("Harbour").click();
     await button("Table").click();
+    await page.getByRole("gridcell", { name: "3 rows, 3 columns" }).click();
 
     await expect.poll(() => rows().length).toBe(3);
     expect(cellsOf(0).map((cell) => cell.tagName)).toEqual(["TH", "TH", "TH"]);
     expect(cellsOf(1).map((cell) => cell.tagName)).toEqual(["TD", "TD", "TD"]);
+  });
+
+  it("draws a table's size on its grid, and inserts a table that size", async () => {
+    await render(<Form defaultValue="<p>Harbour</p>" />);
+
+    await textbox().getByText("Harbour").click();
+    await button("Table").click();
+    await page.getByRole("gridcell", { name: "2 rows, 4 columns" }).hover();
+    await expect.element(page.getByText("2 rows, 4 columns")).toBeVisible();
+    await page.getByRole("gridcell", { name: "2 rows, 4 columns" }).click();
+
+    await expect.poll(() => rows().length).toBe(2);
+    expect(cellsOf(0)).toHaveLength(4);
+    expect(cellsOf(0).map((cell) => cell.tagName)).toEqual([
+      "TH",
+      "TH",
+      "TH",
+      "TH"
+    ]);
+  });
+
+  it("draws a table's size with the arrow keys, and inserts it with Enter", async () => {
+    await render(<Form defaultValue="<p>Harbour</p>" />);
+
+    await textbox().getByText("Harbour").click();
+    await button("Table").click();
+    await expect
+      .element(page.getByRole("gridcell", { name: "1 row, 1 column" }))
+      .toHaveFocus();
+    await userEvent.keyboard("{ArrowRight}{ArrowRight}{ArrowDown}");
+    await expect.element(page.getByText("2 rows, 3 columns")).toBeVisible();
+    await userEvent.keyboard("{Enter}");
+
+    await expect.poll(() => rows().length).toBe(2);
+    expect(cellsOf(1)).toHaveLength(3);
   });
 
   it("shows what can be done with a table while the caret's in it", async () => {
@@ -1163,6 +1199,38 @@ describe("RichTextEditor", () => {
           bubbles: true,
           clientX: box.left + box.width / 2 + dx,
           clientY: box.top + box.height / 2 + dx / 2,
+          button: 0,
+          buttons: type === "mouseup" ? 0 : 1
+        })
+      );
+    };
+
+    mouse("mousedown", handle, 0);
+    mouse("mousemove", document, -100);
+    mouse("mouseup", document, -100);
+
+    await expect.poll(html).toMatch(/<img [^>]*width="100"/);
+    expect(html()).toMatch(/<img [^>]*height="50"/);
+  });
+
+  it("resizes an image by dragging its side, keeping its shape", async () => {
+    await render(
+      <Form
+        defaultValue={`<p>Harbour</p><img src="${IMAGE}" alt="The harbour" width="200" height="100">`}
+      />
+    );
+    await textbox().getByRole("img", { name: "The harbour" }).click();
+    const handle = textbox()
+      .element()
+      .querySelector<HTMLElement>('[data-resize-handle="right"]');
+    if (!handle) throw new Error("No side handle");
+    const box = handle.getBoundingClientRect();
+    const mouse = (type: string, target: EventTarget, dx: number): void => {
+      target.dispatchEvent(
+        new MouseEvent(type, {
+          bubbles: true,
+          clientX: box.left + box.width / 2 + dx,
+          clientY: box.top + box.height / 2,
           button: 0,
           buttons: type === "mouseup" ? 0 : 1
         })
