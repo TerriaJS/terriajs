@@ -663,6 +663,45 @@ describe("RichTextEditor", () => {
     expect(click).not.toHaveBeenCalled();
   });
 
+  it("keeps a link's menu by its link while the text scrolls, out of view with it", async () => {
+    const lines = Array.from(
+      { length: 40 },
+      (_, i) => `<p>Line ${String(i)}</p>`
+    );
+    lines.splice(
+      6,
+      0,
+      '<p>See <a href="https://example.com/harbour">Harbour</a></p>'
+    );
+    const screen = await render(<Form defaultValue={lines.join("")} />);
+    const content = screen.container.querySelector<HTMLElement>(
+      '[data-tds="rich-text-editor-content"]'
+    );
+    if (!content) throw new Error("No content");
+    const link = textbox().getByRole("link", { name: "Harbour" });
+    await link.click();
+    const menu = page.getByRole("toolbar", { name: "Link options" });
+    await expect.element(menu).toBeVisible();
+    const gap = (): number =>
+      Math.round(
+        menu.element().getBoundingClientRect().top -
+          link.element().getBoundingClientRect().bottom
+      );
+    const before = gap();
+
+    // By it at every step of the scroll, not once the scrolling stops
+    for (const top of [10, 20, 30, 40]) {
+      content.scrollTop = top;
+      expect(gap()).toBe(before);
+    }
+
+    // Out of the text's view, with its link
+    content.scrollTop = content.scrollHeight;
+    expect(menu.element().getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      content.getBoundingClientRect().top
+    );
+  });
+
   it("edits a link's address and text from its menu", async () => {
     await render(
       <Form defaultValue='<p>See <a href="https://example.com/old">Harbour</a></p>' />
@@ -1157,6 +1196,42 @@ describe("RichTextEditor", () => {
     await expect.poll(html).toContain(`<img src="${IMAGE}" alt="New">`);
   });
 
+  it("keeps an image's form shown while it's written in, its image scrolled out of view", async () => {
+    const lines = Array.from(
+      { length: 40 },
+      (_, i) => `<p>Line ${String(i)}</p>`
+    ).join("");
+    const screen = await render(
+      <Form defaultValue={`<img src="${IMAGE}" alt="Old">${lines}`} />
+    );
+    const content = screen.container.querySelector<HTMLElement>(
+      '[data-tds="rich-text-editor-content"]'
+    );
+    if (!content) throw new Error("No content");
+    const image = textbox().getByRole("img", { name: "Old" });
+
+    await image.click();
+    await button("Edit image").click();
+    await page.getByRole("textbox", { name: /^Alt text/ }).fill("New");
+    // Scrolled just past its image and caption, as reaching its Apply button
+    // can
+    const figure = image.element().closest("figure");
+    if (!figure) throw new Error("No figure");
+    content.scrollTop +=
+      figure.getBoundingClientRect().bottom -
+      content.getBoundingClientRect().top +
+      1;
+    await new Promise((resolve) => setTimeout(resolve, 200));
+
+    const menu = document.querySelector(
+      '[data-tds="rich-text-editor-image-menu"]'
+    );
+    expect(menu && getComputedStyle(menu).visibility).toBe("visible");
+    expect(document.activeElement).toBe(
+      page.getByRole("textbox", { name: /^Alt text/ }).element()
+    );
+  });
+
   it("removes a selected image from its menu", async () => {
     await render(
       <Form
@@ -1261,6 +1336,50 @@ describe("RichTextEditor", () => {
       .poll(html)
       .toContain("<figcaption>From the quay</figcaption></figure>");
     await expect.element(caption).toHaveTextContent("From the quay");
+  });
+
+  it("hides a caption's placeholder once the caret's in it", async () => {
+    await render(
+      <Form
+        defaultValue={`<p>Harbour</p><img src="${IMAGE}" alt="The harbour">`}
+      />
+    );
+    await textbox().getByRole("img", { name: "The harbour" }).click();
+    const caption = textbox().getByRole("textbox", { name: "Caption" });
+    const placeholder = (): string =>
+      getComputedStyle(caption.element(), "::before").content;
+    await expect.poll(placeholder).toBe('"Add a caption"');
+
+    await caption.click();
+
+    await expect.poll(placeholder).toBe("none");
+    // Empty, it still has room for the caret
+    await expect.element(caption).toBeVisible();
+    expect(caption.element().getBoundingClientRect().width).toBeGreaterThan(0);
+  });
+
+  it("shows its caret and selection in a selected image's caption", async () => {
+    await render(
+      <Form
+        defaultValue={`<p>Harbour</p><figure><img src="${IMAGE}" alt="The harbour"><figcaption>From the quay</figcaption></figure>`}
+      />
+    );
+
+    await textbox().getByRole("img", { name: "The harbour" }).click();
+    const caption = textbox().getByRole("textbox", { name: "Caption" });
+    await caption.click();
+
+    // A selected image hides the editor's caret and selection, which the
+    // caption mustn't
+    await expect
+      .poll(() =>
+        textbox().element().classList.contains("ProseMirror-hideselection")
+      )
+      .toBe(false);
+    expect(getComputedStyle(caption.element()).caretColor).not.toBe(
+      "rgba(0, 0, 0, 0)"
+    );
+    await expect.element(caption).toHaveFocus();
   });
 
   it("edits an image's caption where it is", async () => {

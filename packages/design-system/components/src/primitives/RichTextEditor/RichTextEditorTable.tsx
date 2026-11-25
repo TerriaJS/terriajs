@@ -24,6 +24,7 @@ import {
   useRichTextEditor,
   useRichTextEditorState
 } from "./RichTextEditorContext";
+import { useMenuOptions } from "./menuOptions";
 import { Tip, type ToolbarButtonProps } from "./RichTextEditorToolbar";
 import { TableSizeGrid } from "./TableSizeGrid";
 import { canStyleBlocks } from "./selectionState";
@@ -260,6 +261,7 @@ const TableMenuContent = (): ReactElement => {
 // Floats under the table the caret is in, as long as the text can be edited
 const RichTextEditorTableMenu = (): ReactElement => {
   const { editor } = useRichTextEditor();
+  const menuOptions = useMenuOptions();
 
   return (
     <BubbleMenu
@@ -277,7 +279,7 @@ const RichTextEditorTableMenu = (): ReactElement => {
           ? { getBoundingClientRect: () => table.getBoundingClientRect() }
           : null;
       }}
-      options={{ placement: "bottom-start" }}
+      options={menuOptions}
       data-tds="rich-text-editor-table-menu"
     >
       <TableMenuContent />

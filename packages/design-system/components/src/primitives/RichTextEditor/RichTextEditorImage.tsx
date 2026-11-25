@@ -17,6 +17,7 @@ import {
   useRichTextEditor,
   useRichTextEditorState
 } from "./RichTextEditorContext";
+import { useMenuOptions } from "./menuOptions";
 import { selectedNodeName } from "./selectionState";
 import { Tip, type ToolbarButtonProps } from "./RichTextEditorToolbar";
 
@@ -229,6 +230,7 @@ const ImageMenuContent = (): ReactElement => {
 // Floats by the selected image, as long as the text can be edited
 const RichTextEditorImageMenu = (): ReactElement => {
   const { editor } = useRichTextEditor();
+  const menuOptions = useMenuOptions();
   const src = useRichTextEditorState((current) =>
     current.isActive("image") ? textAttribute(current, "src") : undefined
   );
@@ -243,7 +245,7 @@ const RichTextEditorImageMenu = (): ReactElement => {
         current.isActive("image") &&
         (current.view.hasFocus() || element.contains(document.activeElement))
       }
-      options={{ placement: "bottom-start" }}
+      options={menuOptions}
       data-tds="rich-text-editor-image-menu"
     >
       {/* Keyed by the image, so another image starts out of editing */}

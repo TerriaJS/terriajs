@@ -22,6 +22,7 @@ import {
   useRichTextEditor,
   useRichTextEditorState
 } from "./RichTextEditorContext";
+import { useMenuOptions } from "./menuOptions";
 import { Tip, type ToolbarButtonProps } from "./RichTextEditorToolbar";
 import { isLinkable } from "./linkAddress";
 import { linkFollowsTextKey } from "./linkFollowsText";
@@ -300,6 +301,7 @@ const LinkMenuContent = ({ href }: { href: string }): ReactElement => {
 // edited; clicking a link puts the caret there rather than opening it
 const RichTextEditorLinkMenu = (): ReactElement => {
   const { editor } = useRichTextEditor();
+  const menuOptions = useMenuOptions();
   const href = useRichTextEditorState((current) =>
     current.isActive("link")
       ? (current.getAttributes("link")["href"] as string | undefined)
@@ -316,7 +318,7 @@ const RichTextEditorLinkMenu = (): ReactElement => {
         current.isActive("link") &&
         (current.view.hasFocus() || element.contains(document.activeElement))
       }
-      options={{ placement: "bottom-start" }}
+      options={menuOptions}
       data-tds="rich-text-editor-link-menu"
     >
       {/* Keyed by the link, so another link starts out of editing */}
