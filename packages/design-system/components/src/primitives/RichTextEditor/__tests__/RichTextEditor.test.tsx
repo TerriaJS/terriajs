@@ -878,6 +878,27 @@ describe("RichTextEditor", () => {
     expect(cellsOf(1).map((cell) => cell.tagName)).toEqual(["TD", "TD", "TD"]);
   });
 
+  it("insets a table's size grid in its popover as the editor's forms are", async () => {
+    await render(<Form defaultValue="<p>Walk</p>" />);
+
+    await textbox().getByText("Walk").click();
+    await button("Table").click();
+    const inset = (): { start: number; top: number } => {
+      const grid = page.getByRole("grid").element();
+      const dialog = grid.closest('[data-tds="popover-dialog"]');
+      if (!dialog) throw new Error("No popover");
+      const gridBox = grid.getBoundingClientRect();
+      const box = dialog.getBoundingClientRect();
+      return {
+        start: Math.round(gridBox.left - box.left),
+        top: Math.round(gridBox.top - box.top)
+      };
+    };
+
+    // Once it's opened: it grows in to its size
+    await expect.poll(inset).toEqual({ start: 12, top: 12 });
+  });
+
   it("draws a table's size on its grid, and inserts a table that size", async () => {
     await render(<Form defaultValue="<p>Harbour</p>" />);
 
@@ -1629,6 +1650,47 @@ describe("RichTextEditor", () => {
     await expect.poll(() => commands.videoHostRequests()).toContain(embed);
     expect(html()).toContain(`src="${embed}"`);
     expect(html()).toContain('title="The harbour walk"');
+  });
+
+  it("insets a video's form in the toolbar's popover as in the video's own menu", async () => {
+    await render(
+      <Form
+        defaultValue={
+          '<p>Walk</p><iframe src="https://www.youtube.com/embed/aqz-KE-bpKQ" title="Old"></iframe>'
+        }
+      />
+    );
+    // How far the form's address field is from the surface it's on
+    const inset = (surface: string): { start: number; top: number } => {
+      const field = page.getByRole("textbox", { name: "Video URL" }).element();
+      const on = field.closest(surface);
+      if (!on) throw new Error(`Not on ${surface}`);
+      const fieldBox = field.getBoundingClientRect();
+      const box = on.getBoundingClientRect();
+      return {
+        start: Math.round(fieldBox.left - box.left),
+        top: Math.round(fieldBox.top - box.top)
+      };
+    };
+
+    await textbox().getByText("Walk").click();
+    await button("Video").click();
+    // Once it's opened: it grows in to its size
+    await expect
+      .poll(() => inset('[data-tds="popover-dialog"]'))
+      .toEqual({ start: 12, top: 40 });
+    await userEvent.keyboard("{Escape}");
+
+    const frame = textbox()
+      .element()
+      .querySelector<HTMLElement>('[data-tds="rich-text-editor-video"]');
+    if (!frame) throw new Error("No video");
+    await userEvent.click(frame);
+    await button("Edit video").click();
+
+    await expect
+      .poll(() => inset('[data-tds="rich-text-editor-video-menu"]'))
+      .toEqual({ start: 12, top: 40 });
   });
 
   it("embeds only a YouTube or Vimeo video, saying so", async () => {
