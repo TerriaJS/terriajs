@@ -99,6 +99,32 @@ describe("TimeStepTransition", function () {
     expect(shown()).toEqual([{ provider: b, alpha: 0.8 }]);
   });
 
+  it("reads computed settings inside an action once the tiles have loaded", async function () {
+    // Like the crossFade traits, whose values are computeds
+    settings = observable({
+      enabled: true,
+      timeout: 1000,
+      get duration() {
+        return 50;
+      }
+    });
+    const warn = spyOn(console, "warn").and.callThrough();
+    const a = provider();
+    const b = provider();
+    runInAction(() => current.set(parts(a)));
+    transition.start();
+
+    setStep(parts(b), "2021");
+    loadTiles(b);
+    await wait(SETTLE_AND_FADE_MS);
+    expect(shown()).toEqual([{ provider: b, alpha: 0.8 }]);
+    expect(
+      warn.calls
+        .allArgs()
+        .some((args) => String(args[0]).includes("outside a reactive context"))
+    ).toBe(false);
+  });
+
   it("fades without recomputing mapItems", async function () {
     const a = provider();
     const b = provider();

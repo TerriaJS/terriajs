@@ -199,10 +199,12 @@ export default class TimeStepTransition {
     this.cancelTransition = waitForTilesLoaded(
       this.current.imageryProvider,
       { quietMs: TILES_QUIET_MS, timeoutMs: timeout },
-      () => {
+      // Called outside the reaction that started the transition, so it must be an action
+      // to read the crossFade traits (computeds) and set observable state
+      action(() => {
         this.currentLoaded = true;
         this.cancelTransition = this.fade(settings.duration);
-      }
+      })
     );
   }
 
