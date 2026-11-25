@@ -16,6 +16,10 @@ import {
   RichTextEditorToolbarGroup
 } from "./RichTextEditorToolbar";
 import {
+  RichTextEditorCommandMenu,
+  RichTextEditorTextStyle
+} from "./RichTextEditorMenus";
+import {
   RichTextEditorLink,
   RichTextEditorLinkMenu
 } from "./RichTextEditorLink";
@@ -42,6 +46,8 @@ export const RichTextEditor = Object.assign(RichTextEditorRoot, {
   ToggleButton: RichTextEditorToggleButton,
   ActionButton: RichTextEditorActionButton,
   CommandButton: RichTextEditorCommandButton,
+  CommandMenu: RichTextEditorCommandMenu,
+  TextStyle: RichTextEditorTextStyle,
   TextColor: RichTextEditorTextColor,
   HighlightColor: RichTextEditorHighlightColor,
   Link: RichTextEditorLink,
@@ -68,7 +74,7 @@ export {
   canStyleBlocks,
   selectedNodeName
 } from "./selectionState";
-export { VIDEO_PROVIDERS, vimeo, youTube } from "./videoEmbed";
+export { isEmbeddable, VIDEO_PROVIDERS, vimeo, youTube } from "./videoEmbed";
 export type { VideoProvider } from "./videoEmbed";
 export type { RichTextEditorContextValue } from "./RichTextEditorContext";
 export type {
@@ -93,6 +99,11 @@ export type {
   RichTextEditorToolbarGroupProps,
   RichTextEditorToolbarProps
 } from "./RichTextEditorToolbar";
+export type {
+  HeadingLevel,
+  RichTextEditorCommandMenuProps,
+  RichTextEditorTextStyleProps
+} from "./RichTextEditorMenus";
 export type { RichTextEditorLinkProps } from "./RichTextEditorLink";
 export type { RichTextEditorTableProps } from "./RichTextEditorTable";
 export type { RichTextEditorImageProps } from "./RichTextEditorImage";

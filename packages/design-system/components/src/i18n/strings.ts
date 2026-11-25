@@ -121,6 +121,7 @@ const EN_US = {
   "richTextEditor.linkText": "Text",
   "richTextEditor.noHighlight": "None",
   "richTextEditor.orderedList": "Numbered list",
+  "richTextEditor.paragraph": "Paragraph",
   "richTextEditor.redo": "Redo",
   "richTextEditor.removeImage": "Remove image",
   "richTextEditor.removeVideo": "Remove video",
@@ -135,6 +136,9 @@ const EN_US = {
     return `${formatter.number(rows)} ${formatter.plural(rows, { one: "row", other: "rows" })}, ${formatter.number(columns)} ${formatter.plural(columns, { one: "column", other: "columns" })}`;
   },
   "richTextEditor.tableSizeGrid": "Table size",
+  "richTextEditor.textStyle": (values) =>
+    `Text style: ${String(values["style"])}`,
+  "richTextEditor.textStyles": "Text styles",
   "richTextEditor.textColor": "Text color",
   "richTextEditor.toolbar": "Formatting",
   "richTextEditor.underline": "Underline",
