@@ -57,7 +57,17 @@
     "@react-aria/utils": "catalog:runtime",
     "react-aria": "catalog:runtime",
     "react-aria-components": "catalog:runtime",
-    "react-stately": "catalog:runtime"
+    "react-stately": "catalog:runtime",
+    "@tiptap/core": "^3.35.0",
+    "@tiptap/extensions": "^3.35.0",
+    "@tiptap/pm": "^3.35.0",
+    "@tiptap/react": "^3.35.0",
+    "@tiptap/starter-kit": "^3.35.0",
+    "@tiptap/extension-subscript": "^3.35.0",
+    "@tiptap/extension-superscript": "^3.35.0",
+    "@tiptap/extension-text-style": "^3.35.0",
+    "@tiptap/extension-text-align": "^3.35.0",
+    "@tiptap/extension-highlight": "^3.35.0"
   },
   "exports": {
     ".": {
@@ -88,11 +98,53 @@
     "@internationalized/date": "^3.12.4",
     "@react-aria/live-announcer": "^3.5.1",
     "@react-aria/utils": "^3.34.1",
+    "@tiptap/core": "^3.35.0",
+    "@tiptap/extension-highlight": "^3.35.0",
+    "@tiptap/extension-subscript": "^3.35.0",
+    "@tiptap/extension-superscript": "^3.35.0",
+    "@tiptap/extension-text-align": "^3.35.0",
+    "@tiptap/extension-text-style": "^3.35.0",
+    "@tiptap/extensions": "^3.35.0",
+    "@tiptap/pm": "^3.35.0",
+    "@tiptap/react": "^3.35.0",
+    "@tiptap/starter-kit": "^3.35.0",
     "react": "^18.2.0 || ^19.0.0",
     "react-aria": "^3.53.1",
     "react-aria-components": "^1.22.1",
     "react-dom": "^18.2.0 || ^19.0.0",
     "react-stately": "^3.51.0"
+  },
+  "peerDependenciesMeta": {
+    "@tiptap/core": {
+      "optional": true
+    },
+    "@tiptap/extension-highlight": {
+      "optional": true
+    },
+    "@tiptap/extension-subscript": {
+      "optional": true
+    },
+    "@tiptap/extension-superscript": {
+      "optional": true
+    },
+    "@tiptap/extension-text-align": {
+      "optional": true
+    },
+    "@tiptap/extension-text-style": {
+      "optional": true
+    },
+    "@tiptap/extensions": {
+      "optional": true
+    },
+    "@tiptap/pm": {
+      "optional": true
+    },
+    "@tiptap/react": {
+      "optional": true
+    },
+    "@tiptap/starter-kit": {
+      "optional": true
+    }
   },
   "private": true,
   "scripts": {

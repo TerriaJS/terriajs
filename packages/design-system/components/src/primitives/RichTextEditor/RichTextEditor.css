@@ -1,0 +1,147 @@
+/**
+ * RichTextEditor Component Styles
+ *
+ * Its shell is a field (Input.css): border, background, hover, focus ring and
+ * the secondary variant. Inside, its toolbar of plain buttons, its text,
+ * scrolling once it's long, and its footer.
+ */
+
+@layer terria-ds.components {
+  [data-tds="rich-text-editor-shell"] {
+    --terria-ds-rich-text-editor-min-height: 11.25rem;
+    --terria-ds-rich-text-editor-max-height: min(24rem, 50vh);
+
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    border-radius: var(--terria-ds-radius-lg);
+  }
+
+  /* On a secondary shell's neutral fill, code and separators take the next
+     shade, so they still show */
+  [data-tds="rich-text-editor-shell"][data-tds-variant="secondary"] {
+    --terria-ds-rich-text-code-background: var(--terria-ds-neutral-hover);
+
+    & [data-tds-rich-text-editor-toolbar] > [data-tds="separator"] {
+      --_separator-color: var(--terria-ds-border-color-strong);
+    }
+  }
+
+  /* Plain buttons, close together, with separators between groups */
+  [data-tds="toolbar"][data-tds-rich-text-editor-toolbar] {
+    gap: var(--terria-ds-dimensions-spacing-1);
+    inline-size: auto;
+    padding: var(--terria-ds-dimensions-spacing-2);
+
+    & > [data-tds="separator"][data-orientation="vertical"] {
+      block-size: var(--terria-ds-dimensions-spacing-6);
+      margin-inline: var(--terria-ds-dimensions-spacing-1);
+    }
+  }
+
+  [data-tds="rich-text-editor-toolbar-group"] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--terria-ds-dimensions-spacing-1);
+    align-items: center;
+  }
+
+  /* The colours, on one row whatever room is left beside the popover: a
+     width that followed where it's placed would place it again */
+  [data-tds="popover-dialog"]:has([data-tds="rich-text-editor-default-color"]) {
+    inline-size: max-content;
+  }
+
+  /* The default: a small swatch in the theme's text colour, or the page's
+     for no highlight, ringed while the text has it */
+  [data-tds="rich-text-editor-default-color"] {
+    flex-shrink: 0;
+    inline-size: var(--terria-ds-dimensions-spacing-6);
+    block-size: var(--terria-ds-dimensions-spacing-6);
+    padding: 0;
+    border: none;
+    border-radius: var(--terria-ds-radius-full);
+    outline: none;
+    background-color: var(--terria-ds-text-foreground);
+    box-shadow: var(--terria-ds-shadow-inner);
+    cursor: pointer;
+
+    /* No highlight: the page's own colour */
+    &[data-tds-default="none"] {
+      background-color: var(--terria-ds-surface-default);
+    }
+
+    &[data-selected] {
+      box-shadow:
+        0 0 0 2px var(--terria-ds-surface-overlay),
+        0 0 0 4px var(--terria-ds-text-foreground);
+    }
+
+    &[data-focus-visible] {
+      box-shadow: var(--terria-ds-shadow-focus-ring);
+
+      /* Shadows are dropped in forced-colors mode; this outline shows there
+         instead */
+      outline: var(--terria-ds-focus-ring-width) solid transparent;
+      outline-offset: var(--terria-ds-focus-ring-offset);
+    }
+
+    /* Forced-colors mode replaces its fill; a border keeps it visible */
+    @media (forced-colors: active) {
+      border: 1px solid ButtonBorder;
+    }
+  }
+
+  [data-tds="rich-text-editor-content"] {
+    flex: 1;
+    max-block-size: var(--terria-ds-rich-text-editor-max-height);
+    overflow-block: auto;
+
+    & [data-tds="rich-text-editor-text"] {
+      min-block-size: var(--terria-ds-rich-text-editor-min-height);
+      padding: var(--terria-ds-dimensions-spacing-3)
+        var(--terria-ds-dimensions-spacing-4);
+      outline: none;
+      white-space: pre-wrap;
+    }
+
+    /* The placeholder, on the empty first paragraph */
+    &
+      [data-tds="rich-text-editor-text"]
+      > p.is-editor-empty:first-child::before {
+      content: attr(data-placeholder);
+      float: inline-start;
+      block-size: 0;
+      color: var(--terria-ds-field-placeholder);
+      pointer-events: none;
+    }
+  }
+
+  [data-tds="rich-text-editor-shell"][data-disabled]
+    [data-tds="rich-text-editor-text"] {
+    cursor: not-allowed;
+  }
+
+  [data-tds="rich-text-editor-footer"] {
+    display: flex;
+    gap: var(--terria-ds-dimensions-spacing-2);
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--terria-ds-dimensions-spacing-2)
+      var(--terria-ds-dimensions-spacing-3);
+    color: var(--terria-ds-text-muted);
+    font-size: var(--terria-ds-dimensions-font-text-xs);
+    line-height: var(--terria-ds-dimensions-leading-text-sm);
+  }
+
+  /* A lone count sits at the end, as the footer's hint would sit at its
+     start */
+  [data-tds="rich-text-editor-character-count"] {
+    margin-inline-start: auto;
+    font-variant-numeric: tabular-nums;
+
+    &[data-tds-over-limit] {
+      color: var(--terria-ds-danger);
+    }
+  }
+}

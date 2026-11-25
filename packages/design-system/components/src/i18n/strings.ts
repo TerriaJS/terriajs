@@ -66,6 +66,42 @@ const EN_US = {
   "kbd.windows": "Windows",
   "pagination.label": "Pagination",
   "pagination.page": (values) => `Page ${String(values["page"])}`,
+  "richTextEditor.alignCenter": "Align center",
+  "richTextEditor.alignJustify": "Justify",
+  "richTextEditor.alignLeft": "Align left",
+  "richTextEditor.alignRight": "Align right",
+  "richTextEditor.alignment": "Alignment",
+  "richTextEditor.blockquote": "Quote",
+  "richTextEditor.bold": "Bold",
+  "richTextEditor.bulletList": "Bulleted list",
+  "richTextEditor.characters": (values, formatter) => {
+    const count = Number(values["characters"]);
+    const characters = `${formatter.number(count)} ${formatter.plural(count, { one: "character", other: "characters" })}`;
+    if (values["words"] === undefined) return characters;
+    const words = Number(values["words"]);
+    return `${characters}, ${formatter.number(words)} ${formatter.plural(words, { one: "word", other: "words" })}`;
+  },
+  "richTextEditor.characterLimit": (values, formatter) =>
+    `${formatter.number(Number(values["characters"]))} / ${formatter.number(Number(values["limit"]))}`,
+  "richTextEditor.clearContent": "Clear content",
+  "richTextEditor.clearFormatting": "Clear formatting",
+  "richTextEditor.code": "Code",
+  "richTextEditor.codeBlock": "Code block",
+  "richTextEditor.defaultColor": "Default",
+  "richTextEditor.heading": (values) => `Heading ${String(values["level"])}`,
+  "richTextEditor.highlightColor": "Highlight color",
+  "richTextEditor.italic": "Italic",
+  "richTextEditor.label": "Rich text editor",
+  "richTextEditor.noHighlight": "None",
+  "richTextEditor.orderedList": "Numbered list",
+  "richTextEditor.redo": "Redo",
+  "richTextEditor.strike": "Strikethrough",
+  "richTextEditor.subscript": "Subscript",
+  "richTextEditor.superscript": "Superscript",
+  "richTextEditor.textColor": "Text color",
+  "richTextEditor.toolbar": "Formatting",
+  "richTextEditor.underline": "Underline",
+  "richTextEditor.undo": "Undo",
   "select.clear": "Clear selection",
   "select.clearHint": "Press backspace or delete to clear value",
   "tabs.scrollNext": "Scroll to next tabs",

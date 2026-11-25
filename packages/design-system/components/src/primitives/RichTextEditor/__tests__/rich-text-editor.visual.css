@@ -1,0 +1,7 @@
+/* Layout for the RichTextEditor visual tests */
+
+@layer storybook {
+  .rich-text-editor-visual {
+    inline-size: 36rem;
+  }
+}
