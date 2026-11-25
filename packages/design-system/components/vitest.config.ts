@@ -9,7 +9,10 @@ export default defineConfig({
     setupFiles: ["./src/test-setup.ts"],
     browser: {
       enabled: true,
-      provider: playwright(),
+      // Clipboard access, for what copies to it
+      provider: playwright({
+        contextOptions: { permissions: ["clipboard-read", "clipboard-write"] }
+      }),
       headless: true,
       instances: [{ browser: "chromium" }]
     },

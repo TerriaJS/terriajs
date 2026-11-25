@@ -25,6 +25,9 @@ import {
   type GroupProps as AriaGroupProps
 } from "react-aria-components/Group";
 import { useLocalizedStrings } from "../../i18n/useLocalizedStrings";
+import { isLinkable } from "./linkAddress";
+import { LinkFollowsText } from "./linkFollowsText";
+import { LinkOpensOnModifierClick } from "./linkOpensOnModifierClick";
 import { dataAttr } from "../../utils/dataAttr";
 import type { InputVariant } from "../Input/Input";
 import {
@@ -176,7 +179,14 @@ const RichTextEditorRoot = ({
   const editor = useEditor({
     ...editorOptions,
     extensions: [
-      StarterKit,
+      // Clicking a link puts the caret in it, for its menu, and Cmd- or
+      // Ctrl-click opens it; where the text can't be edited, the browser
+      // opens it. It links only to web, email and phone addresses
+      StarterKit.configure({
+        link: { openOnClick: false, isAllowedUri: (url) => isLinkable(url) }
+      }),
+      LinkFollowsText,
+      LinkOpensOnModifierClick,
       // Text is one or the other: either turns the other off
       Subscript.extend({ excludes: "superscript" }),
       Superscript.extend({ excludes: "subscript" }),

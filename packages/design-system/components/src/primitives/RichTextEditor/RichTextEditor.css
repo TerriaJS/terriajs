@@ -92,6 +92,28 @@
     }
   }
 
+  /* The menu by a link: a raised surface, as a popover's */
+  [data-tds="rich-text-editor-link-menu"] {
+    padding: var(--terria-ds-dimensions-spacing-1);
+    border-radius: var(--terria-ds-radius-lg);
+    background-color: var(--terria-ds-surface-overlay);
+    box-shadow: var(--terria-ds-shadow-overlay);
+
+    /* The address, cut short when it's long */
+    & [data-tds="link"] {
+      max-inline-size: 16rem;
+      padding-inline: var(--terria-ds-dimensions-spacing-2);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    & [data-tds="rich-text-editor-link-form"] {
+      inline-size: 18rem;
+      padding: var(--terria-ds-dimensions-spacing-2);
+    }
+  }
+
   [data-tds="rich-text-editor-content"] {
     flex: 1;
     max-block-size: var(--terria-ds-rich-text-editor-max-height);
