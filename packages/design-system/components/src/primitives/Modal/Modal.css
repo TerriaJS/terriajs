@@ -217,7 +217,12 @@
     gap: var(--terria-ds-dimensions-spacing-5);
     box-sizing: border-box;
     min-block-size: 0;
-    padding: var(--terria-ds-dimensions-spacing-6);
+
+    /* Its padding, for what's in it to reach its edges, as a body that
+       scrolls to its border does with a negative margin of it */
+    --_dialog-padding: var(--terria-ds-dimensions-spacing-6);
+
+    padding: var(--_dialog-padding);
     border-radius: var(--_modal-radius);
     outline: none;
     background-color: var(--_dialog-bg);

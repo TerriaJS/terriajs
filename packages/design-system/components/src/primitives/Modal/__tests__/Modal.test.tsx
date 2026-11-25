@@ -71,6 +71,41 @@ describe("Modal", () => {
     expect(page.getByRole("contentinfo").elements()).toHaveLength(0);
   });
 
+  it("is padded by --_dialog-padding, which what's in it can use to reach its edges", async () => {
+    await render(
+      <Modal defaultOpen>
+        <Modal.Backdrop>
+          <Modal.Container>
+            <Modal.Dialog>
+              <Modal.Heading>Capture scene</Modal.Heading>
+              <div
+                data-testid="edge-to-edge"
+                style={{
+                  marginInline: "calc(-1 * var(--_dialog-padding))"
+                }}
+              />
+            </Modal.Dialog>
+          </Modal.Container>
+        </Modal.Backdrop>
+      </Modal>
+    );
+    const edge = page.getByTestId("edge-to-edge");
+    await expect.element(edge).toBeInTheDocument();
+    const dialog = edge.element().closest('[data-tds="modal-dialog"]');
+    if (!dialog) throw new Error("No dialog");
+
+    expect(getComputedStyle(dialog).paddingInlineStart).toBe("24px");
+    // Once it has scaled in
+    const sides = (): number[] => {
+      const outer = dialog.getBoundingClientRect();
+      const inner = edge.element().getBoundingClientRect();
+      return [inner.left - outer.left, outer.right - inner.right].map(
+        Math.round
+      );
+    };
+    await expect.poll(sides).toEqual([0, 0]);
+  });
+
   it("is modal: the rest of the page is inert while it's open", async () => {
     const screen = await render(<RemoveLayer />);
     const trigger = screen.getByRole("button", { name: "Remove layer" });
