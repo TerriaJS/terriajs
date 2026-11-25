@@ -242,7 +242,7 @@ const RichTextEditorImageMenu = (): ReactElement => {
       shouldShow={({ editor: current, element }) =>
         !current.isDestroyed &&
         current.isEditable &&
-        current.isActive("image") &&
+        selectedNodeName(current) === "image" &&
         (current.view.hasFocus() || element.contains(document.activeElement))
       }
       options={menuOptions}

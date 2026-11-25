@@ -16,9 +16,12 @@ const selectedNodeName = (editor: Editor): string | undefined => {
 const canFormatText = (editor: Editor): boolean =>
   selectedNodeName(editor) === undefined && !editor.isActive("codeBlock");
 
-/** Whether the selection is text, whose paragraphs can be restyled */
+/**
+ * Whether the selection is text whose paragraphs can be restyled: not an
+ * image or a video, nor an image's caption, which is a line of its own
+ */
 const canStyleBlocks = (editor: Editor): boolean =>
-  selectedNodeName(editor) === undefined;
+  selectedNodeName(editor) === undefined && !editor.isActive("image");
 
 /** Whether the selection is text, or an image, either of which aligns */
 const canAlign = (editor: Editor): boolean => {

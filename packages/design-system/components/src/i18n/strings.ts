@@ -110,7 +110,6 @@ const EN_US = {
   "richTextEditor.imageAlt": "Alt text",
   "richTextEditor.imageAltHint":
     "Describes the image to people who can't see it",
-  "richTextEditor.imageCaption": "Caption",
   "richTextEditor.imageOptions": "Image options",
   "richTextEditor.italic": "Italic",
   "richTextEditor.label": "Rich text editor",

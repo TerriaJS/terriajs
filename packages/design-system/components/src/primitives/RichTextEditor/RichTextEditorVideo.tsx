@@ -15,7 +15,7 @@ import {
   useRichTextEditorState
 } from "./RichTextEditorContext";
 import { useMenuOptions } from "./menuOptions";
-import { selectedNodeName } from "./selectionState";
+import { canStyleBlocks, selectedNodeName } from "./selectionState";
 import { Tip, type ToolbarButtonProps } from "./RichTextEditorToolbar";
 import { embedAddressOf } from "./videoEmbed";
 
@@ -133,11 +133,11 @@ const RichTextEditorVideo = ({
   const isVideo = useRichTextEditorState((current) =>
     current.isActive("videoEmbed")
   );
-  // Its own kind edited, or inserted where text is
-  const canInsert = useRichTextEditorState((current) => {
-    const selected = selectedNodeName(current);
-    return selected === undefined || selected === "videoEmbed";
-  });
+  // Its own kind edited, or inserted between paragraphs, not in a caption
+  const canInsert = useRichTextEditorState(
+    (current) =>
+      canStyleBlocks(current) || selectedNodeName(current) === "videoEmbed"
+  );
   const name = ariaLabel ?? strings.format("richTextEditor.video");
 
   return (

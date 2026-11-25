@@ -28,6 +28,7 @@ import {
 } from "react-aria-components/Group";
 import { useLocalizedStrings } from "../../i18n/useLocalizedStrings";
 import { CaptionedImage } from "./captionedImage";
+import { isEmpty } from "./isEmpty";
 import { isLinkable } from "./linkAddress";
 import { LinkFollowsText } from "./linkFollowsText";
 import { LinkOpensOnModifierClick } from "./linkOpensOnModifierClick";
@@ -99,11 +100,11 @@ const TRAILING_EMPTY_PARAGRAPHS = /(<p><\/p>)+$/;
 const detailsOf = (editor: Editor): RichTextEditorDetails => {
   const counts = editor.storage.characterCount;
   return {
-    html: editor.isEmpty
+    html: isEmpty(editor)
       ? ""
       : editor.getHTML().replace(TRAILING_EMPTY_PARAGRAPHS, ""),
     text: editor.getText(),
-    isEmpty: editor.isEmpty,
+    isEmpty: isEmpty(editor),
     characters: counts.characters(),
     words: counts.words()
   };
@@ -209,7 +210,6 @@ const RichTextEditorRoot = ({
       TableKit.configure({ table: { resizable: true } }),
       TableShortcuts,
       CaptionedImage.configure({
-        captionLabel: strings.format("richTextEditor.imageCaption"),
         captionPlaceholder: strings.format("richTextEditor.captionPlaceholder")
       }),
       VideoEmbed.configure({ providers: videoProviders }),
