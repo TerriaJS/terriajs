@@ -2,6 +2,7 @@ import {
   RichTextEditorCharacterCount,
   RichTextEditorContent,
   RichTextEditorFooter,
+  RichTextEditorLabel,
   RichTextEditorRoot,
   RichTextEditorShell
 } from "./RichTextEditor";
@@ -40,6 +41,7 @@ import {
 // apps without Tiptap don't need it
 export const RichTextEditor = Object.assign(RichTextEditorRoot, {
   Root: RichTextEditorRoot,
+  Label: RichTextEditorLabel,
   Shell: RichTextEditorShell,
   Toolbar: RichTextEditorToolbar,
   ToolbarGroup: RichTextEditorToolbarGroup,
@@ -83,6 +85,7 @@ export type {
   RichTextEditorCounts,
   RichTextEditorDetails,
   RichTextEditorFooterProps,
+  RichTextEditorLabelProps,
   RichTextEditorProps,
   RichTextEditorShellProps,
   RichTextEditorValue
