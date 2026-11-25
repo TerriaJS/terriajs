@@ -298,9 +298,17 @@
     [data-tds="alert-dialog-body"],
     [data-tds="drawer-body"]
   ) {
+    /* Room around its edges, inside its scrolling, for the focus ring of
+       what fills it, taken back by its margin so that's where it was */
+    --_body-ring-room: calc(
+      var(--terria-ds-focus-ring-width) + var(--terria-ds-focus-ring-offset)
+    );
+
     line-height: var(--terria-ds-line-height-body-lg);
     flex: 1 1 auto;
     min-block-size: 0;
+    margin: calc(-1 * var(--_body-ring-room));
+    padding: var(--_body-ring-room);
     overflow: auto;
     color: var(--terria-ds-text-muted);
 
@@ -312,7 +320,7 @@
       + & {
       margin-block-start: calc(
         var(--terria-ds-dimensions-spacing-2) -
-          var(--terria-ds-dimensions-spacing-5)
+          var(--terria-ds-dimensions-spacing-5) - var(--_body-ring-room)
       );
     }
 
