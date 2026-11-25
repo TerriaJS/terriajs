@@ -132,6 +132,34 @@
       white-space: pre-wrap;
     }
 
+    /* A table that's wider than the text scrolls on its own */
+    & [class~="tableWrapper"] {
+      overflow-inline: auto;
+    }
+
+    & :is(th, td) {
+      position: relative;
+    }
+
+    /* The edge a column resizes by, as the pointer nears it */
+    & .column-resize-handle {
+      /* Over the next cell, which a header row fills */
+      --_handle-layer: 1;
+
+      position: absolute;
+      z-index: var(--_handle-layer);
+      inset-block: 0;
+      inset-inline-end: -2px;
+      inline-size: 4px;
+      background-color: var(--terria-ds-primary);
+      pointer-events: none;
+    }
+
+    /* The text, while the pointer is at a column's edge */
+    & [data-tds="rich-text-editor-text"].resize-cursor {
+      cursor: col-resize;
+    }
+
     /* Cells selected together, across a table */
     & [class~="selectedCell"] {
       background-color: color-mix(

@@ -29,6 +29,7 @@ import { useLocalizedStrings } from "../../i18n/useLocalizedStrings";
 import { isLinkable } from "./linkAddress";
 import { LinkFollowsText } from "./linkFollowsText";
 import { LinkOpensOnModifierClick } from "./linkOpensOnModifierClick";
+import { TableShortcuts } from "./tableShortcuts";
 import { dataAttr } from "../../utils/dataAttr";
 import type { InputVariant } from "../Input/Input";
 import {
@@ -195,7 +196,9 @@ const RichTextEditorRoot = ({
       TextStyle,
       Color,
       Highlight.configure({ multicolor: true }),
-      TableKit.configure({ table: { resizable: false } }),
+      // Columns resize by dragging their edges
+      TableKit.configure({ table: { resizable: true } }),
+      TableShortcuts,
       TextAlign.configure({ types: ["heading", "paragraph"] }),
       Placeholder.configure({ placeholder: placeholder ?? "" }),
       CharacterCount.configure({ limit: maxLength ?? null }),
