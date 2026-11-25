@@ -1,6 +1,7 @@
 import { mergeAttributes, type NodeViewRendererProps } from "@tiptap/core";
 import { Image, type ImageOptions } from "@tiptap/extension-image";
 import type { Node } from "@tiptap/pm/model";
+import { TextSelection } from "@tiptap/pm/state";
 
 type ImageAlignment = "left" | "center" | "right";
 
@@ -196,6 +197,19 @@ const CaptionedImage = Image.extend<CaptionedImageOptions>({
         editor.view.dispatch(
           editor.state.tr.setNodeAttribute(pos, "caption", text || null)
         );
+      });
+      // Written in, the caption takes the selection off its image: a
+      // selected image hides the editor's caret and selection, which the
+      // caption needs. The editor's text, not focused, keeps the caption's
+      // focus
+      caption.addEventListener("focus", () => {
+        const pos = getPos();
+        if (pos === undefined) return;
+        const { state } = editor;
+        const after = state.doc.resolve(
+          Math.min(pos + props.node.nodeSize, state.doc.content.size)
+        );
+        editor.view.dispatch(state.tr.setSelection(TextSelection.near(after)));
       });
       // Enter finishes the caption, back to its image, rather than starting
       // a line in it

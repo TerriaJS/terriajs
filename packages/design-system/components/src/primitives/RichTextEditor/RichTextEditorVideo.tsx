@@ -14,6 +14,7 @@ import {
   useRichTextEditor,
   useRichTextEditorState
 } from "./RichTextEditorContext";
+import { useMenuOptions } from "./menuOptions";
 import { selectedNodeName } from "./selectionState";
 import { Tip, type ToolbarButtonProps } from "./RichTextEditorToolbar";
 import { embedAddressOf } from "./videoEmbed";
@@ -233,6 +234,7 @@ const VideoMenuContent = (): ReactElement => {
 // Floats by the selected video, as long as the text can be edited
 const RichTextEditorVideoMenu = (): ReactElement => {
   const { editor } = useRichTextEditor();
+  const menuOptions = useMenuOptions();
   const src = useRichTextEditorState((current) =>
     current.isActive("videoEmbed") ? textAttribute(current, "src") : undefined
   );
@@ -247,7 +249,7 @@ const RichTextEditorVideoMenu = (): ReactElement => {
         current.isActive("videoEmbed") &&
         (current.view.hasFocus() || element.contains(document.activeElement))
       }
-      options={{ placement: "bottom-start" }}
+      options={menuOptions}
       data-tds="rich-text-editor-video-menu"
     >
       {/* Keyed by the video, so another video starts out of editing */}

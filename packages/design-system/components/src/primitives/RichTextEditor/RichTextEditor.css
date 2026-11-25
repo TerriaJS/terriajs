@@ -142,9 +142,14 @@
   }
 
   [data-tds="rich-text-editor-content"] {
+    /* Its menus are placed in it, so they scroll with what they're by */
+    position: relative;
     flex: 1;
     max-block-size: var(--terria-ds-rich-text-editor-max-height);
     overflow-block: auto;
+
+    /* A menu under the last line can make it scroll: its text keeps its width */
+    scrollbar-gutter: stable;
 
     & [data-tds="rich-text-editor-text"] {
       min-block-size: var(--terria-ds-rich-text-editor-min-height);
@@ -193,11 +198,14 @@
     }
 
     & [data-tds="rich-text-editor-image"] figcaption {
+      /* The figure's width, so an empty caption has room for its caret */
+      align-self: stretch;
       min-block-size: 1lh;
       outline: none;
       cursor: text;
 
-      &[data-empty]::before {
+      /* Until the caret's in it */
+      &[data-empty]:not(:focus)::before {
         color: var(--terria-ds-field-placeholder);
         content: attr(data-placeholder);
         pointer-events: none;
