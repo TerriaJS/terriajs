@@ -1,0 +1,63 @@
+import {
+  RichTextEditorCharacterCount,
+  RichTextEditorContent,
+  RichTextEditorFooter,
+  RichTextEditorRoot,
+  RichTextEditorShell
+} from "./RichTextEditor";
+import {
+  RichTextEditorActionButton,
+  RichTextEditorAlignment,
+  RichTextEditorCommandButton,
+  RichTextEditorHighlightColor,
+  RichTextEditorTextColor,
+  RichTextEditorToggleButton,
+  RichTextEditorToolbar,
+  RichTextEditorToolbarGroup
+} from "./RichTextEditorToolbar";
+
+// Compound component. Imported from its own path, not the package's root, so
+// apps without Tiptap don't need it
+export const RichTextEditor = Object.assign(RichTextEditorRoot, {
+  Root: RichTextEditorRoot,
+  Shell: RichTextEditorShell,
+  Toolbar: RichTextEditorToolbar,
+  ToolbarGroup: RichTextEditorToolbarGroup,
+  ToggleButton: RichTextEditorToggleButton,
+  ActionButton: RichTextEditorActionButton,
+  CommandButton: RichTextEditorCommandButton,
+  TextColor: RichTextEditorTextColor,
+  HighlightColor: RichTextEditorHighlightColor,
+  Alignment: RichTextEditorAlignment,
+  Content: RichTextEditorContent,
+  Footer: RichTextEditorFooter,
+  CharacterCount: RichTextEditorCharacterCount
+});
+
+export {
+  useRichTextEditor,
+  useRichTextEditorState
+} from "./RichTextEditorContext";
+export type { RichTextEditorContextValue } from "./RichTextEditorContext";
+export type {
+  RichTextEditorCharacterCountProps,
+  RichTextEditorContentProps,
+  RichTextEditorCounts,
+  RichTextEditorDetails,
+  RichTextEditorFooterProps,
+  RichTextEditorProps,
+  RichTextEditorShellProps,
+  RichTextEditorValue
+} from "./RichTextEditor";
+export type {
+  RichTextEditorAction,
+  RichTextEditorActionButtonProps,
+  RichTextEditorAlignmentProps,
+  RichTextEditorCommand,
+  RichTextEditorCommandButtonProps,
+  RichTextEditorHighlightColorProps,
+  RichTextEditorTextColorProps,
+  RichTextEditorToggleButtonProps,
+  RichTextEditorToolbarGroupProps,
+  RichTextEditorToolbarProps
+} from "./RichTextEditorToolbar";

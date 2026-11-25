@@ -120,6 +120,43 @@
     --terria-ds-flow-space: 1.5em;
   }
 
+  /* Rich text as it was written, in an editor and wherever it's shown: list
+     markers, inline code and preformatted blocks. With tds-flow for the
+     space between its blocks */
+  .tds-rich-text {
+    overflow-wrap: anywhere;
+
+    & ul:not([role="list"]) {
+      list-style: disc;
+    }
+
+    & ol:not([role="list"]) {
+      list-style: decimal;
+    }
+
+    & :not(pre) > code {
+      padding: 0.1em 0.3em;
+      border-radius: var(--terria-ds-radius-sm);
+      background-color: var(
+        --terria-ds-rich-text-code-background,
+        var(--terria-ds-neutral)
+      );
+      font-size: var(--terria-ds-dimensions-font-text-sm);
+    }
+
+    & pre {
+      margin-inline: 0;
+      padding: var(--terria-ds-dimensions-spacing-3);
+      border-radius: var(--terria-ds-radius-md);
+      background-color: var(
+        --terria-ds-rich-text-code-background,
+        var(--terria-ds-neutral)
+      );
+      font-size: var(--terria-ds-dimensions-font-text-sm);
+      white-space: pre-wrap;
+    }
+  }
+
   /* Body sizes, for supporting and dense text */
   .tds-body {
     font-size: var(--terria-ds-dimensions-font-text-base);

@@ -10,6 +10,7 @@
     [data-tds="input"],
     [data-tds="textarea"],
     [data-tds="input-group"],
+    [data-tds="rich-text-editor-shell"],
     [data-tds="select-trigger"],
     [data-tds="autocomplete-trigger"]
   ) {
@@ -75,6 +76,7 @@
      keyboard */
   :is([data-tds="input"], [data-tds="textarea"])[data-focused],
   [data-tds="input-group"][data-focus-within],
+  [data-tds="rich-text-editor-shell"][data-focus-within],
   [data-tds="select-trigger"][data-focus-visible],
   [data-tds="autocomplete-trigger"][data-focus-visible] {
     border-color: var(--terria-ds-field-border-focus);
@@ -120,7 +122,8 @@
   :is(
     [data-tds="input"],
     [data-tds="textarea"],
-    [data-tds="input-group"]
+    [data-tds="input-group"],
+    [data-tds="rich-text-editor-shell"]
   )[data-tds-variant="secondary"] {
     --_input-bg: var(--terria-ds-neutral);
     --_input-bg-hover: var(--terria-ds-neutral-hover);
