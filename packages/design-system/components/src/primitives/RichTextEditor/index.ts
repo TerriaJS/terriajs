@@ -15,6 +15,10 @@ import {
   RichTextEditorToolbar,
   RichTextEditorToolbarGroup
 } from "./RichTextEditorToolbar";
+import {
+  RichTextEditorLink,
+  RichTextEditorLinkMenu
+} from "./RichTextEditorLink";
 
 // Compound component. Imported from its own path, not the package's root, so
 // apps without Tiptap don't need it
@@ -28,6 +32,8 @@ export const RichTextEditor = Object.assign(RichTextEditorRoot, {
   CommandButton: RichTextEditorCommandButton,
   TextColor: RichTextEditorTextColor,
   HighlightColor: RichTextEditorHighlightColor,
+  Link: RichTextEditorLink,
+  LinkMenu: RichTextEditorLinkMenu,
   Alignment: RichTextEditorAlignment,
   Content: RichTextEditorContent,
   Footer: RichTextEditorFooter,
@@ -61,3 +67,4 @@ export type {
   RichTextEditorToolbarGroupProps,
   RichTextEditorToolbarProps
 } from "./RichTextEditorToolbar";
+export type { RichTextEditorLinkProps } from "./RichTextEditorLink";

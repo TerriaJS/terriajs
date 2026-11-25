@@ -35,6 +35,7 @@ const Editor = (props: Partial<RichTextEditorProps>): ReactElement => (
         <Separator />
         <RichTextEditor.TextColor />
         <RichTextEditor.HighlightColor />
+        <RichTextEditor.Link />
         <Separator />
         <RichTextEditor.ToolbarGroup aria-label="Alignment buttons">
           <RichTextEditor.ToggleButton command="align-center" />
@@ -47,6 +48,7 @@ const Editor = (props: Partial<RichTextEditorProps>): ReactElement => (
         </RichTextEditor.ToolbarGroup>
       </RichTextEditor.Toolbar>
       <RichTextEditor.Content />
+      <RichTextEditor.LinkMenu />
       <RichTextEditor.Footer>
         <RichTextEditor.CharacterCount />
       </RichTextEditor.Footer>
@@ -71,10 +73,18 @@ const Form = (props: Partial<RichTextEditorProps>): ReactElement => {
   );
 };
 
+// The caret put before a link's first letter, by a click at its start
+const clickStartOf = async (link: Locator): Promise<void> => {
+  const { height } = link.element().getBoundingClientRect();
+  await link.click({ position: { x: 1, y: height / 2 } });
+};
+
 const textbox = (): Locator =>
   page.getByRole("textbox", { name: "Description" });
 const html = (): string => page.getByTestId("html").element().textContent;
-const button = (name: string): Locator => page.getByRole("button", { name });
+// Exactly so: Link isn't Edit link, Copy link or Unlink
+const button = (name: string): Locator =>
+  page.getByRole("button", { name, exact: true });
 
 describe("RichTextEditor", () => {
   it("is a multiline textbox named by its label, starting from the HTML it's given", async () => {
@@ -407,6 +417,382 @@ describe("RichTextEditor", () => {
       .toHaveAttribute("aria-checked", "true");
   });
 
+  it("links the selected text, which it offers as the link's text", async () => {
+    await render(<Form defaultValue="<p>Harbour</p>" />);
+
+    await textbox().click();
+    await userEvent.keyboard(selectAll);
+    await button("Link").click();
+    await expect
+      .element(page.getByRole("textbox", { name: "Text" }))
+      .toHaveValue("Harbour");
+    await expect.element(button("Apply")).toBeDisabled();
+    await page
+      .getByRole("textbox", { name: "URL" })
+      .fill("https://example.com/harbour");
+    await userEvent.keyboard("{Enter}");
+
+    await expect
+      .poll(html)
+      .toBe(
+        '<p><a target="_blank" rel="noopener noreferrer nofollow" href="https://example.com/harbour">Harbour</a></p>'
+      );
+  });
+
+  it("links the selected text without the spaces around it, keeping its marks", async () => {
+    await render(<Form defaultValue="<p><strong>Harbour</strong> walk</p>" />);
+
+    // As double-clicking a word selects it, on Windows, with the space after
+    await textbox().getByText("Harbour").click();
+    await userEvent.keyboard("{ArrowLeft}".repeat(8));
+    await userEvent.keyboard(`{Shift>}${"{ArrowRight}".repeat(8)}{/Shift}`);
+    await button("Link").click();
+    await expect
+      .element(page.getByRole("textbox", { name: "Text" }))
+      .toHaveValue("Harbour ");
+    await page
+      .getByRole("textbox", { name: "URL" })
+      .fill("https://example.com/harbour");
+    await button("Apply").click();
+
+    await expect
+      .poll(html)
+      .toBe(
+        '<p><a target="_blank" rel="noopener noreferrer nofollow" href="https://example.com/harbour"><strong>Harbour</strong></a> walk</p>'
+      );
+  });
+
+  it("writes a link with the text it's given", async () => {
+    await render(<Form defaultValue="<p>Walk</p>" />);
+
+    await textbox().getByText("Walk").click();
+    await userEvent.keyboard("{End} ");
+    await button("Link").click();
+    await page
+      .getByRole("textbox", { name: "URL" })
+      .fill("https://example.com/harbour");
+    await page.getByRole("textbox", { name: "Text" }).fill("the harbour");
+    await button("Apply").click();
+
+    await expect
+      .poll(html)
+      .toContain('href="https://example.com/harbour">the harbour</a>');
+  });
+
+  it("writes a link as its address when it's given no text", async () => {
+    await render(<Form defaultValue="<p>Walk</p>" />);
+
+    await textbox().getByText("Walk").click();
+    await userEvent.keyboard("{End} ");
+    await button("Link").click();
+    await page
+      .getByRole("textbox", { name: "URL" })
+      .fill("https://example.com");
+    await button("Apply").click();
+
+    await expect
+      .poll(html)
+      .toContain('href="https://example.com">https://example.com</a>');
+  });
+
+  it.each([
+    "javascript:alert(1)",
+    " JaVa\tScRiPt:alert(1)",
+    "data:text/html,hi"
+  ])("doesn't link to %s", async (href) => {
+    await render(<Form defaultValue="<p>Harbour</p>" />);
+
+    await textbox().click();
+    await userEvent.keyboard(selectAll);
+    await button("Link").click();
+    await page.getByRole("textbox", { name: "URL" }).fill(href);
+
+    await expect.element(button("Apply")).toBeDisabled();
+    await userEvent.keyboard("{Enter}");
+    expect(textbox().element().querySelector("a")).toBeNull();
+  });
+
+  it("links to a path on its own site", async () => {
+    await render(<Form defaultValue="<p>Harbour</p>" />);
+
+    await textbox().click();
+    await userEvent.keyboard(selectAll);
+    await button("Link").click();
+    await page.getByRole("textbox", { name: "URL" }).fill("/walks");
+    await button("Apply").click();
+
+    await expect.poll(html).toContain('href="/walks"');
+  });
+
+  it("shows no link to an address it doesn't link to, given as content", async () => {
+    await render(
+      <Form
+        defaultValue={{
+          type: "doc",
+          content: [
+            {
+              type: "paragraph",
+              content: [
+                {
+                  type: "text",
+                  text: "Harbour",
+                  marks: [
+                    { type: "link", attrs: { href: "javascript:alert(1)" } }
+                  ]
+                }
+              ]
+            }
+          ]
+        }}
+      />
+    );
+
+    await textbox().getByText("Harbour").click();
+
+    await expect
+      .element(page.getByRole("toolbar", { name: "Link options" }))
+      .toBeVisible();
+    expect(document.querySelector('a[href^="javascript:"]')).toBeNull();
+  });
+
+  it("doesn't follow its text with a link's address to one it doesn't link to", async () => {
+    await render(
+      <Form defaultValue='<p><a href="https://alert">https://alert</a> walk</p>' />
+    );
+
+    // https:// turned into javascript: in the link's own text
+    await clickStartOf(textbox().getByRole("link"));
+    await userEvent.keyboard(
+      "{Shift>}" + "{ArrowRight}".repeat("https".length) + "{/Shift}javascript"
+    );
+
+    await expect.poll(html).toContain("javascript://alert");
+    expect(html()).not.toContain('href="javascript:');
+    // Nor in the link's menu, shown while the caret's in it
+    await expect
+      .element(page.getByRole("toolbar", { name: "Link options" }))
+      .toBeVisible();
+    expect(document.querySelector('a[href^="javascript:"]')).toBeNull();
+  });
+
+  it("shows a link's address and what can be done with it while the caret's in it, without opening it", async () => {
+    await render(
+      <Form defaultValue='<p>See <a href="https://example.com/harbour">Harbour</a></p>' />
+    );
+
+    await textbox().getByText("Harbour").click();
+
+    const menu = page.getByRole("toolbar", { name: "Link options" });
+    await expect
+      .element(menu.getByRole("link", { name: "https://example.com/harbour" }))
+      .toHaveAttribute("target", "_blank");
+    await expect
+      .element(menu.getByRole("button", { name: "Edit link" }))
+      .toBeVisible();
+    await expect
+      .element(menu.getByRole("button", { name: "Copy link" }))
+      .toBeVisible();
+    await expect
+      .element(menu.getByRole("button", { name: "Unlink" }))
+      .toBeVisible();
+    await expect.element(textbox()).toBeInTheDocument();
+  });
+
+  it("opens a link in a new tab it goes to on Cmd- or Ctrl-click, as it's edited", async () => {
+    // A link clicked without the modifier keys, so the tab opens in front
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click");
+    onTestFinished(() => {
+      click.mockRestore();
+    });
+    await render(
+      <Form defaultValue='<p>See <a href="https://example.com/harbour">Harbour</a></p>' />
+    );
+
+    await textbox()
+      .getByRole("link", { name: "Harbour" })
+      .click({ modifiers: ["ControlOrMeta"] });
+
+    // Once the click's handled, so the browser has no modifier keys to apply
+    await expect.poll(() => click.mock.calls.length).toBe(1);
+    const opened: unknown = click.mock.contexts[0];
+    if (!(opened instanceof HTMLAnchorElement))
+      throw new Error("No link clicked");
+    expect(opened.href).toBe("https://example.com/harbour");
+    expect(opened.target).toBe("_blank");
+    expect(opened.rel).toBe("noopener noreferrer");
+  });
+
+  it("doesn't open a link on a plain click", async () => {
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click");
+    onTestFinished(() => {
+      click.mockRestore();
+    });
+    await render(
+      <Form defaultValue='<p>See <a href="https://example.com/harbour">Harbour</a></p>' />
+    );
+
+    await textbox().getByRole("link", { name: "Harbour" }).click();
+
+    await expect.element(button("Edit link")).toBeVisible();
+    expect(click).not.toHaveBeenCalled();
+  });
+
+  it("edits a link's address and text from its menu", async () => {
+    await render(
+      <Form defaultValue='<p>See <a href="https://example.com/old">Harbour</a></p>' />
+    );
+
+    await textbox().getByText("Harbour").click();
+    await button("Edit link").click();
+    const address = page.getByRole("textbox", { name: "URL" });
+    await expect.element(address).toHaveValue("https://example.com/old");
+    await expect
+      .element(page.getByRole("textbox", { name: "Text" }))
+      .toHaveValue("Harbour");
+    await address.fill("https://example.com/new");
+    await page.getByRole("textbox", { name: "Text" }).fill("Bridge");
+    await button("Apply").click();
+
+    await expect
+      .poll(html)
+      .toContain('href="https://example.com/new">Bridge</a>');
+    await expect.poll(html).not.toContain("Harbour");
+  });
+
+  it("renames a link that's its own address when its address changes", async () => {
+    await render(
+      <Form defaultValue='<p>See <a href="https://example.com/old">https://example.com/old</a></p>' />
+    );
+
+    await textbox().getByText("https://example.com/old").click();
+    await button("Edit link").click();
+    await page
+      .getByRole("textbox", { name: "URL" })
+      .fill("https://example.com/new");
+    await button("Apply").click();
+
+    await expect
+      .poll(html)
+      .toContain('href="https://example.com/new">https://example.com/new</a>');
+  });
+
+  it("names a link that's its own address, keeping its address", async () => {
+    await render(
+      <Form defaultValue='<p>See <a href="https://test.com">https://test.com</a></p>' />
+    );
+
+    await textbox().getByText("https://test.com").click();
+    await button("Edit link").click();
+    await page.getByRole("textbox", { name: "Text" }).fill("test");
+    await button("Apply").click();
+
+    await expect.poll(html).toContain('href="https://test.com">test</a>');
+  });
+
+  it("stops editing a link on Escape, back to its menu", async () => {
+    await render(
+      <Form defaultValue='<p>See <a href="https://example.com/harbour">Harbour</a></p>' />
+    );
+
+    await textbox().getByText("Harbour").click();
+    await button("Edit link").click();
+    await expect
+      .element(page.getByRole("textbox", { name: "URL" }))
+      .toHaveFocus();
+    await userEvent.keyboard("{Escape}");
+
+    await expect
+      .element(page.getByRole("textbox", { name: "URL" }))
+      .not.toBeInTheDocument();
+    await expect.element(button("Edit link")).toBeVisible();
+    // Unchanged: the link, as it was
+    await expect
+      .element(textbox().getByRole("link", { name: "Harbour" }))
+      .toHaveAttribute("href", "https://example.com/harbour");
+  });
+
+  it("keeps a link's own name when its address changes", async () => {
+    await render(
+      <Form defaultValue='<p>See <a href="https://example.com/old">Harbour</a></p>' />
+    );
+
+    await textbox().getByText("Harbour").click();
+    await button("Edit link").click();
+    await page
+      .getByRole("textbox", { name: "URL" })
+      .fill("https://example.com/new");
+    await button("Apply").click();
+
+    await expect
+      .poll(html)
+      .toContain('href="https://example.com/new">Harbour</a>');
+  });
+
+  it("follows its text with a link's address while the link is its own address", async () => {
+    await render(
+      <Form defaultValue='<p><a href="https://test.c1m">https://test.c1m</a> walk</p>' />
+    );
+
+    // The 1 in .c1m, deleted, and an o typed in its place
+    await clickStartOf(textbox().getByRole("link"));
+    await userEvent.keyboard("{ArrowRight}".repeat("https://test.c".length));
+    await userEvent.keyboard("{Delete}o");
+
+    await expect
+      .poll(html)
+      .toContain('href="https://test.com">https://test.com</a>');
+  });
+
+  it("keeps the protocol an address without one was linked with, as its text is edited", async () => {
+    await render(
+      <Form defaultValue='<p><a href="http://test.c1m">test.c1m</a> walk</p>' />
+    );
+
+    await clickStartOf(textbox().getByRole("link"));
+    await userEvent.keyboard("{ArrowRight}".repeat("test.c".length));
+    await userEvent.keyboard("{Delete}o");
+
+    await expect.poll(html).toContain('href="http://test.com">test.com</a>');
+  });
+
+  it("keeps a named link's address as its name is edited", async () => {
+    await render(
+      <Form defaultValue='<p><a href="https://example.com/quay">Quay</a> walk</p>' />
+    );
+
+    await clickStartOf(textbox().getByRole("link"));
+    await userEvent.keyboard("{ArrowRight}{ArrowRight}x");
+
+    await expect
+      .poll(html)
+      .toContain('href="https://example.com/quay">Quxay</a>');
+  });
+
+  it("takes the link off from its menu, keeping its text", async () => {
+    await render(
+      <Form defaultValue='<p>See <a href="https://example.com/harbour">Harbour</a></p>' />
+    );
+
+    await textbox().getByText("Harbour").click();
+    await button("Unlink").click();
+
+    await expect.poll(html).toBe("<p>See Harbour</p>");
+  });
+
+  it("copies a link's address from its menu, and says so", async () => {
+    await render(
+      <Form defaultValue='<p>See <a href="https://example.com/harbour">Harbour</a></p>' />
+    );
+
+    await textbox().getByText("Harbour").click();
+    await button("Copy link").click();
+
+    await expect.element(button("Copied")).toBeInTheDocument();
+    expect(await navigator.clipboard.readText()).toBe(
+      "https://example.com/harbour"
+    );
+  });
+
   it("undoes and redoes, each only when there's something to", async () => {
     await render(<Form />);
     await expect.element(button("Undo")).toBeDisabled();
@@ -553,6 +939,7 @@ describe("RichTextEditor", () => {
     await expect.element(button("Text color")).toBeDisabled();
     await expect.element(button("Alignment")).toBeDisabled();
     await expect.element(button("Highlight color")).toBeDisabled();
+    await expect.element(button("Link")).toBeDisabled();
   });
 
   it("can be read and focused but not edited while it's read only", async () => {

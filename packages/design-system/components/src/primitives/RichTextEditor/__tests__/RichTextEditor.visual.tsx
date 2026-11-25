@@ -9,7 +9,7 @@ import { Surface } from "../../Surface";
 import "./rich-text-editor.visual.css";
 
 const sample =
-  '<h1>Harbour walk</h1><h2>The quay</h2><p>From the <strong>quay</strong> to the <span style="color: #E03E2D">red</span> <em>lighthouse</em>, <mark data-color="#FEF08A" style="background-color: #FEF08A">marked</mark>, with <code>code</code>.</p><blockquote><p>Bring a coat.</p></blockquote><ul><li><p>Ferry wharf</p></li><li><p>Customs house</p></li></ul><pre><code>start: 151.2093</code></pre>';
+  '<h1>Harbour walk</h1><h2>The quay</h2><p>From the <a href="https://example.com/quay">quay</a>, the <strong>pier</strong> to the <span style="color: #E03E2D">red</span> <em>lighthouse</em>, <mark data-color="#FEF08A" style="background-color: #FEF08A">marked</mark>, with <code>code</code>.</p><blockquote><p>Bring a coat.</p></blockquote><ul><li><p>Ferry wharf</p></li><li><p>Customs house</p></li></ul><pre><code>start: 151.2093</code></pre>';
 
 const editor = (
   props: Partial<RichTextEditorProps> & {
@@ -35,6 +35,7 @@ const editor = (
             </RichTextEditor.ToolbarGroup>
             <RichTextEditor.TextColor />
             <RichTextEditor.HighlightColor />
+            <RichTextEditor.Link />
             <RichTextEditor.Alignment />
             <Separator />
             <RichTextEditor.ToolbarGroup aria-label="Blocks">
@@ -50,6 +51,7 @@ const editor = (
             </RichTextEditor.ToolbarGroup>
           </RichTextEditor.Toolbar>
           <RichTextEditor.Content />
+          <RichTextEditor.LinkMenu />
           <RichTextEditor.Footer>
             <RichTextEditor.CharacterCount showWords />
           </RichTextEditor.Footer>
@@ -98,6 +100,20 @@ describe("RichTextEditor", () => {
     await render(editor({ defaultValue: sample }));
     await page.getByText("Harbour walk").click();
     await page.getByRole("button", { name: "Highlight color" }).click();
+    await snap();
+  });
+
+  it("link form", async () => {
+    await render(editor({ defaultValue: sample }));
+    await page.getByText("lighthouse").click();
+    await page.getByRole("button", { name: "Link", exact: true }).click();
+    await snap();
+  });
+
+  // The caret in a link: its address and what can be done with it
+  it("link menu", async () => {
+    await render(editor({ defaultValue: sample }));
+    await page.getByRole("link", { name: "quay" }).click();
     await snap();
   });
 

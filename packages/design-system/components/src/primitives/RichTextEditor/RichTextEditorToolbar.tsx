@@ -681,6 +681,7 @@ const RichTextEditorAlignment = ({
 RichTextEditorAlignment.displayName = "RichTextEditor.Alignment";
 
 export {
+  Tip,
   RichTextEditorActionButton,
   RichTextEditorAlignment,
   RichTextEditorCommandButton,
@@ -700,5 +701,6 @@ export type {
   RichTextEditorTextColorProps,
   RichTextEditorToggleButtonProps,
   RichTextEditorToolbarGroupProps,
-  RichTextEditorToolbarProps
+  RichTextEditorToolbarProps,
+  ToolbarButtonProps
 };
