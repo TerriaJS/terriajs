@@ -27,6 +27,10 @@ import {
   RichTextEditorImage,
   RichTextEditorImageMenu
 } from "./RichTextEditorImage";
+import {
+  RichTextEditorVideo,
+  RichTextEditorVideoMenu
+} from "./RichTextEditorVideo";
 
 // Compound component. Imported from its own path, not the package's root, so
 // apps without Tiptap don't need it
@@ -46,6 +50,8 @@ export const RichTextEditor = Object.assign(RichTextEditorRoot, {
   TableMenu: RichTextEditorTableMenu,
   Image: RichTextEditorImage,
   ImageMenu: RichTextEditorImageMenu,
+  Video: RichTextEditorVideo,
+  VideoMenu: RichTextEditorVideoMenu,
   Alignment: RichTextEditorAlignment,
   Content: RichTextEditorContent,
   Footer: RichTextEditorFooter,
@@ -56,6 +62,8 @@ export {
   useRichTextEditor,
   useRichTextEditorState
 } from "./RichTextEditorContext";
+export { VIDEO_PROVIDERS, vimeo, youTube } from "./videoEmbed";
+export type { VideoProvider } from "./videoEmbed";
 export type { RichTextEditorContextValue } from "./RichTextEditorContext";
 export type {
   RichTextEditorCharacterCountProps,
@@ -82,3 +90,4 @@ export type {
 export type { RichTextEditorLinkProps } from "./RichTextEditorLink";
 export type { RichTextEditorTableProps } from "./RichTextEditorTable";
 export type { RichTextEditorImageProps } from "./RichTextEditorImage";
+export type { RichTextEditorVideoProps } from "./RichTextEditorVideo";

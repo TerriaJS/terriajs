@@ -17,6 +17,7 @@ import {
   useEffect,
   useMemo,
   useRef,
+  useState,
   type HTMLAttributes,
   type ReactElement,
   type ReactNode
@@ -31,6 +32,7 @@ import { isLinkable } from "./linkAddress";
 import { LinkFollowsText } from "./linkFollowsText";
 import { LinkOpensOnModifierClick } from "./linkOpensOnModifierClick";
 import { TableShortcuts } from "./tableShortcuts";
+import { VIDEO_PROVIDERS, VideoEmbed, type VideoProvider } from "./videoEmbed";
 import { dataAttr } from "../../utils/dataAttr";
 import type { InputVariant } from "../Input/Input";
 import {
@@ -69,9 +71,12 @@ type RichTextEditorProps = {
   isDisabled?: boolean;
   /** Focusable and readable, but not editable */
   isReadOnly?: boolean;
+  /** The sites it embeds videos from, YouTube and Vimeo unless it's given
+   * others. Read once, as it's made */
+  videoProviders?: readonly VideoProvider[];
   /** Tiptap extensions, after its own: StarterKit, Subscript, Superscript,
-   * TextStyle, Color, Highlight, TableKit, an image with a caption,
-   * TextAlign, Placeholder and CharacterCount */
+   * TextStyle, Color, Highlight, TableKit, an image with a caption, a
+   * video, TextAlign, Placeholder and CharacterCount */
   extensions?: Extensions;
   /** Tiptap's own options, for what the props don't cover: those they do
    * aren't taken, as they'd replace them */
@@ -151,6 +156,7 @@ const RichTextEditorRoot = ({
   maxLength,
   isDisabled = false,
   isReadOnly = false,
+  videoProviders: givenVideoProviders = VIDEO_PROVIDERS,
   extensions = [],
   editorOptions,
   "aria-label": ariaLabel,
@@ -174,6 +180,8 @@ const RichTextEditorRoot = ({
       }),
     [label, labelledBy, describedBy, placeholder, isDisabled, isReadOnly]
   );
+  // As the editor was made with them, for its video form too
+  const [videoProviders] = useState(givenVideoProviders);
   // The latest handler, as the editor keeps the one it was made with
   const onValueChangeRef = useRef(onValueChange);
   useEffect(() => {
@@ -201,6 +209,7 @@ const RichTextEditorRoot = ({
       TableKit.configure({ table: { resizable: true } }),
       TableShortcuts,
       CaptionedImage,
+      VideoEmbed.configure({ providers: videoProviders }),
       TextAlign.configure({ types: ["heading", "paragraph"] }),
       Placeholder.configure({ placeholder: placeholder ?? "" }),
       CharacterCount.configure({ limit: maxLength ?? null }),
@@ -227,8 +236,8 @@ const RichTextEditorRoot = ({
   }, [editor, value]);
 
   const context = useMemo(
-    () => ({ editor, isDisabled, isReadOnly, maxLength }),
-    [editor, isDisabled, isReadOnly, maxLength]
+    () => ({ editor, isDisabled, isReadOnly, maxLength, videoProviders }),
+    [editor, isDisabled, isReadOnly, maxLength, videoProviders]
   );
 
   return (

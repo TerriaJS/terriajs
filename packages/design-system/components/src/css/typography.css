@@ -155,6 +155,15 @@
       margin-inline: 0;
     }
 
+    /* A video fills the width, at its own shape */
+    & iframe {
+      display: block;
+      inline-size: 100%;
+      block-size: auto;
+      aspect-ratio: 16 / 9;
+      border: none;
+    }
+
     & figcaption {
       margin-block-start: var(--terria-ds-dimensions-spacing-1);
       color: var(--terria-ds-text-muted);
