@@ -171,6 +171,7 @@ export {
 } from "./primitives/ListBox";
 export type {
   ListBoxItemIndicatorProps,
+  ListBoxItemIndicatorPlacement,
   ListBoxItemIndicatorType,
   ListBoxItemProps,
   ListBoxItemVariant,

@@ -64,12 +64,17 @@ ListBoxItem.displayName = "ListBox.Item";
 
 type ListBoxItemIndicatorType = "checkmark" | "dot";
 
+type ListBoxItemIndicatorPlacement = "start" | "end";
+
 type ListBoxItemIndicatorProps = Omit<
   ComponentPropsWithoutRef<"span">,
   "children"
 > & {
   /** The default mark: a checkmark, or a dot for one choice among several */
   type?: ListBoxItemIndicatorType;
+  /** Where it sits in its item: a list box ends its items with it, a menu
+   * leads them with it unless it's placed at the end, as beside an icon */
+  placement?: ListBoxItemIndicatorPlacement;
   /** Replaces the default mark; a function is told whether its item is selected */
   children?: ReactNode | ((values: { isSelected: boolean }) => ReactNode);
 };
@@ -79,7 +84,7 @@ type ListBoxItemIndicatorProps = Omit<
 const ListBoxItemIndicator = forwardRef<
   HTMLSpanElement,
   ListBoxItemIndicatorProps
->(({ type = "checkmark", children, ...props }, ref) => {
+>(({ type = "checkmark", placement, children, ...props }, ref) => {
   const isSelected = useContext(ListBoxItemContext)?.isSelected ?? false;
   const mark =
     type === "dot" ? (
@@ -107,6 +112,7 @@ const ListBoxItemIndicator = forwardRef<
       ref={ref}
       data-tds="list-box-item-indicator"
       data-tds-type={type}
+      data-tds-placement={placement}
       data-visible={dataAttr(isSelected)}
     >
       {typeof children === "function"
@@ -133,6 +139,7 @@ export type {
   ListBoxProps,
   ListBoxItemVariant,
   ListBoxItemProps,
+  ListBoxItemIndicatorPlacement,
   ListBoxItemIndicatorType,
   ListBoxItemIndicatorProps,
   ListBoxSectionProps
