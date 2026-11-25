@@ -14,6 +14,7 @@ import {
   useRichTextEditor,
   useRichTextEditorState
 } from "./RichTextEditorContext";
+import { selectedNodeName } from "./selectionState";
 import { Tip, type ToolbarButtonProps } from "./RichTextEditorToolbar";
 import { embedAddressOf } from "./videoEmbed";
 
@@ -131,6 +132,11 @@ const RichTextEditorVideo = ({
   const isVideo = useRichTextEditorState((current) =>
     current.isActive("videoEmbed")
   );
+  // Its own kind edited, or inserted where text is
+  const canInsert = useRichTextEditorState((current) => {
+    const selected = selectedNodeName(current);
+    return selected === undefined || selected === "videoEmbed";
+  });
   const name = ariaLabel ?? strings.format("richTextEditor.video");
 
   return (
@@ -142,7 +148,7 @@ const RichTextEditorVideo = ({
           isIconOnly
           aria-label={name}
           isSelected={isVideo}
-          isDisabled={isDisabled || isReadOnly}
+          isDisabled={isDisabled || isReadOnly || !canInsert}
         >
           <VideoIcon size="sm" />
         </ToggleButton>

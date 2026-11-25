@@ -1627,6 +1627,70 @@ describe("RichTextEditor", () => {
     await expect.poll(() => videos().length).toBe(0);
   });
 
+  it("disables what doesn't apply to a selected image", async () => {
+    await render(
+      <Form
+        defaultValue={`<p>Harbour</p><img src="${IMAGE}" alt="The harbour">`}
+      />
+    );
+
+    await textbox().getByRole("img", { name: "The harbour" }).click();
+
+    for (const name of [
+      "Bold",
+      "Italic",
+      "Subscript",
+      "Heading 1",
+      "Bulleted list",
+      "Text color",
+      "Highlight color",
+      "Link",
+      "Table",
+      "Video",
+      "Clear formatting"
+    ]) {
+      await expect.element(button(name)).toBeDisabled();
+    }
+    for (const name of ["Image", "Alignment", "Clear content"]) {
+      await expect.element(button(name)).toBeEnabled();
+    }
+
+    await textbox().getByText("Harbour").click();
+    await expect.element(button("Bold")).toBeEnabled();
+  });
+
+  it("disables what doesn't apply to a selected video", async () => {
+    await render(
+      <Form
+        defaultValue={
+          '<p>Walk</p><iframe src="https://www.youtube.com/embed/aqz-KE-bpKQ" title="The walk"></iframe>'
+        }
+      />
+    );
+    await expect.poll(() => videos().length).toBe(1);
+    const frame = textbox()
+      .element()
+      .querySelector<HTMLElement>('[data-tds="rich-text-editor-video"]');
+    if (!frame) throw new Error("No video");
+
+    await userEvent.click(frame);
+
+    await expect.element(button("Video")).toBeEnabled();
+    for (const name of ["Image", "Alignment", "Bold", "Heading 1"]) {
+      await expect.element(button(name)).toBeDisabled();
+    }
+  });
+
+  it("disables formats in code, which keeps none", async () => {
+    await render(<Form defaultValue="<pre><code>start()</code></pre>" />);
+
+    await textbox().getByText("start()").click();
+
+    for (const name of ["Bold", "Italic", "Text color", "Highlight color"]) {
+      await expect.element(button(name)).toBeDisabled();
+    }
+  });
+
   it("undoes and redoes, each only when there's something to", async () => {
     await render(<Form />);
     await expect.element(button("Undo")).toBeDisabled();
