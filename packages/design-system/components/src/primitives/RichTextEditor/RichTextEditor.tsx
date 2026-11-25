@@ -41,6 +41,7 @@ import {
   useRichTextEditor,
   useRichTextEditorState
 } from "./RichTextEditorContext";
+import { Label, type LabelProps } from "../Field";
 import "../Input/Input.css";
 import "./RichTextEditor.css";
 
@@ -252,6 +253,29 @@ const RichTextEditorRoot = ({
 
 RichTextEditorRoot.displayName = "RichTextEditor";
 
+type RichTextEditorLabelProps = LabelProps;
+
+// Names the editor, given its id as the editor's aria-labelledby, and puts
+// the caret in it when it's clicked, as a field's label focuses its field:
+// a label focuses only form controls, which the editor isn't
+const RichTextEditorLabel = ({
+  onClick,
+  ...props
+}: RichTextEditorLabelProps): ReactElement => {
+  const { editor, isDisabled } = useRichTextEditor();
+  return (
+    <Label
+      {...props}
+      onClick={(event) => {
+        onClick?.(event);
+        if (!isDisabled) editor.commands.focus();
+      }}
+    />
+  );
+};
+
+RichTextEditorLabel.displayName = "RichTextEditor.Label";
+
 type RichTextEditorShellProps = Omit<AriaGroupProps, "isDisabled"> & {
   /** Secondary sits on a surface, a modal or a drawer */
   variant?: InputVariant;
@@ -373,6 +397,7 @@ RichTextEditorCharacterCount.displayName = "RichTextEditor.CharacterCount";
 export {
   RichTextEditorCharacterCount,
   RichTextEditorContent,
+  RichTextEditorLabel,
   RichTextEditorFooter,
   RichTextEditorRoot,
   RichTextEditorShell
@@ -383,6 +408,7 @@ export type {
   RichTextEditorCounts,
   RichTextEditorDetails,
   RichTextEditorFooterProps,
+  RichTextEditorLabelProps,
   RichTextEditorProps,
   RichTextEditorShellProps,
   RichTextEditorValue
