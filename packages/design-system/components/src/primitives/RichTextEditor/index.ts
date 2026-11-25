@@ -62,6 +62,12 @@ export {
   useRichTextEditor,
   useRichTextEditorState
 } from "./RichTextEditorContext";
+export {
+  canAlign,
+  canFormatText,
+  canStyleBlocks,
+  selectedNodeName
+} from "./selectionState";
 export { VIDEO_PROVIDERS, vimeo, youTube } from "./videoEmbed";
 export type { VideoProvider } from "./videoEmbed";
 export type { RichTextEditorContextValue } from "./RichTextEditorContext";

@@ -19,7 +19,13 @@ import { Button } from "../Button";
 import { Dropdown } from "../Dropdown";
 import { Separator } from "../Separator";
 import { TooltipPrimitive } from "../Tooltip";
-import { RichTextEditor, useRichTextEditor, useRichTextEditorState } from ".";
+import {
+  canFormatText,
+  canStyleBlocks,
+  RichTextEditor,
+  useRichTextEditor,
+  useRichTextEditorState
+} from ".";
 
 const meta = {
   title: "RichTextEditor/Compact",
@@ -43,13 +49,17 @@ type Choice = {
 const MenuButton = ({
   label,
   isIconOnly,
+  applies,
   children
 }: {
   label: string;
   isIconOnly: boolean;
+  /** Whether its menu applies to the selection */
+  applies: (editor: Editor) => boolean;
   children: ReactNode;
 }): ReactElement => {
   const { isDisabled, isReadOnly } = useRichTextEditor();
+  const isApplicable = useRichTextEditorState(applies);
   return (
     <TooltipPrimitive>
       <Button
@@ -57,7 +67,7 @@ const MenuButton = ({
         size="sm"
         isIconOnly={isIconOnly}
         aria-label={label}
-        isDisabled={isDisabled || isReadOnly}
+        isDisabled={isDisabled || isReadOnly || !isApplicable}
       >
         {children}
       </Button>
@@ -76,12 +86,15 @@ const CommandMenu = ({
   face,
   choices,
   selectionMode,
-  isIconOnly = true
+  isIconOnly = true,
+  applies
 }: {
   label: string;
   face: ReactNode;
   /** A face of only an icon, as all but the text style's menu have */
   isIconOnly?: boolean;
+  /** Whether it applies to the selection: text, or text that takes formats */
+  applies: (editor: Editor) => boolean;
   choices: readonly Choice[];
   selectionMode: "single" | "multiple" | "none";
 }): ReactElement => {
@@ -95,7 +108,7 @@ const CommandMenu = ({
   );
   return (
     <Dropdown>
-      <MenuButton label={label} isIconOnly={isIconOnly}>
+      <MenuButton label={label} isIconOnly={isIconOnly} applies={applies}>
         {face}
       </MenuButton>
       <Dropdown.Popover>
@@ -209,6 +222,7 @@ const TextStyleMenu = (): ReactElement => {
       choices={TEXT_STYLES}
       selectionMode="single"
       isIconOnly={false}
+      applies={canStyleBlocks}
     />
   );
 };
@@ -280,6 +294,7 @@ export const Compact: Story = {
             <CommandMenu
               label="More formatting"
               face={<DotsIcon size="sm" aria-hidden />}
+              applies={canFormatText}
               choices={MORE_FORMATS}
               selectionMode="multiple"
             />
@@ -292,6 +307,7 @@ export const Compact: Story = {
           <CommandMenu
             label="Insert"
             face={<PlusIcon size="sm" aria-hidden />}
+            applies={canStyleBlocks}
             choices={INSERTS}
             selectionMode="none"
           />
@@ -330,6 +346,7 @@ export const SceneEditorWidth: Story = {
             <CommandMenu
               label="More formatting"
               face={<DotsIcon size="sm" aria-hidden />}
+              applies={canFormatText}
               choices={MORE_FORMATS.filter(({ id }) => id !== "underline")}
               selectionMode="multiple"
             />
@@ -345,6 +362,7 @@ export const SceneEditorWidth: Story = {
           <CommandMenu
             label="Insert"
             face={<PlusIcon size="sm" aria-hidden />}
+            applies={canStyleBlocks}
             choices={INSERTS}
             selectionMode="none"
           />

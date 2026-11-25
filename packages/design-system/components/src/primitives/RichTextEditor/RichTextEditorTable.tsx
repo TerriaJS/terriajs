@@ -26,6 +26,7 @@ import {
 } from "./RichTextEditorContext";
 import { Tip, type ToolbarButtonProps } from "./RichTextEditorToolbar";
 import { TableSizeGrid } from "./TableSizeGrid";
+import { canStyleBlocks } from "./selectionState";
 import { hasHeaderRow, isInHeaderRow, spansTable } from "./tableState";
 
 // The table the selection is in, on the page, for its menu to sit by
@@ -45,8 +46,10 @@ const RichTextEditorTable = ({
 }: RichTextEditorTableProps): ReactElement => {
   const { editor, isDisabled, isReadOnly } = useRichTextEditor();
   const strings = useLocalizedStrings();
-  const canInsert = useRichTextEditorState((current) =>
-    current.can().insertTable({ rows: 3, cols: 3, withHeaderRow: true })
+  const canInsert = useRichTextEditorState(
+    (current) =>
+      canStyleBlocks(current) &&
+      current.can().insertTable({ rows: 3, cols: 3, withHeaderRow: true })
   );
   const name = ariaLabel ?? strings.format("richTextEditor.table");
   const [isOpen, setIsOpen] = useState(false);

@@ -17,6 +17,7 @@ import {
   useRichTextEditor,
   useRichTextEditorState
 } from "./RichTextEditorContext";
+import { selectedNodeName } from "./selectionState";
 import { Tip, type ToolbarButtonProps } from "./RichTextEditorToolbar";
 
 type ImageTarget = { src: string; alt: string };
@@ -127,6 +128,11 @@ const RichTextEditorImage = ({
   const isImage = useRichTextEditorState((current) =>
     current.isActive("image")
   );
+  // Its own kind edited, or inserted where text is
+  const canInsert = useRichTextEditorState((current) => {
+    const selected = selectedNodeName(current);
+    return selected === undefined || selected === "image";
+  });
   const name = ariaLabel ?? strings.format("richTextEditor.image");
 
   return (
@@ -138,7 +144,7 @@ const RichTextEditorImage = ({
           isIconOnly
           aria-label={name}
           isSelected={isImage}
-          isDisabled={isDisabled || isReadOnly}
+          isDisabled={isDisabled || isReadOnly || !canInsert}
         >
           <PhotoPlusIcon size="sm" />
         </ToggleButton>

@@ -25,6 +25,7 @@ import {
 import { Tip, type ToolbarButtonProps } from "./RichTextEditorToolbar";
 import { isLinkable } from "./linkAddress";
 import { linkFollowsTextKey } from "./linkFollowsText";
+import { canFormatText } from "./selectionState";
 
 type LinkTarget = { href: string; text: string };
 
@@ -170,6 +171,7 @@ const RichTextEditorLink = ({
   const { editor, isDisabled, isReadOnly } = useRichTextEditor();
   const strings = useLocalizedStrings();
   const [isOpen, setIsOpen] = useState(false);
+  const canLink = useRichTextEditorState(canFormatText);
   const isLink = useRichTextEditorState((current) => current.isActive("link"));
   const name = ariaLabel ?? strings.format("richTextEditor.link");
 
@@ -182,7 +184,7 @@ const RichTextEditorLink = ({
           isIconOnly
           aria-label={name}
           isSelected={isLink}
-          isDisabled={isDisabled || isReadOnly}
+          isDisabled={isDisabled || isReadOnly || !canLink}
         >
           <LinkIcon size="sm" />
         </ToggleButton>

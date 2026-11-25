@@ -46,12 +46,15 @@ import {
   useRichTextEditor,
   useRichTextEditorState
 } from "./RichTextEditorContext";
+import { canAlign, canFormatText, canStyleBlocks } from "./selectionState";
 
 type Command = {
   label: (strings: ReturnType<typeof useLocalizedStrings>) => string;
   icon: ReactNode;
   isActive: (editor: Editor) => boolean;
   run: (chain: ChainedCommands) => ChainedCommands;
+  /** Whether it applies to the selection */
+  canApply: (editor: Editor) => boolean;
 };
 
 const mark = (
@@ -69,7 +72,8 @@ const mark = (
   label: (strings) => strings.format(key),
   icon,
   isActive: (editor) => editor.isActive(name),
-  run: (chain) => chain.toggleMark(name)
+  run: (chain) => chain.toggleMark(name),
+  canApply: canFormatText
 });
 
 const HEADING_ICONS = {
@@ -83,7 +87,8 @@ const heading = (level: 1 | 2 | 3 | 4): Command => ({
   label: (strings) => strings.format("richTextEditor.heading", { level }),
   icon: HEADING_ICONS[level],
   isActive: (editor) => editor.isActive("heading", { level }),
-  run: (chain) => chain.toggleHeading({ level })
+  run: (chain) => chain.toggleHeading({ level }),
+  canApply: canStyleBlocks
 });
 
 type Alignment = "left" | "center" | "right" | "justify";
@@ -150,7 +155,8 @@ const align = (alignment: Alignment): Command => ({
           ? "left"
           : alignment
       ).run()
-    )
+    ),
+  canApply: canAlign
 });
 
 // The formats and blocks a toggle button turns on and off
@@ -182,25 +188,29 @@ const COMMANDS = {
     label: (strings) => strings.format("richTextEditor.blockquote"),
     icon: <BlockquoteIcon size="sm" />,
     isActive: (editor) => editor.isActive("blockquote"),
-    run: (chain) => chain.toggleBlockquote()
+    run: (chain) => chain.toggleBlockquote(),
+    canApply: canStyleBlocks
   },
   bulletList: {
     label: (strings) => strings.format("richTextEditor.bulletList"),
     icon: <ListIcon size="sm" />,
     isActive: (editor) => editor.isActive("bulletList"),
-    run: (chain) => chain.toggleBulletList()
+    run: (chain) => chain.toggleBulletList(),
+    canApply: canStyleBlocks
   },
   orderedList: {
     label: (strings) => strings.format("richTextEditor.orderedList"),
     icon: <ListNumbersIcon size="sm" />,
     isActive: (editor) => editor.isActive("orderedList"),
-    run: (chain) => chain.toggleOrderedList()
+    run: (chain) => chain.toggleOrderedList(),
+    canApply: canStyleBlocks
   },
   codeBlock: {
     label: (strings) => strings.format("richTextEditor.codeBlock"),
     icon: <BracesIcon size="sm" />,
     isActive: (editor) => editor.isActive("codeBlock"),
-    run: (chain) => chain.toggleCodeBlock()
+    run: (chain) => chain.toggleCodeBlock(),
+    canApply: canStyleBlocks
   },
   "heading-1": heading(1),
   "heading-2": heading(2),
@@ -238,7 +248,7 @@ const ACTIONS = {
   clearFormatting: {
     label: (strings) => strings.format("richTextEditor.clearFormatting"),
     icon: <ClearFormattingIcon size="sm" />,
-    canRun: (editor) => !editor.isEmpty,
+    canRun: (editor) => !editor.isEmpty && canStyleBlocks(editor),
     run: (chain) => chain.unsetAllMarks().clearNodes()
   },
   clearContent: {
@@ -324,8 +334,9 @@ const RichTextEditorToggleButton = ({
 }: RichTextEditorToggleButtonProps): ReactElement => {
   const { editor, isDisabled, isReadOnly } = useRichTextEditor();
   const strings = useLocalizedStrings();
-  const { isActive, run, label, icon } = COMMANDS[command];
+  const { isActive, run, label, icon, canApply } = COMMANDS[command];
   const isSelected = useRichTextEditorState(isActive);
+  const applies = useRichTextEditorState(canApply);
   const name = ariaLabel ?? label(strings);
 
   return (
@@ -336,7 +347,7 @@ const RichTextEditorToggleButton = ({
         isIconOnly
         aria-label={name}
         isSelected={isSelected}
-        isDisabled={isDisabled || isReadOnly}
+        isDisabled={isDisabled || isReadOnly || !applies}
         onChange={() => run(editor.chain().focus()).run()}
         data-tds-rich-text-editor-command={command}
       >
@@ -514,6 +525,7 @@ const ColorPopover = ({
   onDefault
 }: ColorPopoverProps): ReactElement => {
   const { editor, isDisabled, isReadOnly } = useRichTextEditor();
+  const canColor = useRichTextEditorState(canFormatText);
   const [isOpen, setIsOpen] = useState(false);
   const pick = (run: (chain: ChainedCommands) => ChainedCommands): void => {
     run(editor.chain().focus()).run();
@@ -528,7 +540,7 @@ const ColorPopover = ({
           size="sm"
           isIconOnly
           aria-label={name}
-          isDisabled={isDisabled || isReadOnly}
+          isDisabled={isDisabled || isReadOnly || !canColor}
         >
           {icon}
         </Button>
@@ -655,6 +667,7 @@ const RichTextEditorAlignment = ({
 }: RichTextEditorAlignmentProps): ReactElement => {
   const { editor, isDisabled, isReadOnly } = useRichTextEditor();
   const strings = useLocalizedStrings();
+  const aligns = useRichTextEditorState(canAlign);
   const alignment = useRichTextEditorState(alignmentOf);
   const name = ariaLabel ?? strings.format("richTextEditor.alignment");
 
@@ -666,7 +679,7 @@ const RichTextEditorAlignment = ({
           size="sm"
           isIconOnly
           aria-label={name}
-          isDisabled={isDisabled || isReadOnly}
+          isDisabled={isDisabled || isReadOnly || !aligns}
         >
           {ALIGNMENTS[alignment].icon}
         </Button>
