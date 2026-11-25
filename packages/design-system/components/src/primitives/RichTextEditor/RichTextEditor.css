@@ -92,12 +92,13 @@
     }
   }
 
-  /* The menus by a link, a table and an image: a raised surface, as a
-     popover's */
+  /* The menus by a link, a table, an image and a video: a raised surface,
+     as a popover's */
   :is(
     [data-tds="rich-text-editor-link-menu"],
     [data-tds="rich-text-editor-table-menu"],
-    [data-tds="rich-text-editor-image-menu"]
+    [data-tds="rich-text-editor-image-menu"],
+    [data-tds="rich-text-editor-video-menu"]
   ) {
     padding: var(--terria-ds-dimensions-spacing-1);
     border-radius: var(--terria-ds-radius-lg);
@@ -119,6 +120,18 @@
       inline-size: 18rem;
       padding: var(--terria-ds-dimensions-spacing-2);
     }
+  }
+
+  :is(
+      [data-tds="rich-text-editor-image-menu"],
+      [data-tds="rich-text-editor-video-menu"]
+    )
+    :is(
+      [data-tds="rich-text-editor-image-form"],
+      [data-tds="rich-text-editor-video-form"]
+    ) {
+    inline-size: 18rem;
+    padding: var(--terria-ds-dimensions-spacing-2);
   }
 
   [data-tds="rich-text-editor-image-menu"] {
@@ -212,6 +225,28 @@
     & [data-resize-handle="top-right"],
     & [data-resize-handle="bottom-left"] {
       cursor: nesw-resize;
+    }
+
+    /* A selected video is ringed */
+    &
+      [data-tds="rich-text-editor-video"][class~="ProseMirror-selectednode"]
+      iframe {
+      outline: var(--terria-ds-focus-ring-width) solid var(--terria-ds-primary);
+    }
+
+    /* While the text is edited, a click on a video selects it, and the
+       video takes clicks, to play, once it's selected. Where
+       the text is read, it plays as it would anywhere */
+    &
+      [data-tds="rich-text-editor-text"][contenteditable="true"]
+      [data-tds="rich-text-editor-video"]:not(
+        [class~="ProseMirror-selectednode"]
+      ) {
+      cursor: pointer;
+
+      & iframe {
+        pointer-events: none;
+      }
     }
 
     /* Cells selected together, across a table */

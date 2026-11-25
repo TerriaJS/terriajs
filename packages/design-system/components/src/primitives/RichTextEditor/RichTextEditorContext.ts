@@ -1,12 +1,14 @@
 import type { Editor } from "@tiptap/react";
 import { useEditorState } from "@tiptap/react";
 import { createContext, useContext } from "react";
+import type { VideoProvider } from "./videoEmbed";
 
 type RichTextEditorContextValue = {
   editor: Editor;
   isDisabled: boolean;
   isReadOnly: boolean;
   maxLength: number | undefined;
+  videoProviders: readonly VideoProvider[];
 };
 
 // What the editor hands the parts inside it

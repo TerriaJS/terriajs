@@ -71,6 +71,7 @@ const toolbar = (
     <RichTextEditor.Link />
     <RichTextEditor.Table />
     <RichTextEditor.Image />
+    <RichTextEditor.Video />
     <RichTextEditor.Alignment />
     <Separator />
     <RichTextEditor.ToolbarGroup aria-label="Blocks">
@@ -105,6 +106,7 @@ export const Default: Story = {
         <RichTextEditor.LinkMenu />
         <RichTextEditor.TableMenu />
         <RichTextEditor.ImageMenu />
+        <RichTextEditor.VideoMenu />
         <RichTextEditor.Footer>
           <span>Saved with the story</span>
           <RichTextEditor.CharacterCount showWords />
@@ -126,6 +128,7 @@ export const Secondary: Story = {
           <RichTextEditor.LinkMenu />
           <RichTextEditor.TableMenu />
           <RichTextEditor.ImageMenu />
+          <RichTextEditor.VideoMenu />
         </RichTextEditor.Shell>
       </RichTextEditor>
     </Surface>
@@ -148,6 +151,7 @@ export const CharacterCount: Story = {
         <RichTextEditor.LinkMenu />
         <RichTextEditor.TableMenu />
         <RichTextEditor.ImageMenu />
+        <RichTextEditor.VideoMenu />
         <RichTextEditor.Footer>
           <RichTextEditor.CharacterCount />
         </RichTextEditor.Footer>
@@ -228,6 +232,7 @@ export const AlignmentButtons: Story = {
         <RichTextEditor.LinkMenu />
         <RichTextEditor.TableMenu />
         <RichTextEditor.ImageMenu />
+        <RichTextEditor.VideoMenu />
       </RichTextEditor.Shell>
     </RichTextEditor>
   )
@@ -264,6 +269,7 @@ export const CustomComposition: Story = {
         <RichTextEditor.LinkMenu />
         <RichTextEditor.TableMenu />
         <RichTextEditor.ImageMenu />
+        <RichTextEditor.VideoMenu />
       </RichTextEditor.Shell>
     </RichTextEditor>
   )
@@ -302,6 +308,7 @@ export const Controlled: Story = {
               <RichTextEditor.LinkMenu />
               <RichTextEditor.TableMenu />
               <RichTextEditor.ImageMenu />
+              <RichTextEditor.VideoMenu />
             </RichTextEditor.Shell>
           </RichTextEditor>
           <pre className="tds-body-xs">{JSON.stringify(value, null, 2)}</pre>

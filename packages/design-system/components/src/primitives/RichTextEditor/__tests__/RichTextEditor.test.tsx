@@ -2,11 +2,12 @@ import { useState, type ReactElement } from "react";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import type { Locator } from "vitest/browser";
-import { page, userEvent } from "vitest/browser";
+import { commands, page, userEvent } from "vitest/browser";
 import {
   RichTextEditor,
   type RichTextEditorProps,
-  type RichTextEditorValue
+  type RichTextEditorValue,
+  type VideoProvider
 } from "..";
 import { Separator } from "../../Separator";
 
@@ -38,6 +39,7 @@ const Editor = (props: Partial<RichTextEditorProps>): ReactElement => (
         <RichTextEditor.Link />
         <RichTextEditor.Table />
         <RichTextEditor.Image />
+        <RichTextEditor.Video />
         <Separator />
         <RichTextEditor.ToolbarGroup aria-label="Alignment buttons">
           <RichTextEditor.ToggleButton command="align-center" />
@@ -53,6 +55,7 @@ const Editor = (props: Partial<RichTextEditorProps>): ReactElement => (
       <RichTextEditor.LinkMenu />
       <RichTextEditor.TableMenu />
       <RichTextEditor.ImageMenu />
+      <RichTextEditor.VideoMenu />
       <RichTextEditor.Footer>
         <RichTextEditor.CharacterCount />
       </RichTextEditor.Footer>
@@ -91,6 +94,10 @@ const html = (): string => page.getByTestId("html").element().textContent;
 const IMAGE = new URL("./harbour.svg", import.meta.url).href;
 const images = (): HTMLImageElement[] => [
   ...textbox().element().querySelectorAll("img")
+];
+
+const videos = (): HTMLIFrameElement[] => [
+  ...textbox().element().querySelectorAll("iframe")
 ];
 
 // A table of a header row, A and B, over 1 and 2
@@ -1223,6 +1230,227 @@ describe("RichTextEditor", () => {
     await expect.element(textbox().getByText("From the quay")).toBeVisible();
   });
 
+  it.each([
+    "https://www.youtube.com/embed/aqz-KE-bpKQ",
+    "https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ",
+    "https://player.vimeo.com/video/76979871"
+  ])("keeps a video an older editor embedded from %s", async (src) => {
+    await render(
+      <Form
+        defaultValue={`<p>Walk</p><iframe src="${src}" width="560" height="315" title="The harbour walk"></iframe>`}
+      />
+    );
+
+    await expect.poll(() => videos().length).toBe(1);
+    expect(videos()[0]?.getAttribute("src")).toBe(src);
+    expect(videos()[0]?.getAttribute("title")).toBe("The harbour walk");
+  });
+
+  it("drops an embed from anywhere but YouTube and Vimeo", async () => {
+    await render(
+      <Form
+        defaultValue={
+          '<p>Walk</p><iframe src="https://example.com/page"></iframe>'
+        }
+      />
+    );
+
+    await expect.element(textbox()).toHaveTextContent("Walk");
+    expect(videos()).toHaveLength(0);
+  });
+
+  it.each([
+    [
+      "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+      "https://www.youtube.com/embed/aqz-KE-bpKQ"
+    ],
+    [
+      "https://youtu.be/aqz-KE-bpKQ",
+      "https://www.youtube.com/embed/aqz-KE-bpKQ"
+    ],
+    ["https://vimeo.com/76979871", "https://player.vimeo.com/video/76979871"]
+  ])("embeds a video from its link %s, titled", async (link, embed) => {
+    await render(<Form defaultValue="<p>Walk</p>" />);
+
+    await textbox().getByText("Walk").click();
+    await button("Video").click();
+    await page.getByRole("textbox", { name: "Video URL" }).fill(link);
+    await page
+      .getByRole("textbox", { name: /^Title/ })
+      .fill("The harbour walk");
+    await button("Apply").click();
+
+    await expect.poll(() => videos()[0]?.getAttribute("src")).toBe(embed);
+    // Asked of the stub the tests' browser answers for the video sites with
+    await expect.poll(() => commands.videoHostRequests()).toContain(embed);
+    expect(html()).toContain(`src="${embed}"`);
+    expect(html()).toContain('title="The harbour walk"');
+  });
+
+  it("embeds only a YouTube or Vimeo video, saying so", async () => {
+    await render(<Form defaultValue="<p>Walk</p>" />);
+
+    await textbox().getByText("Walk").click();
+    await button("Video").click();
+    await page
+      .getByRole("textbox", { name: "Video URL" })
+      .fill("https://example.com/video");
+
+    await expect.element(button("Apply")).toBeDisabled();
+    await expect
+      .element(page.getByText("Use a YouTube or Vimeo link"))
+      .toBeVisible();
+  });
+
+  it.each(["javascript:alert(1)", "https://example.com/page"])(
+    "embeds nothing from %s given as content, not HTML",
+    async (src) => {
+      await render(
+        <Form
+          defaultValue={{
+            type: "doc",
+            content: [
+              {
+                type: "paragraph",
+                content: [{ type: "text", text: "Walk" }]
+              },
+              { type: "videoEmbed", attrs: { src, title: "Walk" } }
+            ]
+          }}
+        />
+      );
+
+      await textbox().getByText("Walk").click();
+      await userEvent.keyboard("{End}s");
+
+      await expect.poll(html).toContain("Walks");
+      expect(html()).not.toContain(src);
+      expect(videos().filter((video) => video.hasAttribute("src"))).toEqual([]);
+    }
+  );
+
+  describe("given the sites it embeds videos from", () => {
+    // A council's own video site, whose watch links play at its embed address
+    const councilTv: VideoProvider = {
+      name: "Council TV",
+      embedAddressOf: (link) => {
+        const id = /^https:\/\/tv\.example\.gov\/(?:watch|embed)\/(\d+)$/.exec(
+          link
+        )?.[1];
+        return id ? `https://tv.example.gov/embed/${id}` : undefined;
+      }
+    };
+
+    it("embeds a video from one of them, from its link", async () => {
+      await render(
+        <Form defaultValue="<p>Walk</p>" videoProviders={[councilTv]} />
+      );
+
+      await textbox().getByText("Walk").click();
+      await button("Video").click();
+      await page
+        .getByRole("textbox", { name: "Video URL" })
+        .fill("https://tv.example.gov/watch/42");
+      await button("Apply").click();
+
+      await expect
+        .poll(() => videos()[0]?.getAttribute("src"))
+        .toBe("https://tv.example.gov/embed/42");
+      expect(html()).toContain('src="https://tv.example.gov/embed/42"');
+    });
+
+    it("embeds only from them, naming them", async () => {
+      await render(
+        <Form
+          defaultValue='<p>Walk</p><iframe src="https://www.youtube.com/embed/aqz-KE-bpKQ"></iframe>'
+          videoProviders={[councilTv]}
+        />
+      );
+
+      await expect.element(textbox()).toHaveTextContent("Walk");
+      expect(videos()).toHaveLength(0);
+      await textbox().getByText("Walk").click();
+      await button("Video").click();
+      await page
+        .getByRole("textbox", { name: "Video URL" })
+        .fill("https://www.youtube.com/watch?v=aqz-KE-bpKQ");
+
+      await expect.element(button("Apply")).toBeDisabled();
+      await expect
+        .element(page.getByText("Use a Council TV link"))
+        .toBeVisible();
+    });
+  });
+
+  it("plays a video once it's selected, the click that selects it not playing it", async () => {
+    await render(
+      <Form
+        defaultValue={
+          '<p>Walk</p><iframe src="https://www.youtube.com/embed/aqz-KE-bpKQ" title="The walk"></iframe>'
+        }
+      />
+    );
+    await expect.poll(() => videos().length).toBe(1);
+    const takesClicks = (): string => {
+      const [video] = videos();
+      return video ? getComputedStyle(video).pointerEvents : "";
+    };
+
+    expect(takesClicks()).toBe("none");
+    const frame = textbox()
+      .element()
+      .querySelector<HTMLElement>('[data-tds="rich-text-editor-video"]');
+    if (!frame) throw new Error("No video");
+    await userEvent.click(frame);
+
+    await expect.poll(takesClicks).toBe("auto");
+  });
+
+  it("plays a video while the text is read, not edited", async () => {
+    await render(
+      <Form
+        isReadOnly
+        defaultValue={
+          '<p>Walk</p><iframe src="https://www.youtube.com/embed/aqz-KE-bpKQ" title="The walk"></iframe>'
+        }
+      />
+    );
+
+    await expect.poll(() => videos().length).toBe(1);
+    const [video] = videos();
+    if (!video) throw new Error("No video");
+    expect(getComputedStyle(video).pointerEvents).toBe("auto");
+  });
+
+  it("edits and removes a selected video from its menu", async () => {
+    await render(
+      <Form
+        defaultValue={
+          '<p>Walk</p><iframe src="https://www.youtube.com/embed/aqz-KE-bpKQ" title="Old"></iframe>'
+        }
+      />
+    );
+
+    await expect.poll(() => videos().length).toBe(1);
+    // An embed doesn't take clicks while it's edited, so its frame selects it
+    const frame = (): HTMLElement => {
+      const element = textbox()
+        .element()
+        .querySelector<HTMLElement>('[data-tds="rich-text-editor-video"]');
+      if (!element) throw new Error("No video");
+      return element;
+    };
+    await userEvent.click(frame());
+    await button("Edit video").click();
+    await page.getByRole("textbox", { name: /^Title/ }).fill("New");
+    await button("Apply").click();
+    await expect.poll(html).toContain('title="New"');
+
+    // Still selected, as it was edited
+    await button("Remove video").click();
+    await expect.poll(() => videos().length).toBe(0);
+  });
+
   it("undoes and redoes, each only when there's something to", async () => {
     await render(<Form />);
     await expect.element(button("Undo")).toBeDisabled();
@@ -1372,6 +1600,7 @@ describe("RichTextEditor", () => {
     await expect.element(button("Link")).toBeDisabled();
     await expect.element(button("Table")).toBeDisabled();
     await expect.element(button("Image")).toBeDisabled();
+    await expect.element(button("Video")).toBeDisabled();
   });
 
   it("can be read and focused but not edited while it's read only", async () => {

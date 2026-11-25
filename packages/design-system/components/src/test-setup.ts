@@ -7,6 +7,21 @@ import "./css/base.css";
 import "./css/icon.css";
 import "./css/typography.css";
 import "./css/layout/index.css";
+import { beforeAll } from "vitest";
+import { commands } from "vitest/browser";
+
+declare module "vitest/browser" {
+  // eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- Only an interface merges into Vitest's
+  interface BrowserCommands {
+    stubVideoHosts: () => Promise<void>;
+    videoHostRequests: () => Promise<string[]>;
+  }
+}
+
+// No test reaches YouTube or Vimeo: the browser answers for them
+beforeAll(async () => {
+  await commands.stubVideoHosts();
+});
 
 // React Aria's virtualizer reads process.env, which browsers don't have;
 // Storybook defines it empty, so tests do too, and virtualize as it does
