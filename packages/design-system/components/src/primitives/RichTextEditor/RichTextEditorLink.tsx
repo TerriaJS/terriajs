@@ -147,11 +147,11 @@ const LinkForm = ({
       <div className="tds-row tds-justify-end tds-flex-gap-sm">
         {onCancel && (
           <Button size="sm" variant="tertiary" onPress={onCancel}>
-            {strings.format("richTextEditor.cancelLink")}
+            {strings.format("richTextEditor.cancel")}
           </Button>
         )}
         <Button size="sm" type="submit" isDisabled={!isValid}>
-          {strings.format("richTextEditor.applyLink")}
+          {strings.format("richTextEditor.apply")}
         </Button>
       </div>
     </form>

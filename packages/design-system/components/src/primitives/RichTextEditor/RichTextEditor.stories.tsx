@@ -33,12 +33,20 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+// A picture of a harbour, drawn here so the stories need no network
+const HARBOUR =
+  "data:image/svg+xml," +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="160" viewBox="0 0 320 160"><rect width="320" height="160" fill="#3598db"/><rect y="112" width="320" height="48" fill="#2dc26b"/></svg>'
+  );
+
 const sample = `<h1>Harbour walk</h1>
 <h2>The quay</h2>
 <p>From the <a href="https://example.com/quay">quay</a> and the <strong>pier</strong> to the <em>lighthouse</em>, past the <span style="color: #E03E2D">red</span> buoys, <mark data-color="#FEF08A" style="background-color: #FEF08A">marked on the map</mark>, along the old tram line.</p>
 <blockquote><p>Bring a coat: the wind turns at four.</p></blockquote>
 <ul><li><p>Ferry wharf</p></li><li><p>Customs house</p></li></ul>
 <pre><code>start: 151.2093, -33.8688</code></pre>
+<figure><img src="${HARBOUR}" alt="The harbour, under a blue sky" width="320" height="160"><figcaption>The harbour from the quay</figcaption></figure>
 <table><tbody><tr><th><p>Stop</p></th><th><p>Minutes</p></th></tr><tr><td><p>Ferry wharf</p></td><td><p>0</p></td></tr><tr><td><p>Customs house</p></td><td><p>12</p></td></tr></tbody></table>`;
 
 // Every built-in control, in groups divided as HeroUI Pro's are
@@ -62,6 +70,7 @@ const toolbar = (
     <RichTextEditor.HighlightColor />
     <RichTextEditor.Link />
     <RichTextEditor.Table />
+    <RichTextEditor.Image />
     <RichTextEditor.Alignment />
     <Separator />
     <RichTextEditor.ToolbarGroup aria-label="Blocks">
@@ -95,6 +104,7 @@ export const Default: Story = {
         <RichTextEditor.Content />
         <RichTextEditor.LinkMenu />
         <RichTextEditor.TableMenu />
+        <RichTextEditor.ImageMenu />
         <RichTextEditor.Footer>
           <span>Saved with the story</span>
           <RichTextEditor.CharacterCount showWords />
@@ -115,6 +125,7 @@ export const Secondary: Story = {
           <RichTextEditor.Content />
           <RichTextEditor.LinkMenu />
           <RichTextEditor.TableMenu />
+          <RichTextEditor.ImageMenu />
         </RichTextEditor.Shell>
       </RichTextEditor>
     </Surface>
@@ -136,6 +147,7 @@ export const CharacterCount: Story = {
         <RichTextEditor.Content />
         <RichTextEditor.LinkMenu />
         <RichTextEditor.TableMenu />
+        <RichTextEditor.ImageMenu />
         <RichTextEditor.Footer>
           <RichTextEditor.CharacterCount />
         </RichTextEditor.Footer>
@@ -215,6 +227,7 @@ export const AlignmentButtons: Story = {
         <RichTextEditor.Content />
         <RichTextEditor.LinkMenu />
         <RichTextEditor.TableMenu />
+        <RichTextEditor.ImageMenu />
       </RichTextEditor.Shell>
     </RichTextEditor>
   )
@@ -250,6 +263,7 @@ export const CustomComposition: Story = {
         <RichTextEditor.Content />
         <RichTextEditor.LinkMenu />
         <RichTextEditor.TableMenu />
+        <RichTextEditor.ImageMenu />
       </RichTextEditor.Shell>
     </RichTextEditor>
   )
@@ -287,6 +301,7 @@ export const Controlled: Story = {
               <RichTextEditor.Content />
               <RichTextEditor.LinkMenu />
               <RichTextEditor.TableMenu />
+              <RichTextEditor.ImageMenu />
             </RichTextEditor.Shell>
           </RichTextEditor>
           <pre className="tds-body-xs">{JSON.stringify(value, null, 2)}</pre>
