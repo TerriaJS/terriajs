@@ -18,6 +18,7 @@ import {
   tileRequested
 } from "../../../../lib/Map/ImageryProvider/ImageryTileActivity";
 import ProtomapsImageryProvider from "../../../../lib/Map/ImageryProvider/ProtomapsImageryProvider";
+import featureDataToGeoJson from "../../../../lib/Map/PickedFeatures/featureDataToGeoJson";
 import {
   GEOJSON_SOURCE_LAYER_NAME,
   ProtomapsGeojsonSource
@@ -1954,6 +1955,17 @@ describe("GeoJsonCatalogItemSpec", () => {
 
       const terriaFeatureData = features[0].data as TerriaFeatureData;
       expect(terriaFeatureData.rowIds).toEqual([4, 5, 6, 7, 8]);
+
+      // The picked feature's geometry must still be recoverable as GeoJSON,
+      // e.g. for feature-picking parameters
+      const picked = featureDataToGeoJson(features[0].data)?.features;
+      expect(picked?.length).toBe(1);
+      expect(picked?.[0].type).toBe("Feature");
+      expect(picked?.[0].geometry).toBeDefined();
+      // The pick adds a layer name to its properties, on top of the feature's own
+      expect(features[0].properties).toEqual(
+        jasmine.objectContaining(picked?.[0].properties ?? {})
+      );
     });
 
     describe("applies default featureInfoTemplate", function () {

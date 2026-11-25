@@ -94,6 +94,7 @@
 - Fixed Leaflet (2D) waiting forever for canvas-drawn imagery tiles that fail to load. `ImageryProviderLeafletGridLayer` now reports the failure to Leaflet, so the tile counts as done and the layer can finish loading.
 - Added a `crossFade` trait to time-varying imagery items (WMS, WMTS, ArcGIS MapServer and ImageServer). When the time step changes, the previous step stays on screen until the new one's tiles have loaded, then the two fade, instead of the layer flickering. It is on by default; set `crossFade.enabled` to `false` to turn it off, and `duration` and `timeout` to tune it.
 - Time-varying GeoJSON, CSV and ArcGIS FeatureServer layers drawn as vector tiles now cross-fade between time steps too, and pre-render the next time step while the timeline is playing.
+- Fixed `featureDataToGeoJson` returning `undefined` for features picked from a time-varying GeoJSON layer drawn as vector tiles, so their geometry can be used by feature-picking parameters such as `SelectAPolygonParameterEditor`.
 - [The next improvement]
 
 #### 8.13.0 - 2026-09-11
