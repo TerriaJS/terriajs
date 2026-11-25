@@ -115,30 +115,32 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-
-    & [data-tds="rich-text-editor-link-form"] {
-      inline-size: 18rem;
-      padding: var(--terria-ds-dimensions-spacing-2);
-    }
   }
 
+  /* A link's, an image's or a video's form, in a toolbar's popover or the
+     menu by what it edits, inset alike in either */
   :is(
-      [data-tds="rich-text-editor-image-menu"],
-      [data-tds="rich-text-editor-video-menu"]
-    )
-    :is(
-      [data-tds="rich-text-editor-image-form"],
-      [data-tds="rich-text-editor-video-form"]
-    ) {
+    [data-tds="rich-text-editor-link-form"],
+    [data-tds="rich-text-editor-image-form"],
+    [data-tds="rich-text-editor-video-form"]
+  ) {
     inline-size: 18rem;
     padding: var(--terria-ds-dimensions-spacing-2);
   }
 
-  [data-tds="rich-text-editor-image-menu"] {
-    & [data-tds="rich-text-editor-image-form"] {
-      inline-size: 18rem;
-      padding: var(--terria-ds-dimensions-spacing-2);
-    }
+  [data-tds="popover-dialog"]:has(
+    > :is(
+      [data-tds="rich-text-editor-link-form"],
+      [data-tds="rich-text-editor-image-form"],
+      [data-tds="rich-text-editor-video-form"]
+    )
+  ) {
+    padding: var(--terria-ds-dimensions-spacing-1);
+  }
+
+  /* The table's size grid, inset as the forms are */
+  [data-tds="popover-dialog"]:has([data-tds="rich-text-editor-table-size"]) {
+    padding: var(--terria-ds-dimensions-spacing-3);
   }
 
   [data-tds="rich-text-editor-content"] {
