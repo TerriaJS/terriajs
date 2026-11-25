@@ -144,6 +144,27 @@
       font-size: var(--terria-ds-dimensions-font-text-sm);
     }
 
+    /* Tables fill the width, their cells ruled, the header row filled */
+    & table {
+      inline-size: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    & :is(th, td) {
+      padding: var(--terria-ds-dimensions-spacing-2)
+        var(--terria-ds-dimensions-spacing-3);
+      border: var(--terria-ds-field-border-width) solid
+        var(--terria-ds-border-color-default);
+      text-align: start;
+      vertical-align: top;
+    }
+
+    & th {
+      background-color: var(--terria-ds-neutral);
+      font-weight: var(--terria-ds-font-semi-bold);
+    }
+
     & pre {
       margin-inline: 0;
       padding: var(--terria-ds-dimensions-spacing-3);

@@ -36,6 +36,7 @@ const editor = (
             <RichTextEditor.TextColor />
             <RichTextEditor.HighlightColor />
             <RichTextEditor.Link />
+            <RichTextEditor.Table />
             <RichTextEditor.Alignment />
             <Separator />
             <RichTextEditor.ToolbarGroup aria-label="Blocks">
@@ -52,6 +53,7 @@ const editor = (
           </RichTextEditor.Toolbar>
           <RichTextEditor.Content />
           <RichTextEditor.LinkMenu />
+          <RichTextEditor.TableMenu />
           <RichTextEditor.Footer>
             <RichTextEditor.CharacterCount showWords />
           </RichTextEditor.Footer>
@@ -114,6 +116,18 @@ describe("RichTextEditor", () => {
   it("link menu", async () => {
     await render(editor({ defaultValue: sample }));
     await page.getByRole("link", { name: "quay" }).click();
+    await snap();
+  });
+
+  // The caret in a cell: the table's rows, columns and header row
+  it("table menu", async () => {
+    await render(
+      editor({
+        defaultValue:
+          "<table><tbody><tr><th><p>Stop</p></th><th><p>Minutes</p></th></tr><tr><td><p>Ferry wharf</p></td><td><p>0</p></td></tr><tr><td><p>Customs house</p></td><td><p>12</p></td></tr></tbody></table>"
+      })
+    );
+    await page.getByText("Ferry wharf").click();
     await snap();
   });
 

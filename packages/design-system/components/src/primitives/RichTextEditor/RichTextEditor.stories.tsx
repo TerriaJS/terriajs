@@ -38,7 +38,8 @@ const sample = `<h1>Harbour walk</h1>
 <p>From the <a href="https://example.com/quay">quay</a> and the <strong>pier</strong> to the <em>lighthouse</em>, past the <span style="color: #E03E2D">red</span> buoys, <mark data-color="#FEF08A" style="background-color: #FEF08A">marked on the map</mark>, along the old tram line.</p>
 <blockquote><p>Bring a coat: the wind turns at four.</p></blockquote>
 <ul><li><p>Ferry wharf</p></li><li><p>Customs house</p></li></ul>
-<pre><code>start: 151.2093, -33.8688</code></pre>`;
+<pre><code>start: 151.2093, -33.8688</code></pre>
+<table><tbody><tr><th><p>Stop</p></th><th><p>Minutes</p></th></tr><tr><td><p>Ferry wharf</p></td><td><p>0</p></td></tr><tr><td><p>Customs house</p></td><td><p>12</p></td></tr></tbody></table>`;
 
 // Every built-in control, in groups divided as HeroUI Pro's are
 const toolbar = (
@@ -60,6 +61,7 @@ const toolbar = (
     <RichTextEditor.TextColor />
     <RichTextEditor.HighlightColor />
     <RichTextEditor.Link />
+    <RichTextEditor.Table />
     <RichTextEditor.Alignment />
     <Separator />
     <RichTextEditor.ToolbarGroup aria-label="Blocks">
@@ -92,6 +94,7 @@ export const Default: Story = {
         {toolbar}
         <RichTextEditor.Content />
         <RichTextEditor.LinkMenu />
+        <RichTextEditor.TableMenu />
         <RichTextEditor.Footer>
           <span>Saved with the story</span>
           <RichTextEditor.CharacterCount showWords />
@@ -111,6 +114,7 @@ export const Secondary: Story = {
           {toolbar}
           <RichTextEditor.Content />
           <RichTextEditor.LinkMenu />
+          <RichTextEditor.TableMenu />
         </RichTextEditor.Shell>
       </RichTextEditor>
     </Surface>
@@ -131,6 +135,7 @@ export const CharacterCount: Story = {
       <RichTextEditor.Shell>
         <RichTextEditor.Content />
         <RichTextEditor.LinkMenu />
+        <RichTextEditor.TableMenu />
         <RichTextEditor.Footer>
           <RichTextEditor.CharacterCount />
         </RichTextEditor.Footer>
@@ -209,6 +214,7 @@ export const AlignmentButtons: Story = {
         </RichTextEditor.Toolbar>
         <RichTextEditor.Content />
         <RichTextEditor.LinkMenu />
+        <RichTextEditor.TableMenu />
       </RichTextEditor.Shell>
     </RichTextEditor>
   )
@@ -243,6 +249,7 @@ export const CustomComposition: Story = {
         </RichTextEditor.Toolbar>
         <RichTextEditor.Content />
         <RichTextEditor.LinkMenu />
+        <RichTextEditor.TableMenu />
       </RichTextEditor.Shell>
     </RichTextEditor>
   )
@@ -279,6 +286,7 @@ export const Controlled: Story = {
               {toolbar}
               <RichTextEditor.Content />
               <RichTextEditor.LinkMenu />
+              <RichTextEditor.TableMenu />
             </RichTextEditor.Shell>
           </RichTextEditor>
           <pre className="tds-body-xs">{JSON.stringify(value, null, 2)}</pre>

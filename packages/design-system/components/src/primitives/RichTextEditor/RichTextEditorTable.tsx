@@ -1,0 +1,254 @@
+import {
+  ColumnInsertLeftIcon,
+  ColumnInsertRightIcon,
+  ColumnRemoveIcon,
+  RowInsertBottomIcon,
+  RowInsertTopIcon,
+  RowRemoveIcon,
+  TableIcon,
+  TableOffIcon,
+  TableRowIcon
+} from "@terria/design-system-icons";
+import { findParentNode } from "@tiptap/core";
+import type { ChainedCommands, Editor } from "@tiptap/react";
+import { BubbleMenu } from "@tiptap/react/menus";
+import type { ReactElement, ReactNode } from "react";
+import type { LocalizedStringKey } from "../../i18n/strings";
+import { useLocalizedStrings } from "../../i18n/useLocalizedStrings";
+import { Button } from "../Button";
+import { Separator } from "../Separator";
+import { ToggleButton } from "../ToggleButton";
+import { Toolbar } from "../Toolbar";
+import {
+  useRichTextEditor,
+  useRichTextEditorState
+} from "./RichTextEditorContext";
+import { Tip, type ToolbarButtonProps } from "./RichTextEditorToolbar";
+
+const findTable = findParentNode((node) => node.type.name === "table");
+const findRow = findParentNode((node) => node.type.name === "tableRow");
+
+// Whether the table the selection is in starts with a row of headers
+const hasHeaderRow = (editor: Editor): boolean =>
+  findTable(editor.state.selection)?.node.firstChild?.firstChild?.type.name ===
+  "tableHeader";
+
+// Whether the selection is in the table's header row, which stays first
+const isInHeaderRow = (editor: Editor): boolean => {
+  const table = findTable(editor.state.selection);
+  const row = findRow(editor.state.selection);
+  return (
+    table !== undefined && row?.pos === table.start && hasHeaderRow(editor)
+  );
+};
+
+// The table the selection is in, on the page, for its menu to sit by
+const tableElementOf = (editor: Editor): HTMLElement | null => {
+  const { node } = editor.view.domAtPos(editor.state.selection.from);
+  const element = node instanceof Element ? node : node.parentElement;
+  return element?.closest("table") ?? null;
+};
+
+type RichTextEditorTableProps = Omit<ToolbarButtonProps, "children">;
+
+// Inserts a table of three rows and columns, the first a row of headers,
+// wherever a table can go
+const RichTextEditorTable = ({
+  "aria-label": ariaLabel,
+  tooltip
+}: RichTextEditorTableProps): ReactElement => {
+  const { editor, isDisabled, isReadOnly } = useRichTextEditor();
+  const strings = useLocalizedStrings();
+  const canInsert = useRichTextEditorState((current) =>
+    current.can().insertTable({ rows: 3, cols: 3, withHeaderRow: true })
+  );
+  const name = ariaLabel ?? strings.format("richTextEditor.table");
+
+  return (
+    <Tip label={tooltip ?? name}>
+      <Button
+        variant="ghost"
+        size="sm"
+        isIconOnly
+        aria-label={name}
+        isDisabled={isDisabled || isReadOnly || !canInsert}
+        onPress={() => {
+          editor
+            .chain()
+            .focus()
+            .insertTable({ rows: 3, cols: 3, withHeaderRow: true })
+            .run();
+        }}
+      >
+        <TableIcon size="sm" />
+      </Button>
+    </Tip>
+  );
+};
+
+RichTextEditorTable.displayName = "RichTextEditor.Table";
+
+type TableAction = {
+  labelKey: LocalizedStringKey;
+  icon: ReactNode;
+  run: (chain: ChainedCommands) => ChainedCommands;
+  /** Where it can't run */
+  isDisabled?: (editor: Editor) => boolean;
+};
+
+// What the table menu does, in its groups: rows, then columns
+const ROW_ACTIONS: readonly TableAction[] = [
+  {
+    labelKey: "richTextEditor.addRowBefore",
+    icon: <RowInsertTopIcon size="sm" />,
+    run: (chain) => chain.addRowBefore(),
+    // A row above the header row would come before it
+    isDisabled: isInHeaderRow
+  },
+  {
+    labelKey: "richTextEditor.addRowAfter",
+    icon: <RowInsertBottomIcon size="sm" />,
+    run: (chain) => chain.addRowAfter()
+  },
+  {
+    labelKey: "richTextEditor.deleteRow",
+    icon: <RowRemoveIcon size="sm" />,
+    run: (chain) => chain.deleteRow()
+  }
+];
+
+const COLUMN_ACTIONS: readonly TableAction[] = [
+  {
+    labelKey: "richTextEditor.addColumnBefore",
+    icon: <ColumnInsertLeftIcon size="sm" />,
+    run: (chain) => chain.addColumnBefore()
+  },
+  {
+    labelKey: "richTextEditor.addColumnAfter",
+    icon: <ColumnInsertRightIcon size="sm" />,
+    run: (chain) => chain.addColumnAfter()
+  },
+  {
+    labelKey: "richTextEditor.deleteColumn",
+    icon: <ColumnRemoveIcon size="sm" />,
+    run: (chain) => chain.deleteColumn()
+  }
+];
+
+const ActionButton = ({
+  labelKey,
+  icon,
+  run,
+  isDisabled
+}: TableAction): ReactElement => {
+  const { editor } = useRichTextEditor();
+  const isActionDisabled = useRichTextEditorState(
+    (current) => isDisabled?.(current) ?? false
+  );
+  const strings = useLocalizedStrings();
+  const label = strings.format(labelKey);
+  return (
+    <Tip label={label}>
+      <Button
+        variant="ghost"
+        size="sm"
+        isIconOnly
+        aria-label={label}
+        isDisabled={isActionDisabled}
+        onPress={() => {
+          run(editor.chain().focus()).run();
+        }}
+      >
+        {icon}
+      </Button>
+    </Tip>
+  );
+};
+
+// What can be done with the table the caret is in: rows and columns added
+// beside its cell or deleted, its header row turned on or off, or the table
+// deleted
+const TableMenuContent = (): ReactElement => {
+  const { editor } = useRichTextEditor();
+  const strings = useLocalizedStrings();
+  const isHeaderRow = useRichTextEditorState(hasHeaderRow);
+  const headerRow = strings.format("richTextEditor.headerRow");
+  const deleteTable = strings.format("richTextEditor.deleteTable");
+
+  return (
+    <Toolbar
+      aria-label={strings.format("richTextEditor.tableOptions")}
+      data-tds-rich-text-editor-toolbar
+    >
+      {ROW_ACTIONS.map((action) => (
+        <ActionButton key={action.labelKey} {...action} />
+      ))}
+      <Separator />
+      {COLUMN_ACTIONS.map((action) => (
+        <ActionButton key={action.labelKey} {...action} />
+      ))}
+      <Separator />
+      <Tip label={headerRow}>
+        <ToggleButton
+          variant="ghost"
+          size="sm"
+          isIconOnly
+          aria-label={headerRow}
+          isSelected={isHeaderRow}
+          onChange={() => {
+            editor.chain().focus().toggleHeaderRow().run();
+          }}
+        >
+          <TableRowIcon size="sm" />
+        </ToggleButton>
+      </Tip>
+      <Separator />
+      <Tip label={deleteTable}>
+        <Button
+          variant="ghost"
+          size="sm"
+          isIconOnly
+          aria-label={deleteTable}
+          onPress={() => {
+            editor.chain().focus().deleteTable().run();
+          }}
+        >
+          <TableOffIcon size="sm" />
+        </Button>
+      </Tip>
+    </Toolbar>
+  );
+};
+
+// Floats under the table the caret is in, as long as the text can be edited
+const RichTextEditorTableMenu = (): ReactElement => {
+  const { editor } = useRichTextEditor();
+
+  return (
+    <BubbleMenu
+      editor={editor}
+      pluginKey="richTextEditorTableMenu"
+      shouldShow={({ editor: current, element }) =>
+        !current.isDestroyed &&
+        current.isEditable &&
+        current.isActive("table") &&
+        (current.view.hasFocus() || element.contains(document.activeElement))
+      }
+      getReferencedVirtualElement={() => {
+        const table = tableElementOf(editor);
+        return table
+          ? { getBoundingClientRect: () => table.getBoundingClientRect() }
+          : null;
+      }}
+      options={{ placement: "bottom-start" }}
+      data-tds="rich-text-editor-table-menu"
+    >
+      <TableMenuContent />
+    </BubbleMenu>
+  );
+};
+
+RichTextEditorTableMenu.displayName = "RichTextEditor.TableMenu";
+
+export { RichTextEditorTable, RichTextEditorTableMenu };
+export type { RichTextEditorTableProps };

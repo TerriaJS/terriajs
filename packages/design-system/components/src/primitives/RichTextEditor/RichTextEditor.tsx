@@ -6,6 +6,7 @@ import type {
 } from "@tiptap/core";
 import { Highlight } from "@tiptap/extension-highlight";
 import { Subscript } from "@tiptap/extension-subscript";
+import { TableKit } from "@tiptap/extension-table";
 import { Superscript } from "@tiptap/extension-superscript";
 import { TextAlign } from "@tiptap/extension-text-align";
 import { Color, TextStyle } from "@tiptap/extension-text-style";
@@ -67,7 +68,8 @@ type RichTextEditorProps = {
   /** Focusable and readable, but not editable */
   isReadOnly?: boolean;
   /** Tiptap extensions, after its own: StarterKit, Subscript, Superscript,
-   * TextStyle, Color, Highlight, TextAlign, Placeholder and CharacterCount */
+   * TextStyle, Color, Highlight, TableKit, TextAlign, Placeholder and
+   * CharacterCount */
   extensions?: Extensions;
   /** Tiptap's own options, for what the props don't cover: those they do
    * aren't taken, as they'd replace them */
@@ -193,6 +195,7 @@ const RichTextEditorRoot = ({
       TextStyle,
       Color,
       Highlight.configure({ multicolor: true }),
+      TableKit.configure({ table: { resizable: false } }),
       TextAlign.configure({ types: ["heading", "paragraph"] }),
       Placeholder.configure({ placeholder: placeholder ?? "" }),
       CharacterCount.configure({ limit: maxLength ?? null }),
