@@ -92,13 +92,18 @@
     }
   }
 
-  /* The menu by a link: a raised surface, as a popover's */
-  [data-tds="rich-text-editor-link-menu"] {
+  /* The menus by a link and a table: a raised surface, as a popover's */
+  :is(
+    [data-tds="rich-text-editor-link-menu"],
+    [data-tds="rich-text-editor-table-menu"]
+  ) {
     padding: var(--terria-ds-dimensions-spacing-1);
     border-radius: var(--terria-ds-radius-lg);
     background-color: var(--terria-ds-surface-overlay);
     box-shadow: var(--terria-ds-shadow-overlay);
+  }
 
+  [data-tds="rich-text-editor-link-menu"] {
     /* The address, cut short when it's long */
     & [data-tds="link"] {
       max-inline-size: 16rem;
@@ -125,6 +130,15 @@
         var(--terria-ds-dimensions-spacing-4);
       outline: none;
       white-space: pre-wrap;
+    }
+
+    /* Cells selected together, across a table */
+    & [class~="selectedCell"] {
+      background-color: color-mix(
+        in oklch,
+        var(--terria-ds-primary) 15%,
+        transparent
+      );
     }
 
     /* The placeholder, on the empty first paragraph */

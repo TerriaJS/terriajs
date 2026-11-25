@@ -36,6 +36,7 @@ const Editor = (props: Partial<RichTextEditorProps>): ReactElement => (
         <RichTextEditor.TextColor />
         <RichTextEditor.HighlightColor />
         <RichTextEditor.Link />
+        <RichTextEditor.Table />
         <Separator />
         <RichTextEditor.ToolbarGroup aria-label="Alignment buttons">
           <RichTextEditor.ToggleButton command="align-center" />
@@ -49,6 +50,7 @@ const Editor = (props: Partial<RichTextEditorProps>): ReactElement => (
       </RichTextEditor.Toolbar>
       <RichTextEditor.Content />
       <RichTextEditor.LinkMenu />
+      <RichTextEditor.TableMenu />
       <RichTextEditor.Footer>
         <RichTextEditor.CharacterCount />
       </RichTextEditor.Footer>
@@ -83,6 +85,15 @@ const textbox = (): Locator =>
   page.getByRole("textbox", { name: "Description" });
 const html = (): string => page.getByTestId("html").element().textContent;
 // Exactly so: Link isn't Edit link, Copy link or Unlink
+// A table of a header row, A and B, over 1 and 2
+const TABLE =
+  "<table><tbody><tr><th><p>A</p></th><th><p>B</p></th></tr><tr><td><p>1</p></td><td><p>2</p></td></tr></tbody></table>";
+const rows = (): HTMLTableRowElement[] => [
+  ...textbox().element().querySelectorAll("tr")
+];
+const cellsOf = (row: number): HTMLTableCellElement[] => [
+  ...(rows()[row]?.querySelectorAll<HTMLTableCellElement>("th, td") ?? [])
+];
 const button = (name: string): Locator =>
   page.getByRole("button", { name, exact: true });
 
@@ -793,6 +804,113 @@ describe("RichTextEditor", () => {
     );
   });
 
+  it("inserts a table with a header row", async () => {
+    await render(<Form defaultValue="<p>Harbour</p>" />);
+
+    await textbox().getByText("Harbour").click();
+    await button("Table").click();
+
+    await expect.poll(() => rows().length).toBe(3);
+    expect(cellsOf(0).map((cell) => cell.tagName)).toEqual(["TH", "TH", "TH"]);
+    expect(cellsOf(1).map((cell) => cell.tagName)).toEqual(["TD", "TD", "TD"]);
+  });
+
+  it("shows what can be done with a table while the caret's in it", async () => {
+    await render(<Form defaultValue={TABLE} />);
+
+    await textbox().getByText("1").click();
+
+    const menu = page.getByRole("toolbar", { name: "Table options" });
+    for (const name of [
+      "Add row above",
+      "Add row below",
+      "Add column before",
+      "Add column after",
+      "Delete row",
+      "Delete column",
+      "Header row",
+      "Delete table"
+    ]) {
+      await expect
+        .element(menu.getByRole("button", { name, exact: true }))
+        .toBeVisible();
+    }
+  });
+
+  it("adds rows and columns beside the caret's cell", async () => {
+    await render(<Form defaultValue={TABLE} />);
+
+    await textbox().getByText("1").click();
+    await button("Add row below").click();
+    await expect.poll(() => rows().length).toBe(3);
+    await button("Add row above").click();
+    await expect.poll(() => rows().length).toBe(4);
+    await button("Add column after").click();
+    await expect.poll(() => cellsOf(0).length).toBe(3);
+    await button("Add column before").click();
+
+    await expect.poll(() => cellsOf(0).length).toBe(4);
+  });
+
+  it("adds no row above a header row, only above the rows under it", async () => {
+    await render(<Form defaultValue={TABLE} />);
+
+    await textbox().getByText("A").click();
+    await expect.element(button("Add row above")).toBeDisabled();
+    await expect.element(button("Add row below")).toBeEnabled();
+    await textbox().getByText("1").click();
+    await expect.element(button("Add row above")).toBeEnabled();
+
+    // Without a header row, its first row is like any other
+    await button("Header row").click();
+    await textbox().getByText("A").click();
+    await expect.element(button("Add row above")).toBeEnabled();
+  });
+
+  it("deletes the caret's row and column", async () => {
+    await render(<Form defaultValue={TABLE} />);
+
+    await textbox().getByText("1").click();
+    await button("Delete column").click();
+    await expect
+      .poll(() => cellsOf(0).map((cell) => cell.textContent))
+      .toEqual(["B"]);
+    await textbox().getByText("2").click();
+    await button("Delete row").click();
+
+    await expect
+      .poll(() => rows().map((row) => row.textContent))
+      .toEqual(["B"]);
+  });
+
+  it("turns its header row off and on, pressed while it has one", async () => {
+    await render(<Form defaultValue={TABLE} />);
+
+    await textbox().getByText("1").click();
+    await expect
+      .element(button("Header row"))
+      .toHaveAttribute("aria-pressed", "true");
+    await button("Header row").click();
+    await expect
+      .poll(() => cellsOf(0).map((cell) => cell.tagName))
+      .toEqual(["TD", "TD"]);
+    await button("Header row").click();
+
+    await expect
+      .poll(() => cellsOf(0).map((cell) => cell.tagName))
+      .toEqual(["TH", "TH"]);
+  });
+
+  it("deletes the table", async () => {
+    await render(<Form defaultValue={`<p>Harbour</p>${TABLE}`} />);
+
+    await textbox().getByText("1").click();
+    await button("Delete table").click();
+
+    await expect.poll(() => rows().length).toBe(0);
+    await expect.element(textbox()).toHaveTextContent("Harbour");
+  });
+
   it("undoes and redoes, each only when there's something to", async () => {
     await render(<Form />);
     await expect.element(button("Undo")).toBeDisabled();
@@ -940,6 +1058,7 @@ describe("RichTextEditor", () => {
     await expect.element(button("Alignment")).toBeDisabled();
     await expect.element(button("Highlight color")).toBeDisabled();
     await expect.element(button("Link")).toBeDisabled();
+    await expect.element(button("Table")).toBeDisabled();
   });
 
   it("can be read and focused but not edited while it's read only", async () => {
