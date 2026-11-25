@@ -68,7 +68,8 @@
     "@tiptap/extension-text-style": "^3.35.0",
     "@tiptap/extension-text-align": "^3.35.0",
     "@tiptap/extension-highlight": "^3.35.0",
-    "@tiptap/extension-table": "^3.35.0"
+    "@tiptap/extension-table": "^3.35.0",
+    "@tiptap/extension-image": "^3.35.0"
   },
   "exports": {
     ".": {
@@ -101,6 +102,7 @@
     "@react-aria/utils": "^3.34.1",
     "@tiptap/core": "^3.35.0",
     "@tiptap/extension-highlight": "^3.35.0",
+    "@tiptap/extension-image": "^3.35.0",
     "@tiptap/extension-subscript": "^3.35.0",
     "@tiptap/extension-superscript": "^3.35.0",
     "@tiptap/extension-table": "^3.35.0",
@@ -121,6 +123,9 @@
       "optional": true
     },
     "@tiptap/extension-highlight": {
+      "optional": true
+    },
+    "@tiptap/extension-image": {
       "optional": true
     },
     "@tiptap/extension-subscript": {

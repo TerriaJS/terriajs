@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { describe, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import { snap } from "../../../visual";
@@ -37,6 +37,7 @@ const editor = (
             <RichTextEditor.HighlightColor />
             <RichTextEditor.Link />
             <RichTextEditor.Table />
+            <RichTextEditor.Image />
             <RichTextEditor.Alignment />
             <Separator />
             <RichTextEditor.ToolbarGroup aria-label="Blocks">
@@ -54,6 +55,7 @@ const editor = (
           <RichTextEditor.Content />
           <RichTextEditor.LinkMenu />
           <RichTextEditor.TableMenu />
+          <RichTextEditor.ImageMenu />
           <RichTextEditor.Footer>
             <RichTextEditor.CharacterCount showWords />
           </RichTextEditor.Footer>
@@ -128,6 +130,20 @@ describe("RichTextEditor", () => {
       })
     );
     await page.getByText("Ferry wharf").click();
+    await snap();
+  });
+
+  // A captioned image, selected: its corners to resize it by, and its menu
+  it("image", async () => {
+    await render(
+      editor({
+        defaultValue: `<p>Harbour walk</p><figure><img src="${new URL("./harbour.svg", import.meta.url).href}" alt="The harbour" width="200" height="100"><figcaption>The harbour from the quay</figcaption></figure>`
+      })
+    );
+    await page.getByRole("img", { name: "The harbour" }).click();
+    await expect
+      .element(page.getByRole("toolbar", { name: "Image options" }))
+      .toBeVisible();
     await snap();
   });
 

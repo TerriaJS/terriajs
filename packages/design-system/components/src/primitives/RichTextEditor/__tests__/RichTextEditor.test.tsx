@@ -37,6 +37,7 @@ const Editor = (props: Partial<RichTextEditorProps>): ReactElement => (
         <RichTextEditor.HighlightColor />
         <RichTextEditor.Link />
         <RichTextEditor.Table />
+        <RichTextEditor.Image />
         <Separator />
         <RichTextEditor.ToolbarGroup aria-label="Alignment buttons">
           <RichTextEditor.ToggleButton command="align-center" />
@@ -51,6 +52,7 @@ const Editor = (props: Partial<RichTextEditorProps>): ReactElement => (
       <RichTextEditor.Content />
       <RichTextEditor.LinkMenu />
       <RichTextEditor.TableMenu />
+      <RichTextEditor.ImageMenu />
       <RichTextEditor.Footer>
         <RichTextEditor.CharacterCount />
       </RichTextEditor.Footer>
@@ -85,6 +87,12 @@ const textbox = (): Locator =>
   page.getByRole("textbox", { name: "Description" });
 const html = (): string => page.getByTestId("html").element().textContent;
 // Exactly so: Link isn't Edit link, Copy link or Unlink
+// An image the test browser can load, served beside the tests
+const IMAGE = new URL("./harbour.svg", import.meta.url).href;
+const images = (): HTMLImageElement[] => [
+  ...textbox().element().querySelectorAll("img")
+];
+
 // A table of a header row, A and B, over 1 and 2
 const TABLE =
   "<table><tbody><tr><th><p>A</p></th><th><p>B</p></th></tr><tr><td><p>1</p></td><td><p>2</p></td></tr></tbody></table>";
@@ -1022,6 +1030,199 @@ describe("RichTextEditor", () => {
     await expect.element(textbox()).toHaveTextContent("Harbour");
   });
 
+  it("marks an image without alt text as decorative, its alt left empty", async () => {
+    await render(
+      <Form defaultValue={`<p>Harbour</p><img src="${IMAGE}" alt="">`} />
+    );
+
+    await textbox().getByText("Harbour").click();
+    await button("Image").click();
+    await page
+      .getByRole("textbox", { name: "Image URL" })
+      .fill("/images/quay.png");
+    await page.getByRole("textbox", { name: /^Alt text/ }).fill("  ");
+    await button("Apply").click();
+
+    await expect.poll(html).toContain('<img src="/images/quay.png" alt="">');
+    expect(html()).toContain(`<img src="${IMAGE}" alt="">`);
+  });
+
+  it("inserts an image from a path on its own site", async () => {
+    await render(<Form defaultValue="<p>Harbour</p>" />);
+
+    await textbox().getByText("Harbour").click();
+    await button("Image").click();
+    await page
+      .getByRole("textbox", { name: "Image URL" })
+      .fill("/images/quay.png");
+    await button("Apply").click();
+
+    await expect.poll(html).toContain('<img src="/images/quay.png"');
+  });
+
+  it("inserts an image from its address, described by its alt text", async () => {
+    await render(<Form defaultValue="<p>Harbour</p>" />);
+
+    await textbox().getByText("Harbour").click();
+    await button("Image").click();
+    await expect.element(button("Apply")).toBeDisabled();
+    await page.getByRole("textbox", { name: "Image URL" }).fill(IMAGE);
+    await page
+      .getByRole("textbox", { name: /^Alt text/ })
+      .fill("The harbour at dusk");
+    await button("Apply").click();
+
+    await expect
+      .poll(html)
+      .toContain(`<img src="${IMAGE}" alt="The harbour at dusk">`);
+    await expect
+      .element(textbox().getByRole("img", { name: "The harbour at dusk" }))
+      .toBeVisible();
+  });
+
+  it("captions an image, under it", async () => {
+    await render(<Form defaultValue="<p>Harbour</p>" />);
+
+    await textbox().getByText("Harbour").click();
+    await button("Image").click();
+    await page.getByRole("textbox", { name: "Image URL" }).fill(IMAGE);
+    await page.getByRole("textbox", { name: /^Alt text/ }).fill("The harbour");
+    await page
+      .getByRole("textbox", { name: "Caption" })
+      .fill("The harbour from the quay");
+    await button("Apply").click();
+
+    await expect
+      .poll(html)
+      .toContain(
+        `<figure><img src="${IMAGE}" alt="The harbour"><figcaption>The harbour from the quay</figcaption></figure>`
+      );
+    await expect
+      .element(textbox().getByText("The harbour from the quay"))
+      .toBeVisible();
+  });
+
+  it("edits a selected image's address, alt text and caption from its menu", async () => {
+    await render(
+      <Form defaultValue={`<p>Harbour</p><img src="${IMAGE}" alt="Old">`} />
+    );
+
+    await textbox().getByRole("img", { name: "Old" }).click();
+    await button("Edit image").click();
+    await expect
+      .element(page.getByRole("textbox", { name: /^Alt text/ }))
+      .toHaveValue("Old");
+    await page.getByRole("textbox", { name: /^Alt text/ }).fill("New");
+    await page.getByRole("textbox", { name: "Caption" }).fill("Now captioned");
+    await button("Apply").click();
+
+    await expect
+      .poll(html)
+      .toContain(
+        `<figure><img src="${IMAGE}" alt="New"><figcaption>Now captioned</figcaption></figure>`
+      );
+  });
+
+  it("removes a selected image from its menu", async () => {
+    await render(
+      <Form
+        defaultValue={`<p>Harbour</p><img src="${IMAGE}" alt="The harbour">`}
+      />
+    );
+
+    await textbox().getByRole("img", { name: "The harbour" }).click();
+    await button("Remove image").click();
+
+    await expect.poll(() => images().length).toBe(0);
+    await expect.element(textbox()).toHaveTextContent("Harbour");
+  });
+
+  it("resizes an image by dragging its corner, keeping its shape and size", async () => {
+    await render(
+      <Form
+        defaultValue={`<p>Harbour</p><img src="${IMAGE}" alt="The harbour" width="200" height="100">`}
+      />
+    );
+    const image = textbox().getByRole("img", { name: "The harbour" });
+    await image.click();
+    const handle = textbox()
+      .element()
+      .querySelector<HTMLElement>('[data-resize-handle="bottom-right"]');
+    if (!handle) throw new Error("No resize handle");
+    const box = handle.getBoundingClientRect();
+    const mouse = (type: string, target: EventTarget, dx: number): void => {
+      target.dispatchEvent(
+        new MouseEvent(type, {
+          bubbles: true,
+          clientX: box.left + box.width / 2 + dx,
+          clientY: box.top + box.height / 2 + dx / 2,
+          button: 0,
+          buttons: type === "mouseup" ? 0 : 1
+        })
+      );
+    };
+
+    mouse("mousedown", handle, 0);
+    mouse("mousemove", document, -100);
+    mouse("mouseup", document, -100);
+
+    await expect.poll(html).toMatch(/<img [^>]*width="100"/);
+    expect(html()).toMatch(/<img [^>]*height="50"/);
+  });
+
+  it.each([
+    [
+      "with its size as attributes",
+      `<p>Walk</p><img src="${IMAGE}" alt="The harbour" width="120" height="60">`,
+      { alt: "The harbour", width: 120 }
+    ],
+    [
+      "with its width in its style",
+      `<p>Walk</p><img src="${IMAGE}" alt="The harbour" style="width: 150px">`,
+      { alt: "The harbour", width: 150 }
+    ],
+    [
+      "in a paragraph, with text either side",
+      `<p>Before <img src="${IMAGE}" alt="The harbour"> after</p>`,
+      { alt: "The harbour", width: 200 }
+    ]
+  ])("keeps an image written %s", async (_, markup, expected) => {
+    await render(<Form defaultValue={markup} />);
+
+    await expect.poll(() => images().length).toBe(1);
+    const [image] = images();
+    expect(image?.getAttribute("src")).toBe(IMAGE);
+    expect(image?.getAttribute("alt")).toBe(expected.alt);
+    // At the size it was given, or its own: the test image is 200 wide
+    await expect
+      .poll(() => Math.round(image?.getBoundingClientRect().width ?? 0))
+      .toBe(expected.width);
+  });
+
+  it("writes an old image's size back as an attribute, as it's saved", async () => {
+    await render(
+      <Form
+        defaultValue={`<p>Walk</p><img src="${IMAGE}" alt="The harbour" style="width: 150px">`}
+      />
+    );
+
+    await textbox().getByText("Walk").click();
+    await userEvent.keyboard("{End}s");
+
+    await expect.poll(html).toMatch(/<img [^>]*width="150"/);
+  });
+
+  it("keeps a captioned figure's image and caption", async () => {
+    await render(
+      <Form
+        defaultValue={`<figure><img src="${IMAGE}" alt="The harbour"><figcaption>From the quay</figcaption></figure>`}
+      />
+    );
+
+    await expect.poll(() => images().length).toBe(1);
+    await expect.element(textbox().getByText("From the quay")).toBeVisible();
+  });
+
   it("undoes and redoes, each only when there's something to", async () => {
     await render(<Form />);
     await expect.element(button("Undo")).toBeDisabled();
@@ -1170,6 +1371,7 @@ describe("RichTextEditor", () => {
     await expect.element(button("Highlight color")).toBeDisabled();
     await expect.element(button("Link")).toBeDisabled();
     await expect.element(button("Table")).toBeDisabled();
+    await expect.element(button("Image")).toBeDisabled();
   });
 
   it("can be read and focused but not edited while it's read only", async () => {

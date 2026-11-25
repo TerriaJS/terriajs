@@ -26,6 +26,7 @@ import {
   type GroupProps as AriaGroupProps
 } from "react-aria-components/Group";
 import { useLocalizedStrings } from "../../i18n/useLocalizedStrings";
+import { CaptionedImage } from "./captionedImage";
 import { isLinkable } from "./linkAddress";
 import { LinkFollowsText } from "./linkFollowsText";
 import { LinkOpensOnModifierClick } from "./linkOpensOnModifierClick";
@@ -69,8 +70,8 @@ type RichTextEditorProps = {
   /** Focusable and readable, but not editable */
   isReadOnly?: boolean;
   /** Tiptap extensions, after its own: StarterKit, Subscript, Superscript,
-   * TextStyle, Color, Highlight, TableKit, TextAlign, Placeholder and
-   * CharacterCount */
+   * TextStyle, Color, Highlight, TableKit, an image with a caption,
+   * TextAlign, Placeholder and CharacterCount */
   extensions?: Extensions;
   /** Tiptap's own options, for what the props don't cover: those they do
    * aren't taken, as they'd replace them */
@@ -199,6 +200,7 @@ const RichTextEditorRoot = ({
       // Columns resize by dragging their edges
       TableKit.configure({ table: { resizable: true } }),
       TableShortcuts,
+      CaptionedImage,
       TextAlign.configure({ types: ["heading", "paragraph"] }),
       Placeholder.configure({ placeholder: placeholder ?? "" }),
       CharacterCount.configure({ limit: maxLength ?? null }),

@@ -144,6 +144,23 @@
       font-size: var(--terria-ds-dimensions-font-text-sm);
     }
 
+    /* Images keep within the text's width, at their own shape; a caption
+       sits under its image */
+    & img {
+      max-inline-size: 100%;
+      block-size: auto;
+    }
+
+    & figure {
+      margin-inline: 0;
+    }
+
+    & figcaption {
+      margin-block-start: var(--terria-ds-dimensions-spacing-1);
+      color: var(--terria-ds-text-muted);
+      font-size: var(--terria-ds-dimensions-font-text-sm);
+    }
+
     /* Tables fill the width, their cells ruled, the header row filled */
     & table {
       inline-size: 100%;

@@ -92,10 +92,12 @@
     }
   }
 
-  /* The menus by a link and a table: a raised surface, as a popover's */
+  /* The menus by a link, a table and an image: a raised surface, as a
+     popover's */
   :is(
     [data-tds="rich-text-editor-link-menu"],
-    [data-tds="rich-text-editor-table-menu"]
+    [data-tds="rich-text-editor-table-menu"],
+    [data-tds="rich-text-editor-image-menu"]
   ) {
     padding: var(--terria-ds-dimensions-spacing-1);
     border-radius: var(--terria-ds-radius-lg);
@@ -114,6 +116,13 @@
     }
 
     & [data-tds="rich-text-editor-link-form"] {
+      inline-size: 18rem;
+      padding: var(--terria-ds-dimensions-spacing-2);
+    }
+  }
+
+  [data-tds="rich-text-editor-image-menu"] {
+    & [data-tds="rich-text-editor-image-form"] {
       inline-size: 18rem;
       padding: var(--terria-ds-dimensions-spacing-2);
     }
@@ -158,6 +167,51 @@
     /* The text, while the pointer is at a column's edge */
     & [data-tds="rich-text-editor-text"].resize-cursor {
       cursor: col-resize;
+    }
+
+    /* An image's corners, to resize it by, shown while it's selected */
+    & [data-tds="rich-text-editor-image"] [data-resize-handle] {
+      --_handle-size: var(--terria-ds-dimensions-spacing-2-5);
+
+      /* Over the image it's at the corner of */
+      --_handle-layer: 1;
+
+      z-index: var(--_handle-layer);
+      inline-size: var(--_handle-size);
+      block-size: var(--_handle-size);
+      margin: calc(var(--_handle-size) / -2);
+      border: var(--terria-ds-field-border-width) solid var(--terria-ds-primary);
+      border-radius: var(--terria-ds-radius-full);
+      background-color: var(--terria-ds-surface-default);
+      visibility: hidden;
+    }
+
+    & [data-tds="rich-text-editor-image"] [data-resize-container] {
+      display: inline-block;
+      position: relative;
+      max-inline-size: 100%;
+    }
+
+    &
+      [data-tds="rich-text-editor-image"][class~="ProseMirror-selectednode"]
+      :is([data-resize-handle], img) {
+      visibility: visible;
+    }
+
+    &
+      [data-tds="rich-text-editor-image"][class~="ProseMirror-selectednode"]
+      img {
+      outline: var(--terria-ds-focus-ring-width) solid var(--terria-ds-primary);
+    }
+
+    & [data-resize-handle="top-left"],
+    & [data-resize-handle="bottom-right"] {
+      cursor: nwse-resize;
+    }
+
+    & [data-resize-handle="top-right"],
+    & [data-resize-handle="bottom-left"] {
+      cursor: nesw-resize;
     }
 
     /* Cells selected together, across a table */
