@@ -7,6 +7,8 @@ import {
 import type { DOMRenderProps } from "react-aria-components";
 import { Group, type GroupProps } from "react-aria-components/Group";
 import type { ButtonSize, ButtonVariant } from "../Button/Button";
+import { useSlottedContext } from "react-aria-components/slots";
+import { ToggleButtonGroupContext } from "react-aria-components/ToggleButtonGroup";
 import { ButtonGroupContext } from "./ButtonGroupContext";
 import { dataAttr } from "../../utils/dataAttr";
 import "./ButtonGroup.css";
@@ -31,11 +33,15 @@ const ButtonGroupRoot = forwardRef<HTMLDivElement, ButtonGroupProps>(
       variant,
       isDisabled,
       fullWidth,
-      orientation = "horizontal",
+      orientation: ownOrientation,
       ...props
     },
     ref
   ) => {
+    // A toolbar hands its way to groups through React Aria's context
+    const racContext = useSlottedContext(ToggleButtonGroupContext);
+    const orientation =
+      ownOrientation ?? racContext?.orientation ?? "horizontal";
     const context = useMemo(
       () => ({ size, variant, isDisabled, fullWidth }),
       [size, variant, isDisabled, fullWidth]

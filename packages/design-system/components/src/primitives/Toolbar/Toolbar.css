@@ -1,0 +1,49 @@
+/**
+ * Toolbar Component Styles
+ *
+ * Its controls 8px apart, with short separators between groups. Attached, it
+ * sits on a rounded, raised surface of its own.
+ */
+
+@layer terria-ds.components {
+  [data-tds="toolbar"] {
+    --_toolbar-separator-length: 18px;
+
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--terria-ds-dimensions-spacing-2);
+    align-items: center;
+    inline-size: fit-content;
+
+    &[data-tds-orientation="vertical"] {
+      flex-direction: column;
+    }
+
+    & > [data-tds="separator"] {
+      align-self: center;
+      margin: 0;
+
+      &[data-orientation="vertical"] {
+        block-size: var(--_toolbar-separator-length);
+      }
+
+      &[data-orientation="horizontal"] {
+        inline-size: var(--_toolbar-separator-length);
+      }
+    }
+  }
+
+  [data-tds="toolbar"][data-tds-attached] {
+    padding: var(--terria-ds-dimensions-spacing-1);
+    border-radius: var(--terria-ds-dimensions-radius-rounded-4xl);
+    background-color: var(--terria-ds-surface-bg);
+    box-shadow: var(--terria-ds-shadow-overlay);
+    backdrop-filter: var(--terria-ds-backdrop-blur);
+
+    /* Forced-colors mode drops shadows and backgrounds; an outline keeps its
+       edge */
+    @media (forced-colors: active) {
+      outline: 1px solid CanvasText;
+    }
+  }
+}
