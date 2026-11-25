@@ -1,3 +1,4 @@
+import { runInAction } from "mobx";
 import L from "leaflet";
 import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-react";
@@ -475,5 +476,48 @@ describe("UserInterface", () => {
     await expect.poll(() => document.getAnimations().length).toBe(0);
     expect(panel.getBoundingClientRect().left).toBe(left);
     expect(gap()).toBe(16);
+  });
+
+  it("scrolls only the story's scenes, with capturing one at the editor's foot", async () => {
+    const { terria, viewState } = createTerria();
+    runInAction(() => {
+      terria.stories = Array.from({ length: 30 }, (_, index) => ({
+        id: `scene-${index}`,
+        title: `Scene ${index + 1}`,
+        text: "<p>Somewhere on the map.</p>",
+        shareData: { version: "8.0.0", initSources: [] }
+      }));
+    });
+    const screen = await render(
+      <UserInterface terria={terria} viewState={viewState} />
+    );
+
+    await screen.getByRole("button", { name: "Story" }).click();
+
+    const editor = screen.getByRole("complementary", { name: "Story editor" });
+    const scenes = editor.getByRole("grid", { name: "Scenes (30)" });
+    await expect.element(scenes).toBeVisible();
+    // What scrolls around the scenes
+    let scrolling = scenes.element().parentElement;
+    while (scrolling && scrolling.scrollHeight <= scrolling.clientHeight) {
+      scrolling = scrolling.parentElement;
+    }
+    if (!scrolling) throw new Error("Nothing scrolls the scenes");
+    expect(editor.element().contains(scrolling)).toBe(true);
+    for (const name of ["Play", "Remove all scenes", "Capture Scene"]) {
+      expect(
+        scrolling.contains(editor.getByRole("button", { name }).element())
+      ).toBe(false);
+    }
+    // Once it has slid in
+    const footGap = (): number =>
+      Math.round(
+        editor.element().getBoundingClientRect().bottom -
+          editor
+            .getByRole("button", { name: "Capture Scene" })
+            .element()
+            .getBoundingClientRect().bottom
+      );
+    await expect.poll(footGap).toBeLessThanOrEqual(24);
   });
 });
