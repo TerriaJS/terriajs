@@ -182,6 +182,36 @@
       cursor: col-resize;
     }
 
+    /* An image's caption line: written where it is, its placeholder
+       showing while it's empty, and only shown, empty, while the image is
+       selected or the caption has focus */
+
+    /* A column: its image and caption placed to its alignment */
+    & [data-tds="rich-text-editor-image"] {
+      display: flex;
+      flex-direction: column;
+    }
+
+    & [data-tds="rich-text-editor-image"] figcaption {
+      min-block-size: 1lh;
+      outline: none;
+      cursor: text;
+
+      &[data-empty]::before {
+        color: var(--terria-ds-field-placeholder);
+        content: attr(data-placeholder);
+        pointer-events: none;
+      }
+    }
+
+    &
+      [data-tds="rich-text-editor-image"]:not(
+        [class~="ProseMirror-selectednode"]
+      )
+      figcaption[data-empty]:not(:focus) {
+      display: none;
+    }
+
     /* An image's corners, to resize it by, shown while it's selected */
     & [data-tds="rich-text-editor-image"] [data-resize-handle*="-"] {
       --_handle-size: var(--terria-ds-dimensions-spacing-2-5);

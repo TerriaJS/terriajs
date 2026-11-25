@@ -80,6 +80,7 @@ const EN_US = {
   "richTextEditor.bold": "Bold",
   "richTextEditor.bulletList": "Bulleted list",
   "richTextEditor.cancel": "Cancel",
+  "richTextEditor.captionPlaceholder": "Add a caption",
   "richTextEditor.characters": (values, formatter) => {
     const count = Number(values["characters"]);
     const characters = `${formatter.number(count)} ${formatter.plural(count, { one: "character", other: "characters" })}`;
