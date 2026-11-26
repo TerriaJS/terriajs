@@ -1,24 +1,38 @@
 /**
  * Slider Component Styles
  *
- * The thumb's outer box is fill-coloured and 2px wider than the white pill
- * drawn in it, so the fill always shows a 2px margin around the pill.
+ * The track is a 24px band to press; the bar is painted across its middle,
+ * so a thin bar keeps a target big enough to hit. Two variants:
+ * compact, an 8px bar and a 24×16 pill;
+ * slim, a 4px bar and a 16px dot.
  */
 
 @layer terria-ds.components {
+  /* Sizes come from the slider tokens, not the spacing scale: an app that
+     changes the spacing changes the space round a slider, not the slider */
   [data-tds="slider"] {
-    --_slider-size: var(--terria-ds-dimensions-spacing-5);
-    --_slider-pill-long: var(--terria-ds-dimensions-spacing-6);
-    --_slider-pill-short: var(--terria-ds-dimensions-spacing-4);
-    --_slider-gap: var(--terria-ds-dimensions-spacing-0-5);
-    --_slider-thumb-long: calc(
-      var(--_slider-pill-long) + 2 * var(--_slider-gap)
-    );
+    /* The band to press */
+    --_slider-hit: var(--terria-ds-slider-area-height);
+
+    /* The bar painted across it */
+    --_slider-bar: var(--terria-ds-slider-compact-track-height);
+
+    /* The thumb along the track and across it, and its primary ring */
+    --_slider-thumb-long: var(--terria-ds-slider-compact-thumb-width);
+    --_slider-thumb-short: var(--terria-ds-slider-compact-thumb-height);
+    --_slider-thumb-ring: var(--terria-ds-slider-compact-thumb-inset);
+    --_slider-tick-size: var(--terria-ds-slider-compact-tick-size);
+
+    /* The focus glow round the thumb, 4px */
+    --_slider-halo: 0.25rem;
 
     /* Room at each end for half a thumb, so it stops at the track's edge */
     --_slider-end: calc(var(--_slider-thumb-long) / 2);
+
+    /* From the track's side to the bar's */
+    --_slider-bar-inset: calc((var(--_slider-hit) - var(--_slider-bar)) / 2);
+    --_slider-track: var(--terria-ds-neutral-hover);
     --_slider-fill: var(--terria-ds-primary);
-    --_slider-radius: var(--terria-ds-dimensions-radius-rounded-xl);
 
     /* Ticks and thumbs paint above the track's ends; thumbs come later, so above ticks */
     --_slider-above-ends: 1;
@@ -29,7 +43,7 @@
       "track track"
       "marks marks";
     grid-template-columns: 1fr auto;
-    gap: var(--terria-ds-dimensions-spacing-1);
+    gap: var(--terria-ds-space-xs);
     inline-size: 100%;
 
     &[data-disabled] {
@@ -46,12 +60,24 @@
     }
   }
 
+  /* A thinner bar, a round dot and a wider glow */
+  [data-tds="slider"][data-tds-variant="slim"] {
+    --_slider-bar: var(--terria-ds-slider-slim-track-height);
+    --_slider-thumb-long: var(--terria-ds-slider-slim-thumb-size);
+    --_slider-thumb-short: var(--terria-ds-slider-slim-thumb-size);
+    --_slider-thumb-ring: var(--terria-ds-slider-slim-thumb-border);
+    --_slider-tick-size: var(--terria-ds-slider-slim-tick-size);
+    --_slider-halo: 0.375rem;
+  }
+
   [data-tds="slider-output"] {
     grid-area: output;
     color: var(--terria-ds-text-foreground);
     font-size: var(--terria-ds-text-size-body);
     font-weight: var(--terria-ds-font-medium);
     font-variant-numeric: tabular-nums;
+
+    /* The label's, so the two line up */
     line-height: var(--terria-ds-line-height-body-lg);
     text-align: end;
   }
@@ -63,21 +89,24 @@
   [data-tds="slider-track"] {
     position: relative;
     grid-area: track;
-    background-color: var(--terria-ds-neutral);
+    background: linear-gradient(var(--_slider-track) 0 0) center /
+      var(--_slider-bar-box) no-repeat;
 
     &::before,
     &::after {
       content: "";
       position: absolute;
-      background-color: var(--terria-ds-neutral);
+      background-color: var(--_slider-track);
     }
   }
 
-  /* The fill knows its own range, so it fills the track's ends itself when
-     it reaches them, over the track's neutral ones */
+  /* React Aria sizes the fill across the whole track, so its bar is painted
+     like the track's. It knows its own range, so it fills the track's ends
+     itself when it reaches them, over the track's own */
   [data-tds="slider-fill"] {
     z-index: var(--_slider-above-ends);
-    background-color: var(--_slider-fill);
+    background: linear-gradient(var(--_slider-fill) 0 0) center /
+      var(--_slider-bar-box) no-repeat;
     pointer-events: none;
 
     &[data-tds-fill-start]::before,
@@ -88,31 +117,29 @@
     }
   }
 
-  /* 3px dots. Each sets its position along the track inline, as React Aria
-     does for the thumbs; a logical margin centres it there in either direction */
+  /* Dots, sized per variant. Each sets its position along the track inline,
+     as React Aria does for the thumbs; a logical margin centres it there in
+     either direction */
   [data-tds="slider-tick"] {
-    --_slider-tick-size: 0.1875rem;
-
     position: absolute;
     z-index: var(--_slider-above-ends);
     inline-size: var(--_slider-tick-size);
     block-size: var(--_slider-tick-size);
     border-radius: var(--terria-ds-radius-full);
-    background-color: var(--terria-ds-field-placeholder);
-    opacity: 0.17;
+    background-color: var(--terria-ds-text-muted);
     pointer-events: none;
 
     &[data-tds-filled] {
-      background-color: var(--terria-ds-primary-foreground);
+      background-color: var(--terria-ds-colors-white);
     }
   }
 
   [data-tds="slider-marks"] {
     position: relative;
     grid-area: marks;
-    color: var(--terria-ds-text-foreground);
+    color: var(--terria-ds-text-muted);
     font-size: var(--terria-ds-text-size-nano);
-    line-height: var(--terria-ds-line-height-body);
+    line-height: var(--terria-ds-line-height-nano);
   }
 
   [data-tds="slider-mark"] {
@@ -120,14 +147,20 @@
     white-space: nowrap;
   }
 
+  /* A primary pill or dot around a white one, which shrinks while dragged.
+     The white reads the same in light and dark */
   [data-tds="slider-thumb"] {
     z-index: var(--_slider-above-ends);
     display: flex;
     align-items: center;
     justify-content: center;
     box-sizing: border-box;
+
+    /* The primary ring round the white centre */
+    padding: var(--_slider-thumb-ring);
     border-radius: var(--terria-ds-radius-full);
     background-color: var(--_slider-fill);
+    box-shadow: var(--terria-ds-shadow-switch);
     cursor: grab;
     transition: box-shadow var(--terria-ds-duration-150)
       var(--terria-ds-ease-out);
@@ -137,17 +170,23 @@
       transition: none;
     }
 
-    /* The white pill */
     &::after {
       content: "";
-      border-radius: var(--terria-ds-dimensions-radius-rounded-lg);
-      background-color: var(--terria-ds-primary-foreground);
+      inline-size: 100%;
+      block-size: 100%;
+      border-radius: var(--terria-ds-radius-full);
+      background-color: var(--terria-ds-colors-white);
       transition: scale var(--terria-ds-duration-150)
         var(--terria-ds-ease-in-out);
 
       @media (prefers-reduced-motion: reduce) {
         transition: none;
       }
+    }
+
+    /* Under the pointer, and while it's dragged, a neutral halo round it */
+    &:is([data-hovered], [data-dragging]):not([data-disabled]) {
+      box-shadow: 0 0 0 0.25rem var(--terria-ds-surface-tint-strong);
     }
 
     &[data-dragging] {
@@ -159,7 +198,7 @@
     }
 
     &[data-focus-visible] {
-      box-shadow: var(--terria-ds-shadow-focus-ring);
+      box-shadow: 0 0 0 var(--_slider-halo) var(--terria-ds-focus-ring-halo);
 
       /* Shadows are dropped in forced-colors mode; this outline shows there instead */
       outline: var(--terria-ds-focus-ring-width) solid transparent;
@@ -171,8 +210,10 @@
   }
 
   [data-tds="slider"][data-orientation="horizontal"] {
+    --_slider-bar-box: 100% var(--_slider-bar);
+
     [data-tds="slider-track"] {
-      block-size: var(--_slider-size);
+      block-size: var(--_slider-hit);
       margin-inline: var(--_slider-end);
     }
 
@@ -180,26 +221,26 @@
     :is([data-tds="slider-track"], [data-tds="slider-fill"]) {
       &::before,
       &::after {
-        inset-block: 0;
+        inset-block: var(--_slider-bar-inset);
         inline-size: var(--_slider-end);
       }
 
       &::before {
         inset-inline-end: 100%;
-        border-start-start-radius: var(--_slider-radius);
-        border-end-start-radius: var(--_slider-radius);
+        border-start-start-radius: var(--terria-ds-radius-full);
+        border-end-start-radius: var(--terria-ds-radius-full);
       }
 
       &::after {
         inset-inline-start: 100%;
-        border-start-end-radius: var(--_slider-radius);
-        border-end-end-radius: var(--_slider-radius);
+        border-start-end-radius: var(--terria-ds-radius-full);
+        border-end-end-radius: var(--terria-ds-radius-full);
       }
     }
 
     /* Spans the same range as the track, so each label centres on its value */
     [data-tds="slider-marks"] {
-      block-size: var(--terria-ds-line-height-body);
+      block-size: var(--terria-ds-line-height-nano);
       margin-inline: var(--_slider-end);
     }
 
@@ -238,21 +279,18 @@
     [data-tds="slider-thumb"] {
       inset-block-start: 50%;
       inline-size: var(--_slider-thumb-long);
-      block-size: 100%;
-
-      &::after {
-        inline-size: var(--_slider-pill-long);
-        block-size: var(--_slider-pill-short);
-      }
+      block-size: var(--_slider-thumb-short);
     }
   }
 
   [data-tds="slider"][data-orientation="vertical"] {
+    --_slider-bar-box: var(--_slider-bar) 100%;
+
     grid-template:
       "output output output" auto
       ". track marks" 1fr
       "label label label" auto / 1fr auto 1fr;
-    gap: var(--terria-ds-dimensions-spacing-2);
+    gap: var(--terria-ds-space-sm);
     block-size: 100%;
 
     & > [data-tds="label"],
@@ -263,7 +301,7 @@
 
     [data-tds="slider-track"] {
       justify-self: center;
-      inline-size: var(--_slider-size);
+      inline-size: var(--_slider-hit);
       margin-block: var(--_slider-end);
     }
 
@@ -271,21 +309,21 @@
     :is([data-tds="slider-track"], [data-tds="slider-fill"]) {
       &::before,
       &::after {
-        inset-inline: 0;
+        inset-inline: var(--_slider-bar-inset);
         block-size: var(--_slider-end);
       }
 
       /* The start is the bottom */
       &::before {
         inset-block-start: 100%;
-        border-end-start-radius: var(--_slider-radius);
-        border-end-end-radius: var(--_slider-radius);
+        border-end-start-radius: var(--terria-ds-radius-full);
+        border-end-end-radius: var(--terria-ds-radius-full);
       }
 
       &::after {
         inset-block-end: 100%;
-        border-start-start-radius: var(--_slider-radius);
-        border-start-end-radius: var(--_slider-radius);
+        border-start-start-radius: var(--terria-ds-radius-full);
+        border-start-end-radius: var(--terria-ds-radius-full);
       }
     }
 
@@ -298,7 +336,7 @@
     [data-tds="slider-marks"] {
       justify-self: start;
       margin-block: var(--_slider-end);
-      padding-inline-start: var(--terria-ds-dimensions-spacing-2);
+      padding-inline-start: var(--terria-ds-space-sm);
     }
 
     [data-tds="slider-mark"] {
@@ -310,13 +348,8 @@
          stays physical too, or it would land off-centre in right-to-left */
       /* eslint-disable-next-line css/prefer-logical-properties */
       left: 50%;
-      inline-size: 100%;
+      inline-size: var(--_slider-thumb-short);
       block-size: var(--_slider-thumb-long);
-
-      &::after {
-        inline-size: var(--_slider-pill-short);
-        block-size: var(--_slider-pill-long);
-      }
     }
   }
 }

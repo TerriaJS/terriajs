@@ -295,6 +295,88 @@ describe("Slider", () => {
     await userEvent.unhover(to);
   });
 
+  describe("its thumb's halo, as in the design", () => {
+    // A 4px ring in the theme's strong surface tint, as the computed shadow
+    // gives it
+    const tintHalo = (): string => {
+      const probe = document.createElement("span");
+      probe.style.color = "var(--terria-ds-surface-tint-strong)";
+      document.body.append(probe);
+      const color = getComputedStyle(probe).color;
+      probe.remove();
+      return `${color} 0px 0px 0px 4px`;
+    };
+    const thumbOf = (container: HTMLElement): HTMLElement => {
+      const thumb = container.querySelector<HTMLElement>(
+        '[data-tds="slider-thumb"]'
+      );
+      if (!thumb) throw new Error("No thumb");
+      return thumb;
+    };
+
+    it.each(["compact", "slim"] as const)(
+      "rings a %s thumb with a neutral halo while the pointer's over it",
+      async (variant) => {
+        const screen = await render(
+          <Slider label="Opacity" defaultValue={30} variant={variant} />
+        );
+        const thumb = thumbOf(screen.container);
+
+        await userEvent.hover(thumb);
+
+        await expect
+          .poll(() => getComputedStyle(thumb).boxShadow)
+          .toBe(tintHalo());
+        await userEvent.unhover(thumb);
+      }
+    );
+
+    it("keeps the halo while the thumb's dragged", async () => {
+      const screen = await render(<Slider label="Opacity" defaultValue={30} />);
+      const thumb = thumbOf(screen.container);
+      const { left, top, width, height } = thumb.getBoundingClientRect();
+      const at = { clientX: left + width / 2, clientY: top + height / 2 };
+
+      thumb.dispatchEvent(
+        new PointerEvent("pointerdown", {
+          ...at,
+          bubbles: true,
+          pointerId: 1,
+          pointerType: "mouse",
+          isPrimary: true,
+          button: 0,
+          buttons: 1
+        })
+      );
+      await expect.poll(() => thumb.hasAttribute("data-dragging")).toBe(true);
+
+      await expect
+        .poll(() => getComputedStyle(thumb).boxShadow)
+        .toBe(tintHalo());
+      window.dispatchEvent(
+        new PointerEvent("pointerup", {
+          ...at,
+          bubbles: true,
+          pointerId: 1,
+          pointerType: "mouse",
+          isPrimary: true,
+          button: 0
+        })
+      );
+    });
+  });
+
+  it("lines its value up with its label, at the label's line height", async () => {
+    const screen = await render(<Slider label="Opacity" defaultValue={30} />);
+    const label = screen.container.querySelector('[data-tds="label"]');
+    const output = screen.container.querySelector('[data-tds="slider-output"]');
+    if (!label || !output) throw new Error("No header");
+
+    expect(getComputedStyle(output).lineHeight).toBe(
+      getComputedStyle(label).lineHeight
+    );
+  });
+
   it("shows a tooltip for each thumb of a range", async () => {
     const screen = await render(
       <Slider label="Year" defaultValue={[20, 80]} showTooltip />
@@ -386,6 +468,41 @@ describe("Slider", () => {
     expect(first.left).toBeGreaterThanOrEqual(slider?.left ?? Infinity);
     expect(last.right).toBeLessThanOrEqual(slider?.right ?? -Infinity);
   });
+
+  const box = (
+    screen: Awaited<ReturnType<typeof render>>,
+    part: string
+  ): DOMRect | undefined =>
+    screen.container
+      .querySelector(`[data-tds='slider-${part}']`)
+      ?.getBoundingClientRect();
+
+  it.each([
+    ["compact", undefined, { inline: 24, block: 16 }],
+    ["slim", "slim", { inline: 16, block: 16 }]
+  ] as const)(
+    "draws a %s thumb as in the design",
+    async (_, variant, expected) => {
+      const screen = await render(
+        <Slider label="Opacity" defaultValue={30} variant={variant} />
+      );
+
+      expect(box(screen, "thumb")?.width).toBe(expected.inline);
+      expect(box(screen, "thumb")?.height).toBe(expected.block);
+    }
+  );
+
+  // However thin the bar, the track keeps a 24px target to press
+  it.each(["compact", "slim"] as const)(
+    "keeps a %s track 24px tall to press",
+    async (variant) => {
+      const screen = await render(
+        <Slider label="Opacity" defaultValue={30} variant={variant} />
+      );
+
+      expect(box(screen, "track")?.height).toBe(24);
+    }
+  );
 });
 
 describe("SliderPrimitive", () => {

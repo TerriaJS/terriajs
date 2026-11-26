@@ -52,7 +52,7 @@ const FIGMA_PAGES = {
   Select: "5375-70822",
   Separator: "5375-70816",
   Skeleton: "6141-14118",
-  Slider: "5375-69689",
+  Slider: "14953-1196",
   Spinner: "5375-71607",
   Surface: "17294-52295",
   Switch: "5375-71127",
