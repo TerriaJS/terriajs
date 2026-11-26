@@ -771,7 +771,8 @@ export type {
   SliderThumbProps,
   SliderTicksProps,
   SliderTooltipContent,
-  SliderTrackProps
+  SliderTrackProps,
+  SliderVariant
 } from "./primitives/Slider";
 export {
   moveItems,

@@ -40,5 +40,6 @@ export type {
   SliderThumbProps,
   SliderTicksProps,
   SliderTooltipContent,
-  SliderTrackProps
+  SliderTrackProps,
+  SliderVariant
 } from "./Slider";

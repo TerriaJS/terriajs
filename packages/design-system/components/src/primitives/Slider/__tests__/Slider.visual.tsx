@@ -29,7 +29,15 @@ const thumb = (index = 0): Locator => {
 const CASES: Record<string, SliderProps> = {
   single: {},
   range: { label: "Price", defaultValue: [20, 60] },
-  vertical: { orientation: "vertical", step: 10, showSteps: true }
+  vertical: { orientation: "vertical", step: 10, showSteps: true },
+  "slim single": { variant: "slim" },
+  "slim range": { variant: "slim", label: "Price", defaultValue: [20, 60] },
+  "slim vertical": {
+    variant: "slim",
+    orientation: "vertical",
+    step: 10,
+    showSteps: true
+  }
 };
 
 describe.each(Object.entries(CASES))("Slider %s", (_, props) => {
@@ -163,6 +171,18 @@ describe("Slider", () => {
     ["maximum", 100]
   ])("at the %s", async (_, value) => {
     await render(slider({ defaultValue: value }));
+    await snap();
+  });
+
+  it("slim, steps and marks", async () => {
+    await render(
+      slider({
+        variant: "slim",
+        step: 10,
+        showSteps: true,
+        marks: [0, 50, 100]
+      })
+    );
     await snap();
   });
 
