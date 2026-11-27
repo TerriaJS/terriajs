@@ -1,10 +1,13 @@
 import L from "leaflet";
-import { action, computed, runInAction, when } from "mobx";
+import { action, computed, observable, runInAction, when } from "mobx";
 import Cartesian3 from "terriajs-cesium/Source/Core/Cartesian3";
 import CesiumMath from "terriajs-cesium/Source/Core/Math";
 import Rectangle from "terriajs-cesium/Source/Core/Rectangle";
 import runLater from "../../lib/Core/runLater";
+import ImageryProviderLeafletTileLayer from "../../lib/Map/Leaflet/ImageryProviderLeafletTileLayer";
+import MappableMixin from "../../lib/ModelMixins/MappableMixin";
 import CameraView from "../../lib/Models/CameraView";
+import UrlTemplateImageryCatalogItem from "../../lib/Models/Catalog/CatalogItems/UrlTemplateImageryCatalogItem";
 import { createTerriaConfig } from "../../lib/Models/Config/TerriaConfig";
 import WebMapServiceCatalogItem from "../../lib/Models/Catalog/Ows/WebMapServiceCatalogItem";
 import CommonStrata from "../../lib/Models/Definition/CommonStrata";
@@ -26,14 +29,16 @@ describe("Leaflet Model", function () {
   // let layers: [L.Layer];
   let layers: any[];
   let terriaProgressEvt: jasmine.Spy;
+  const viewerItems = observable.box<MappableMixin.Instance[]>([]);
 
   beforeEach(function () {
+    runInAction(() => viewerItems.set([]));
     terria = new Terria({
       baseUrl: "./"
     });
     terriaViewer = new TerriaViewer(
       terria,
-      computed(() => [])
+      computed(() => viewerItems.get())
     );
     container = document.createElement("div");
     container.id = "container";
@@ -325,6 +330,38 @@ describe("Leaflet Model", function () {
         expect(rectangle.east).not.toBe(156.31347);
         expect(rectangle.north).not.toBe(-22.83694);
       });
+    });
+  });
+
+  describe("imagery opacity", function () {
+    function makeItem(id: string, opacity: number) {
+      const item = new UrlTemplateImageryCatalogItem(id, terria);
+      item.setTrait(CommonStrata.user, "url", L.Util.emptyImageUrl);
+      item.setTrait(CommonStrata.user, "opacity", opacity);
+      return item;
+    }
+
+    function layerOpacity(item: UrlTemplateImageryCatalogItem) {
+      let opacity: number | undefined;
+      leaflet.map.eachLayer((layer) => {
+        if (
+          layer instanceof ImageryProviderLeafletTileLayer &&
+          layer.imageryProvider === item.imageryProvider
+        ) {
+          opacity = layer.options.opacity;
+        }
+      });
+      return opacity;
+    }
+
+    it("draws the basemap solid and leaves other layers' opacity alone", async function () {
+      const baseMap = makeItem("test-basemap", 0.3);
+      const overlay = makeItem("test-overlay", 0.5);
+      await terriaViewer.setBaseMap(baseMap);
+      runInAction(() => viewerItems.set([overlay]));
+
+      expect(layerOpacity(baseMap)).toBe(1);
+      expect(layerOpacity(overlay)).toBe(0.5);
     });
   });
 });

@@ -427,6 +427,7 @@ export default class Leaflet extends GlobeOrMap {
             item.leafletUpdateInterval;
         }
         return {
+          item,
           parts: parts,
           layer: this._makeImageryLayerFromParts(parts, item)
         };
@@ -447,9 +448,11 @@ export default class Leaflet extends GlobeOrMap {
 
       // Add layer and update its zIndex
       let zIndex = 100; // Start at an arbitrary value
-      allImagery.reverse().forEach(({ parts, layer }) => {
+      allImagery.reverse().forEach(({ item, parts, layer }) => {
         if (layer && parts.show) {
-          layer.setOpacity(parts.alpha);
+          layer.setOpacity(
+            item === this.terriaViewer.baseMap ? 1 : parts.alpha
+          );
           layer.setZIndex(zIndex);
           zIndex++;
 

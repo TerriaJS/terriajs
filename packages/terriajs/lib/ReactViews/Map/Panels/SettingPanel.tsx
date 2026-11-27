@@ -37,7 +37,7 @@ import { useRefForTerria } from "../../Hooks/useRefForTerria";
 import MenuPanel from "../../StandardUserInterface/customizable/MenuPanel";
 import Styles from "./setting-panel.scss";
 import withControlledVisibility from "../../HOCs/withControlledVisibility";
-import BaseMapOpacitySlider from "./BaseMapOpacitySlider";
+import GroundTransparencySlider from "./GroundTransparencySlider";
 
 const sides = {
   left: keyFromSelector(($) => $.settingPanel.terrain.left),
@@ -298,6 +298,7 @@ const SettingPanel: FC = observer(() => {
             </Text>
           </>
         )}
+        <GroundTransparencySlider />
         {!!supportsSide && (
           <>
             <Spacing bottom={2} />
@@ -370,7 +371,6 @@ const SettingPanel: FC = observer(() => {
             )}
           </Box>
         </>
-        <BaseMapOpacitySlider />
         <>
           <Spacing bottom={2} />
           <Box column>

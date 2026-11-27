@@ -89,4 +89,39 @@ describe("SettingPanel", function () {
       expect(showUndergroundCheckbox()).toBeNull();
     });
   });
+
+  describe("ground transparency", function () {
+    it("sits under Show underground features, before the basemap choices", function () {
+      renderWithContexts(<SettingPanel />, viewState);
+
+      const label = screen.getByText("settingPanel.groundTransparency");
+      const following = Node.DOCUMENT_POSITION_FOLLOWING;
+      expect(
+        showUndergroundCheckbox()!.compareDocumentPosition(label) & following
+      ).toBeTruthy();
+      expect(
+        label.compareDocumentPosition(
+          screen.getByText("settingPanel.baseMap")
+        ) & following
+      ).toBeTruthy();
+    });
+
+    it("shows in 3D Smooth", function () {
+      runInAction(() => {
+        terria.mainViewer.viewerOptions = { useTerrain: false };
+      });
+      renderWithContexts(<SettingPanel />, viewState);
+      expect(
+        screen.queryByText("settingPanel.groundTransparency")
+      ).not.toBeNull();
+    });
+
+    it("is hidden in 2D", function () {
+      runInAction(() => {
+        terria.mainViewer.viewerMode = ViewerMode.Leaflet;
+      });
+      renderWithContexts(<SettingPanel />, viewState);
+      expect(screen.queryByText("settingPanel.groundTransparency")).toBeNull();
+    });
+  });
 });
