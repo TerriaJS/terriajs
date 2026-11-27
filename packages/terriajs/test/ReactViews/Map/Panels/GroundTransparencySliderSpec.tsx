@@ -60,13 +60,13 @@ describe("GroundTransparencySlider", function () {
   it("leaves the basemap's opacity alone", async function () {
     const baseMap = new UrlTemplateImageryCatalogItem("base-map", terria);
     baseMap.setTrait(CommonStrata.user, "url", "base-map/{z}/{x}/{y}.png");
-    baseMap.setTrait(CommonStrata.user, "opacity", 1);
+    baseMap.setTrait(CommonStrata.user, "opacity", 0.6);
     await terria.mainViewer.setBaseMap(baseMap);
 
     fireEvent.keyDown(renderSlider()!, { keyCode: KEY_END });
 
     expect(terria.globeTranslucency).toBe(1);
-    expect(baseMap.opacity).toBe(1);
+    expect(baseMap.opacity).toBe(0.6);
   });
 
   it("is hidden in 2D", function () {
