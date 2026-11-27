@@ -1108,18 +1108,18 @@ describeIfSupported("Cesium Model", function () {
     expect((cesium.scene as any)._depthPlane._ellipsoidOffset).toBe(-100);
   });
 
-  describe("base map opacity", function () {
-    let baseMap: TestOpacityBaseMapItem;
-
-    beforeEach(function () {
-      baseMap = new TestOpacityBaseMapItem("test-opacity-basemap", terria);
-    });
-
+  describe("globe translucency", function () {
     function fade() {
       return cesium.scene.globe.translucency.frontFaceAlphaByDistance;
     }
 
-    it("leaves translucency off when there is no base map", function () {
+    function setTranslucency(value: number) {
+      runInAction(() => {
+        terria.globeTranslucency = value;
+      });
+    }
+
+    it("leaves the globe solid by default", function () {
       const globe = cesium.scene.globe;
       expect(globe.translucency.enabled).toBe(false);
       expect(globe.baseColor).toEqual(Color.BLUE);
@@ -1129,55 +1129,60 @@ describeIfSupported("Cesium Model", function () {
       expect(fade().farValue).toBe(1);
     });
 
-    it("leaves the globe opaque for a base map that supports opacity but never sets it", async function () {
-      // `OpacityTraits.opacity` defaults to 0.8 (a default meant for
-      // workbench overlay layers), so this guards against that default
-      // leaking into the globe's translucency.
-      await terriaViewer.setBaseMap(baseMap);
-      expect(cesium.scene.globe.translucency.enabled).toBe(false);
-      expect(fade().nearValue).toBe(1);
-    });
-
-    it("fades the globe from the base map's opacity near the camera to opaque further away", async function () {
-      baseMap.setTrait(CommonStrata.user, "opacity", 0.5);
-      await terriaViewer.setBaseMap(baseMap);
+    it("fades the globe from see-through near the camera to opaque further away", function () {
+      setTranslucency(0.5);
 
       expect(cesium.scene.globe.translucency.enabled).toBe(true);
       expect(fade().nearValue).toBe(0.5);
       expect(fade().farValue).toBe(1);
     });
 
-    it("turns translucency off when opacity is set back to 1", async function () {
-      baseMap.setTrait(CommonStrata.user, "opacity", 0.5);
-      await terriaViewer.setBaseMap(baseMap);
+    it("turns translucency off when set back to 0", function () {
+      setTranslucency(0.5);
+      setTranslucency(0);
 
-      baseMap.setTrait(CommonStrata.user, "opacity", 1);
       expect(fade().nearValue).toBe(1);
       expect(cesium.scene.globe.translucency.enabled).toBe(false);
     });
 
-    it("clamps out-of-range opacity values", async function () {
-      baseMap.setTrait(CommonStrata.user, "opacity", 5);
-      await terriaViewer.setBaseMap(baseMap);
+    it("clamps out-of-range values", function () {
+      setTranslucency(-1);
       expect(fade().nearValue).toBe(1);
       expect(cesium.scene.globe.translucency.enabled).toBe(false);
 
-      baseMap.setTrait(CommonStrata.user, "opacity", -1);
+      setTranslucency(5);
       expect(fade().nearValue).toBe(0);
       expect(cesium.scene.globe.translucency.enabled).toBe(true);
     });
 
-    it("draws the base map's imagery at full alpha and leaves other layers' opacity alone", async function () {
-      const overlay = new TestOpacityBaseMapItem(
-        "test-opacity-overlay",
-        terria
+    it("keeps the translucency when the basemap changes", async function () {
+      setTranslucency(0.3);
+      await terriaViewer.setBaseMap(
+        new TestOpacityItem("test-other-basemap", terria)
       );
+
+      expect(fade().nearValue).toBe(0.7);
+      expect(cesium.scene.globe.translucency.enabled).toBe(true);
+    });
+
+    it("ignores a basemap's opacity", async function () {
+      const baseMap = new TestOpacityItem("test-opacity-basemap", terria);
+      baseMap.setTrait(CommonStrata.user, "opacity", 0.5);
+      await terriaViewer.setBaseMap(baseMap);
+
+      expect(fade().nearValue).toBe(1);
+      expect(cesium.scene.globe.translucency.enabled).toBe(false);
+    });
+
+    it("draws the basemap's imagery at full alpha and leaves other layers' opacity alone", async function () {
+      const baseMap = new TestOpacityItem("test-opacity-basemap", terria);
+      const overlay = new TestOpacityItem("test-opacity-overlay", terria);
       overlay.setTrait(CommonStrata.user, "opacity", 0.5);
       baseMap.setTrait(CommonStrata.user, "opacity", 0.5);
       await terriaViewer.setBaseMap(baseMap);
       runInAction(() => viewerItems.set([overlay]));
 
-      const layerFor = (item: TestOpacityBaseMapItem) => {
+      const layerFor = (item: TestOpacityItem) => {
         const layers = cesium.scene.imageryLayers;
         return range(layers.length)
           .map((i) => layers.get(i))
@@ -1257,9 +1262,9 @@ describeIfSupported("Cesium Model", function () {
 });
 
 /**
- * Catalog item with an opacity trait, for base map opacity tests.
+ * Imagery catalog item with an opacity trait.
  */
-class TestOpacityBaseMapItem extends MappableMixin(
+class TestOpacityItem extends MappableMixin(
   CatalogMemberMixin(
     CreateModel(mixTraits(CatalogMemberTraits, MappableTraits, OpacityTraits))
   )

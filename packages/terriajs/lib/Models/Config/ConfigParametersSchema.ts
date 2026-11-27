@@ -250,7 +250,7 @@ export const ConfigParametersSchema = z.strictObject({
    */
   disableUserAddedData: z.boolean(),
   /**
-   * True to disable the base map opacity slider in the map settings panel.
+   * True to hide the 3D ground transparency slider in the map settings panel.
    */
   disableBaseMapOpacityControl: z.boolean(),
   /**

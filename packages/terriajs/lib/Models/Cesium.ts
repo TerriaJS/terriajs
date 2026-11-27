@@ -97,7 +97,6 @@ import MappableMixin, {
 import ShadowMixin from "../ModelMixins/ShadowMixin";
 import TileErrorHandlerMixin from "../ModelMixins/TileErrorHandlerMixin";
 import { shadowsDisabledNotificationMessage } from "../ReactViews/Notification/shadowsDisabledNotification";
-import OpacityTraits from "../Traits/TraitsClasses/OpacityTraits";
 import SplitterTraits from "../Traits/TraitsClasses/SplitterTraits";
 import TerriaViewer from "../ViewModels/TerriaViewer";
 import CameraView from "./CameraView";
@@ -176,7 +175,7 @@ export default class Cesium extends GlobeOrMap {
   private readonly _disposeWorkbenchMapItemsSubscription: () => void;
   private readonly _disposeTerrainReaction: () => void;
   private readonly _disposeSplitterReaction: () => void;
-  private readonly _disposeBaseMapOpacityReaction: () => void;
+  private readonly _disposeGlobeTranslucencyReaction: () => void;
   private readonly _disposeQualityReaction: () => void;
   private readonly _disposeShowGlobeWhenTerrainReady: () => void;
 
@@ -513,11 +512,11 @@ export default class Cesium extends GlobeOrMap {
       this.scene.shadowMap.enabled = this.effectiveShadowsEnabled;
     });
 
-    this.updateSceneOpacitySettings(this.baseMapOpacity);
-    this._disposeBaseMapOpacityReaction = reaction(
-      () => this.baseMapOpacity,
-      (opacity) => {
-        this.updateSceneOpacitySettings(opacity);
+    this.updateGlobeTranslucency(this.terria.globeTranslucency);
+    this._disposeGlobeTranslucencyReaction = reaction(
+      () => this.terria.globeTranslucency,
+      (translucency) => {
+        this.updateGlobeTranslucency(translucency);
         this.notifyRepaintRequired();
       }
     );
@@ -805,7 +804,7 @@ export default class Cesium extends GlobeOrMap {
 
     this._disposeSelectedFeatureSubscription();
     this._disposeSplitterReaction();
-    this._disposeBaseMapOpacityReaction();
+    this._disposeGlobeTranslucencyReaction();
     this.cesiumWidget.destroy();
     destroyObject(this);
   }
@@ -1994,7 +1993,7 @@ export default class Cesium extends GlobeOrMap {
       );
     }
 
-    // The base map's opacity is applied as globe translucency instead
+    // Basemaps are always drawn solid; the ground is made see-through by globe translucency
     layer.alpha = item === this.terriaViewer.baseMap ? 1 : parts.alpha;
     layer.show = parts.show;
     return layer;
@@ -2089,49 +2088,23 @@ export default class Cesium extends GlobeOrMap {
   }
 
   /**
-   * The opacity explicitly configured on the current base map, or `1.0` if
-   * the base map doesn't support opacity or no stratum has set a value.
-   *
-   * Note this deliberately doesn't use `baseMap.opacity` directly, as
-   * `OpacityTraits.opacity` defaults to `0.8` (a default intended for
-   * workbench overlay layers) rather than `1.0`, which would make the globe
-   * translucent for any base map that supports the trait but never sets it.
-   */
-  @computed
-  private get baseMapOpacity(): number {
-    const baseMap = this.terriaViewer.baseMap;
-    if (
-      baseMap === undefined ||
-      !hasTraits(baseMap, OpacityTraits, "opacity")
-    ) {
-      return 1.0;
-    }
-
-    const explicitOpacity: number | undefined =
-      OpacityTraits.traits.opacity.getValue(baseMap);
-    return explicitOpacity ?? 1.0;
-  }
-
-  /**
-   * Make the globe translucent near the camera by the base map's opacity,
-   * fading back to opaque further away, following Cesium's globe translucency
-   * Sandcastle. The base map opacity slider sets the near alpha. At full
-   * opacity translucency is turned off, so Cesium skips its translucent globe
+   * Make the globe see-through near the camera by `translucency`, fading back
+   * to opaque further away, following Cesium's globe translucency Sandcastle.
+   * At 0 translucency is turned off, so Cesium skips its translucent globe
    * rendering.
    *
    * See https://sandcastle.cesium.com/?id=globe-translucency
    */
-  private updateSceneOpacitySettings(opacityValue: number) {
-    const alpha = isNaN(opacityValue)
+  private updateGlobeTranslucency(translucency: number) {
+    const alpha = isNaN(translucency)
       ? 1
-      : CesiumMath.clamp(opacityValue, 0, 1);
+      : 1 - CesiumMath.clamp(translucency, 0, 1);
     const globe = this.scene.globe;
     globe.baseColor = this.terria.progressiveLoading
       ? GLOBE_BASE_COLOR
       : Color.BLUE;
-    const translucency = globe.translucency;
-    translucency.enabled = alpha < 1;
-    translucency.frontFaceAlphaByDistance = new NearFarScalar(
+    globe.translucency.enabled = alpha < 1;
+    globe.translucency.frontFaceAlphaByDistance = new NearFarScalar(
       GLOBE_FADE_NEAR_DISTANCE,
       alpha,
       GLOBE_FADE_FAR_DISTANCE,

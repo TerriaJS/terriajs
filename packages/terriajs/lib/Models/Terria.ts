@@ -345,6 +345,9 @@ export default class Terria {
 
   @observable depthTestAgainstTerrainEnabled = true;
 
+  /** How see-through the 3D globe is near the camera, from 0 (solid) to 1 (fully transparent). */
+  @observable globeTranslucency = 0;
+
   @observable stories: StoryData[] = [];
 
   /** `settings.storyAutoStart` from the most recently applied init source (i.e. a share), if it set one. */
@@ -1775,6 +1778,9 @@ export default class Terria {
         if (isJsonBoolean(initData.settings.depthTestAgainstTerrainEnabled)) {
           this.depthTestAgainstTerrainEnabled =
             initData.settings.depthTestAgainstTerrainEnabled;
+        }
+        if (isJsonNumber(initData.settings.globeTranslucency)) {
+          this.globeTranslucency = initData.settings.globeTranslucency;
         }
         if (isJsonBoolean(initData.settings.storyAutoStart)) {
           this._storyAutoStartFromInitSource = initData.settings.storyAutoStart;
