@@ -19,6 +19,11 @@ import PolylineGlowMaterialProperty from "terriajs-cesium/Source/DataSources/Pol
 import Property from "terriajs-cesium/Source/DataSources/Property";
 import isDefined from "../../Core/isDefined";
 import { convertCesiumDashNumberToDashArray } from "../../Models/Catalog/Esri/esriStyleToTableStyle";
+import {
+  BillboardCanvasLayer,
+  BillboardItem,
+  loadBillboardImage
+} from "./LeafletBillboardCanvas";
 import LeafletScene from "./LeafletScene";
 
 interface PointDetails {
@@ -48,7 +53,19 @@ interface RectangleDetails {
 }
 
 interface BillboardDetails {
-  layer?: L.Marker;
+  /** The billboard on this visualizer's canvas (has getLatLng, for getLatLngBounds) */
+  layer?: BillboardItem<Entity>;
+  /** Icon options last drawn (or being drawn), so unchanged billboards aren't redrawn every frame. */
+  lastImageUrl?: string;
+  lastColor?: Color;
+  lastScale?: number;
+  lastWidth?: number;
+  lastHeight?: number;
+  lastHorizontalOrigin?: number;
+  lastVerticalOrigin?: number;
+  lastPixelOffset?: Cartesian2;
+  /** Incremented per redraw, so a slow image load can't overwrite a newer icon. */
+  drawId?: number;
 }
 
 interface LabelDetails {
@@ -60,6 +77,8 @@ interface PolylineDetails {
 }
 
 interface EntityDetails {
+  /** Billboard is drawn and nothing about it can change over time; skipped by update() until the entity changes. */
+  staticBillboard?: boolean;
   point?: PointDetails;
   polygon?: PolygonDetails;
   billboard?: BillboardDetails;
@@ -105,6 +124,15 @@ class LeafletGeomVisualizer {
   private readonly _featureGroup: L.FeatureGroup;
   private readonly _entitiesToVisualize: AssociativeArray<Entity>;
   private readonly _entityHash: EntityHash;
+  private readonly _billboardPane: string;
+  private _billboards: BillboardCanvasLayer<Entity> | undefined;
+  /**
+   * Entities update() must visit: all except drawn static billboards. Rebuilt (when undefined)
+   * after collection changes or when a billboard becomes static, so update() doesn't step
+   * through hundreds of thousands of unchanging billboards on every frame.
+   */
+  private _dynamicEntities: Entity[] | undefined;
+  private _stackOrder = 0;
 
   constructor(
     readonly leafletScene: LeafletScene,
@@ -115,6 +143,7 @@ class LeafletGeomVisualizer {
       this
     );
     this._featureGroup = L.featureGroup().addTo(leafletScene.map);
+    this._billboardPane = getBillboardPane(leafletScene.map);
     this._entitiesToVisualize = new AssociativeArray();
     this._entityHash = {};
 
@@ -126,6 +155,29 @@ class LeafletGeomVisualizer {
     );
   }
 
+  /** Canvas the billboards are drawn on, created when the first billboard is shown */
+  private get billboards(): BillboardCanvasLayer<Entity> {
+    if (!this._billboards) {
+      this._billboards = new BillboardCanvasLayer<Entity>(
+        {
+          click: (entity, event) => featureClicked(this, entity, event),
+          mousedown: (entity, event) => featureMousedown(this, entity, event)
+        },
+        { pane: this._billboardPane }
+      ).addTo(this.leafletScene.map);
+      this._billboards.setZIndex(this._stackOrder);
+    }
+    return this._billboards;
+  }
+
+  /** Called by LeafletDataSourceDisplay so billboard canvases stack in workbench order */
+  setStackOrder(order: number) {
+    if (order !== this._stackOrder) {
+      this._stackOrder = order;
+      this._billboards?.setZIndex(order);
+    }
+  }
+
   private _onCollectionChanged(
     _entityCollection: EntityCollection,
     added: Entity[],
@@ -135,6 +187,7 @@ class LeafletGeomVisualizer {
     let entity;
     const featureGroup = this._featureGroup;
     const entities = this._entitiesToVisualize;
+    this._dynamicEntities = undefined;
     const entityHash = this._entityHash;
 
     for (let i = added.length - 1; i > -1; i--) {
@@ -166,15 +219,16 @@ class LeafletGeomVisualizer {
       ) {
         entities.set(entity.id, entity);
         entityHash[entity.id] = entityHash[entity.id] || {};
+        entityHash[entity.id].staticBillboard = false;
       } else {
-        cleanEntity(entity, featureGroup, entityHash);
+        cleanEntity(entity, featureGroup, this._billboards, entityHash);
         entities.remove(entity.id);
       }
     }
 
     for (let i = removed.length - 1; i > -1; i--) {
       entity = removed[i];
-      cleanEntity(entity, featureGroup, entityHash);
+      cleanEntity(entity, featureGroup, this._billboards, entityHash);
       entities.remove(entity.id);
     }
   }
@@ -185,7 +239,6 @@ class LeafletGeomVisualizer {
    *
    */
   public update(time: JulianDate): boolean {
-    const entities = this._entitiesToVisualize.values;
     const entityHash = this._entityHash;
 
     const bounds = this.leafletScene.map.getBounds();
@@ -199,9 +252,26 @@ class LeafletGeomVisualizer {
       currentBoundsType = 2;
     }
 
+    // Near the anti-meridian every entity's position depends on the view
+    let entities: Entity[];
+    if (applyLocalisedAntiMeridianFix) {
+      entities = this._entitiesToVisualize.values;
+    } else {
+      this._dynamicEntities ??= this._entitiesToVisualize.values.filter(
+        (entity) => !entityHash[entity.id]?.staticBillboard
+      );
+      entities = this._dynamicEntities;
+    }
+
     for (let i = 0, len = entities.length; i < len; i++) {
       const entity = entities[i];
       const entityDetails = entityHash[entity.id];
+
+      // Unchanged static billboards need no work; reading every property of thousands of
+      // them on every frame was a large part of each frame.
+      if (entityDetails.staticBillboard && !applyLocalisedAntiMeridianFix) {
+        continue;
+      }
 
       if (isDefined(entity.point)) {
         this._updatePoint(
@@ -371,9 +441,7 @@ class LeafletGeomVisualizer {
     bounds: LatLngBounds | undefined
   ) {
     const markerGraphics = entity.billboard!;
-    const featureGroup = this._featureGroup;
     let position;
-    let marker: L.Marker;
 
     let details = entityDetails.billboard;
     if (!isDefined(details)) {
@@ -381,8 +449,6 @@ class LeafletGeomVisualizer {
         layer: undefined
       };
     }
-
-    const geomLayer = details.layer;
 
     let show =
       entity.isAvailable(time) &&
@@ -392,7 +458,7 @@ class LeafletGeomVisualizer {
       show = isDefined(position);
     }
     if (!show) {
-      cleanBillboard(entity, featureGroup, entityDetails);
+      cleanBillboard(entity, this._billboards, entityDetails);
       return;
     }
 
@@ -417,6 +483,12 @@ class LeafletGeomVisualizer {
       time,
       Cartesian2.ZERO
     );
+    const rotationValue = getValueOrDefault(markerGraphics.rotation, time, 0);
+    // Cesium billboard rotation is counter-clockwise; the canvas rotates clockwise. (Table
+    // styles turn clockwise degrees into counter-clockwise radians, so 2π means no rotation;
+    // draw any whole turn unrotated.)
+    const angle = CesiumMath.negativePiToPi(rotationValue);
+    const rotation = Math.abs(angle) > CesiumMath.EPSILON7 ? -angle : 0;
 
     let imageUrl: string | undefined;
     if (isDefined(image)) {
@@ -431,85 +503,75 @@ class LeafletGeomVisualizer {
       }
     }
 
-    const iconOptions: any = {
-      color: color.toCssColorString(),
-      origUrl: imageUrl,
-      scale: scale,
-      horizontalOrigin: horizontalOrigin, //value: left, center, right
-      verticalOrigin: verticalOrigin //value: bottom, center, top
-    };
-
-    if (isDefined(height) || isDefined(width)) {
-      iconOptions.iconSize = [width, height];
+    const billboards = this.billboards;
+    let item = details.layer;
+    let changed = false;
+    if (!isDefined(item)) {
+      item = details.layer = new BillboardItem<Entity>(entity, latlng);
+      billboards.setItem(entity.id, item);
+    } else if (!item.latlng.equals(latlng)) {
+      item.latlng = latlng;
+      changed = true;
     }
 
-    let redrawIcon = false;
-    if (!isDefined(geomLayer)) {
-      const markerOptions = { icon: L.icon({ iconUrl: tmpImage }) };
-      marker = L.marker(latlng, markerOptions);
-      marker.on("click", featureClicked.bind(undefined, this, entity));
-      marker.on("mousedown", featureMousedown.bind(undefined, this, entity));
-      featureGroup.addLayer(marker);
-      details.layer = marker;
-      redrawIcon = true;
-    } else {
-      marker = geomLayer;
-      if (!marker.getLatLng().equals(latlng)) {
-        marker.setLatLng(latlng);
-      }
-      for (const prop in iconOptions) {
-        if (
-          isDefined(marker.options.icon) &&
-          iconOptions[prop] !== (marker.options.icon.options as any)[prop]
-        ) {
-          redrawIcon = true;
-          break;
-        }
-      }
-    }
-
-    if (redrawIcon) {
-      const recolorNeeded = !color.equals(defaultColor);
-      const drawBillboard = function (
-        image: HTMLImageElement,
-        dataurl: string | undefined
-      ) {
-        iconOptions.iconUrl = dataurl || image;
-        if (!isDefined(iconOptions.iconSize)) {
-          iconOptions.iconSize = [image.width * scale, image.height * scale];
-        }
-        const w = iconOptions.iconSize[0],
-          h = iconOptions.iconSize[1];
-        const xOff = (w / 2) * (1 - horizontalOrigin) - pixelOffset.x;
-        const yOff = (h / 2) * (1 + verticalOrigin) - pixelOffset.y;
-        iconOptions.iconAnchor = [xOff, yOff];
-
-        if (recolorNeeded) {
-          iconOptions.iconUrl = recolorBillboard(image, color);
-        }
-        marker.setIcon(L.icon(iconOptions));
-      };
-      const img = new Image();
-      img.onload = function () {
-        drawBillboard(img, imageUrl);
-      };
+    // Reload the image only when it, or its tint, changes
+    if (imageUrl !== details.lastImageUrl || !color.equals(details.lastColor)) {
+      details.lastImageUrl = imageUrl;
+      details.lastColor = Color.clone(color, details.lastColor);
+      const drawId = (details.drawId = (details.drawId ?? 0) + 1);
+      const billboardDetails = details;
+      const billboardItem = item;
       if (isDefined(imageUrl)) {
-        img.src = imageUrl;
-        if (recolorNeeded) {
-          img.crossOrigin = "anonymous";
-        }
+        loadBillboardImage(imageUrl, color).then(
+          (img) => {
+            // Skip if a newer image has been requested since
+            if (billboardDetails.drawId !== drawId) return;
+            billboardItem.image = img;
+            billboardItem.imageWidth =
+              (img as HTMLImageElement).naturalWidth || img.width;
+            billboardItem.imageHeight =
+              (img as HTMLImageElement).naturalHeight || img.height;
+            billboards.redraw();
+          },
+          () => {}
+        );
+      } else {
+        item.image = undefined;
+        changed = true;
       }
     }
 
-    const rotation = getValueOrDefault(
-      markerGraphics.rotation,
-      time,
-      undefined
-    );
-
-    if (rotation !== undefined) {
-      rotateBillboardIcon(marker, rotation);
+    if (
+      item.width !== width ||
+      item.height !== height ||
+      item.scale !== scale ||
+      item.horizontalOrigin !== horizontalOrigin ||
+      item.verticalOrigin !== verticalOrigin ||
+      item.pixelOffsetX !== pixelOffset.x ||
+      item.pixelOffsetY !== pixelOffset.y ||
+      item.rotation !== rotation
+    ) {
+      item.width = width;
+      item.height = height;
+      item.scale = scale;
+      item.horizontalOrigin = horizontalOrigin;
+      item.verticalOrigin = verticalOrigin;
+      item.pixelOffsetX = pixelOffset.x;
+      item.pixelOffsetY = pixelOffset.y;
+      item.rotation = rotation;
+      changed = true;
     }
+
+    if (changed) {
+      billboards.redraw();
+    }
+
+    // Anti-meridian positions depend on the current view
+    const isStatic = bounds === undefined && isStaticBillboardEntity(entity);
+    if (isStatic !== !!entityDetails.staticBillboard) {
+      this._dynamicEntities = undefined;
+    }
+    entityDetails.staticBillboard = isStatic;
   }
 
   private _updateLabel(
@@ -1066,7 +1128,12 @@ class LeafletGeomVisualizer {
     const entityHash = this._entityHash;
 
     for (let i = entities.length - 1; i > -1; i--) {
-      cleanEntity(entities[i], this._featureGroup, entityHash);
+      cleanEntity(
+        entities[i],
+        this._featureGroup,
+        this._billboards,
+        entityHash
+      );
     }
 
     this.entityCollection.collectionChanged.removeEventListener(
@@ -1074,6 +1141,9 @@ class LeafletGeomVisualizer {
       this
     );
     this.leafletScene.map.removeLayer(this._featureGroup);
+    if (this._billboards) {
+      this.leafletScene.map.removeLayer(this._billboards);
+    }
     return destroyObject(this);
   }
 
@@ -1131,13 +1201,14 @@ function getDashArray(
 function cleanEntity(
   entity: Entity,
   group: L.FeatureGroup,
+  billboards: BillboardCanvasLayer<Entity> | undefined,
   entityHash: EntityHash
 ) {
   const details = entityHash[entity.id];
 
   cleanPoint(entity, group, details);
   cleanPolygon(entity, group, details);
-  cleanBillboard(entity, group, details);
+  cleanBillboard(entity, billboards, details);
   cleanLabel(entity, group, details);
   cleanPolyline(entity, group, details);
 
@@ -1167,12 +1238,12 @@ function cleanPolygon(
 }
 
 function cleanBillboard(
-  _entity: Entity,
-  group: L.FeatureGroup,
+  entity: Entity,
+  billboards: BillboardCanvasLayer<Entity> | undefined,
   details: EntityDetails
 ) {
-  if (isDefined(details.billboard) && isDefined(details.billboard.layer)) {
-    group.removeLayer(details.billboard.layer);
+  if (isDefined(details.billboard)) {
+    billboards?.removeItem(entity.id);
     details.billboard = undefined;
   }
 }
@@ -1261,53 +1332,72 @@ function hierarchyToLatLngs(hierarchy: PolygonHierarchy) {
   }
 }
 
-//Recolor an image using 2d canvas
-function recolorBillboard(
-  img: HTMLImageElement,
-  color: Color
-): string | undefined {
-  const canvas = document.createElement("canvas");
-  canvas.width = img.width;
-  canvas.height = img.height;
-
-  // Copy the image contents to the canvas
-  const context = canvas.getContext("2d");
-  if (context === null) {
-    return;
+/**
+ * Whether an entity is only a billboard and nothing about it varies with time, so once drawn
+ * it only needs updating when the entity itself changes (reported through collectionChanged).
+ */
+function isStaticBillboardEntity(entity: Entity): boolean {
+  const billboard = entity.billboard;
+  if (
+    !isDefined(billboard) ||
+    isDefined(entity.availability) ||
+    isDefined(entity.point) ||
+    isDefined(entity.label) ||
+    isDefined(entity.polyline) ||
+    isDefined(entity.polygon) ||
+    isDefined(entity.rectangle)
+  ) {
+    return false;
   }
-
-  context.drawImage(img, 0, 0);
-  const image = context.getImageData(0, 0, canvas.width, canvas.height);
-  const normClr = [color.red, color.green, color.blue, color.alpha];
-
-  const length = image.data.length; //pixel count * 4
-  for (let i = 0; i < length; i += 4) {
-    for (let j = 0; j < 4; j++) {
-      image.data[j + i] *= normClr[j];
-    }
-  }
-
-  context.putImageData(image, 0, 0);
-  return canvas.toDataURL();
+  const isConstant = (property: Property | undefined) =>
+    !isDefined(property) || property.isConstant;
+  return (
+    isConstant(entity.position) &&
+    isConstant(billboard.show) &&
+    isConstant(billboard.image) &&
+    isConstant(billboard.width) &&
+    isConstant(billboard.height) &&
+    isConstant(billboard.color) &&
+    isConstant(billboard.scale) &&
+    isConstant(billboard.horizontalOrigin) &&
+    isConstant(billboard.verticalOrigin) &&
+    isConstant(billboard.pixelOffset) &&
+    isConstant(billboard.rotation)
+  );
 }
 
+const BILLBOARD_PANE = "terriaBillboardPane";
+
+/** Billboard opacity while zooming, and how quickly they fade out at the start and back in at the end */
+const ZOOM_OPACITY = 0.3;
+const ZOOM_FADE_OUT_MS = 80;
+const ZOOM_FADE_IN_MS = 200;
+
 /**
- * Use CSS transform to rotate the billboard icon
+ * Creates (once per map) the pane that billboard canvases are drawn in, and dims it while
+ * zooming. Returns the pane name.
  */
-function rotateBillboardIcon(marker: L.Marker, rotation: number) {
-  const el: HTMLElement | undefined = marker.getElement();
-  if (!isDefined(el)) {
-    return;
+function getBillboardPane(map: L.Map): string {
+  if (map.getPane(BILLBOARD_PANE)) {
+    return BILLBOARD_PANE;
   }
+  const pane = map.createPane(BILLBOARD_PANE);
+  // Same stacking as Leaflet's marker pane
+  pane.style.zIndex = "600";
+  // Own compositor layer, so changing its opacity is cheap
+  pane.style.willChange = "opacity";
 
-  // Rotate w.r.t to center point of the element
-  el.style.transformOrigin = "center center";
-
-  const pos = L.DomUtil.getPosition(el);
-  const translate = isDefined(pos)
-    ? `translate3d(${pos.x}px, ${pos.y}px, 0)`
-    : "";
-  el.style.transform = `${translate} rotateZ(${rotation}rad)`;
+  map.on("zoomanim", () => {
+    pane.style.transition = `opacity ${ZOOM_FADE_OUT_MS}ms ease-out`;
+    pane.style.opacity = String(ZOOM_OPACITY);
+  });
+  map.on("zoom viewreset zoomend", () => {
+    if (pane.style.opacity !== "") {
+      pane.style.transition = `opacity ${ZOOM_FADE_IN_MS}ms ease-in`;
+      pane.style.opacity = "";
+    }
+  });
+  return BILLBOARD_PANE;
 }
 
 function featureClicked(

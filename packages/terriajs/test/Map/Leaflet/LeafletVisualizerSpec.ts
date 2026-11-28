@@ -42,29 +42,207 @@ describe("LeafletVisualizer", function () {
   }
 
   describe("billboard", function () {
-    it("applies a CSS rotate transform when the billboard defines a rotation", function () {
-      const rotation = CesiumMath.toRadians(42);
+    // Single opaque black pixel, drawn at 24 x 24
+    const image =
+      "data:image/gif;base64,R0lGODlhAQABAPAAAAAAAP///yH5BAAAAAAALAAAAAABAAEAAAICRAEAOw==";
+    let entity: Entity;
+    let visualizer: ReturnType<
+      LeafletVisualizer["visualizersCallback"]
+    >[number];
+    let update: () => void;
+
+    beforeEach(function () {
+      entity = dataSource.entities.add(
+        new Entity({
+          position: Cartesian3.fromDegrees(0, 0) as any,
+          billboard: new BillboardGraphics({
+            image,
+            width: 24,
+            height: 24,
+            // Table styles pass a whole turn for "no rotation"
+            rotation: 2 * Math.PI
+          })
+        })
+      );
+      visualizer = new LeafletVisualizer().visualizersCallback(
+        scene,
+        undefined,
+        dataSource
+      )[0];
+      update = () => visualizer.update(JulianDate.now());
+    });
+
+    /** Waits for image loads and the coalesced redraw on the next animation frame */
+    async function drawn() {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      await new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve))
+      );
+    }
+
+    function canvas() {
+      return container.querySelector<HTMLCanvasElement>(
+        "canvas.leaflet-terria-billboards"
+      );
+    }
+
+    /** Alpha of the billboard canvas at an offset (CSS pixels) from the billboard's position */
+    function alphaAt(dx: number, dy: number) {
+      const c = canvas()!;
+      const rect = c.getBoundingClientRect();
+      const containerRect = container.getBoundingClientRect();
+      const point = map.latLngToContainerPoint([0, 0]);
+      const x =
+        (containerRect.left + point.x + dx - rect.left) *
+        (c.width / rect.width);
+      const y =
+        (containerRect.top + point.y + dy - rect.top) *
+        (c.height / rect.height);
+      return c
+        .getContext("2d")!
+        .getImageData(Math.floor(x), Math.floor(y), 1, 1).data[3];
+    }
+
+    /** A Leaflet mouse event at an offset (CSS pixels) from the billboard's position */
+    function mouseEventAt(dx: number, dy: number, type: string) {
+      const containerPoint = map.latLngToContainerPoint([0, 0]).add([dx, dy]);
+      return {
+        latlng: map.containerPointToLatLng(containerPoint),
+        layerPoint: map.containerPointToLayerPoint(containerPoint),
+        containerPoint,
+        originalEvent: new MouseEvent(type)
+      };
+    }
+
+    it("draws billboards on a canvas, not as DOM markers", async function () {
+      update();
+      await drawn();
+      expect(container.querySelector(".leaflet-marker-icon")).toBeNull();
+      expect(canvas()).not.toBeNull();
+      expect(alphaAt(0, 0)).toBeGreaterThan(0);
+      expect(alphaAt(10, 10)).toBeGreaterThan(0);
+      expect(alphaAt(20, 0)).toBe(0);
+    });
+
+    it("redraws a billboard when its size changes", async function () {
+      update();
+      await drawn();
+      expect(alphaAt(14, 0)).toBe(0);
+      entity.billboard!.width = 32 as any;
+      update();
+      await drawn();
+      expect(alphaAt(14, 0)).toBeGreaterThan(0);
+    });
+
+    it("rotates a billboard, but draws a whole turn unrotated", async function () {
+      update();
+      await drawn();
+      // A corner of the square icon is covered when unrotated...
+      expect(alphaAt(11, 11)).toBeGreaterThan(0);
+      entity.billboard!.rotation = CesiumMath.toRadians(45) as any;
+      update();
+      await drawn();
+      // ...and uncovered when it's turned by 45 degrees
+      expect(alphaAt(11, 11)).toBe(0);
+    });
+
+    it("rotates counter-clockwise, like Cesium billboards", async function () {
+      // An image whose left half is opaque and right half transparent
+      const half = document.createElement("canvas");
+      half.width = 2;
+      half.height = 2;
+      const ctx = half.getContext("2d")!;
+      ctx.fillRect(0, 0, 1, 2);
+      entity.billboard!.image = half.toDataURL() as any;
+      // A quarter turn counter-clockwise moves the left half to the bottom
+      entity.billboard!.rotation = CesiumMath.toRadians(90) as any;
+      update();
+      await drawn();
+      expect(alphaAt(0, 8)).toBeGreaterThan(0);
+      expect(alphaAt(0, -8)).toBe(0);
+    });
+
+    it("removes a billboard when its entity is removed", async function () {
+      update();
+      await drawn();
+      dataSource.entities.remove(entity);
+      update();
+      await drawn();
+      expect(alphaAt(0, 0)).toBe(0);
+    });
+
+    it("raises featureClicked for clicks on the icon only", async function () {
+      update();
+      await drawn();
+      const clicked = jasmine.createSpy("featureClicked");
+      scene.featureClicked.addEventListener(clicked);
+      map.fire("click", mouseEventAt(5, 5, "click"));
+      expect(clicked).toHaveBeenCalledTimes(1);
+      expect(clicked.calls.mostRecent().args[0]).toBe(entity);
+      map.fire("click", mouseEventAt(40, 0, "click"));
+      expect(clicked).toHaveBeenCalledTimes(1);
+    });
+
+    it("shows a pointer cursor over an icon", async function () {
+      update();
+      await drawn();
+      map.fire("mousemove", mouseEventAt(0, 0, "mousemove"));
+      expect(container.style.getPropertyValue("cursor")).toBe("pointer");
+      // Important, to win over `.leaflet-container { cursor: auto !important }`
+      expect(container.style.getPropertyPriority("cursor")).toBe("important");
+      map.fire("mousemove", mouseEventAt(40, 0, "mousemove"));
+      expect(container.style.getPropertyValue("cursor")).toBe("");
+    });
+
+    it("includes billboards in getLatLngBounds", async function () {
+      update();
+      await drawn();
+      const bounds = visualizer.getLatLngBounds();
+      expect(bounds).toBeDefined();
+      expect(bounds!.contains([0, 0])).toBe(true);
+    });
+
+    it("stacks billboard canvases by data source order", async function () {
+      update();
+      await drawn();
+      visualizer.setStackOrder?.(5);
+      expect(canvas()!.style.zIndex).toBe("5");
+    });
+
+    it("draws identical billboards at the same position once", async function () {
       dataSource.entities.add(
         new Entity({
           position: Cartesian3.fromDegrees(0, 0) as any,
           billboard: new BillboardGraphics({
-            // single pixel dot
-            image:
-              "data:image/gif;base64,R0lGODlhAQABAPAAAAAAAP///yH5BAAAAAAALAAAAAABAAEAAAICRAEAOw==",
+            image,
             width: 24,
-            height: 24,
-            rotation
+            height: 24
           })
         })
       );
-      visualize();
+      update();
+      await drawn();
+      const drawImage = spyOn(
+        CanvasRenderingContext2D.prototype,
+        "drawImage"
+      ).and.callThrough();
+      // Moving the map forces a full redraw
+      map.panBy([3, 0], { animate: false });
+      await drawn();
+      expect(drawImage).toHaveBeenCalledTimes(1);
+    });
 
-      const icon = container.querySelector<HTMLElement>(".leaflet-marker-icon");
-      expect(icon).not.toBeNull();
-      expect(icon!.style.transform).toMatch(/rotateZ\(0\.73\d*rad\)/);
-      expect(icon!.style.transformOrigin.startsWith("center center")).toBe(
-        true
-      );
+    it("stops reading an unchanged static billboard's properties", async function () {
+      update();
+      await drawn();
+      update();
+      const getWidth = spyOn(
+        entity.billboard!.width as any,
+        "getValue"
+      ).and.callThrough();
+      update();
+      update();
+      expect(getWidth).not.toHaveBeenCalled();
     });
   });
 
