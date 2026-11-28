@@ -1,5 +1,6 @@
 import L from "leaflet";
 import Color from "terriajs-cesium/Source/Core/Color";
+import writeTextToCanvas from "terriajs-cesium/Source/Core/writeTextToCanvas";
 
 /**
  * Draws billboards (image and icon markers) for one data source on a single canvas,
@@ -31,6 +32,8 @@ export class BillboardItem<T = unknown> {
   pixelOffsetY = 0;
   /** Clockwise, radians; 0 for none */
   rotation = 0;
+  /** Labels are drawn after all billboards, so they stay on top */
+  isLabel = false;
 
   /** Position on the canvas (CSS pixels), from the last full draw */
   x = 0;
@@ -264,9 +267,13 @@ export class BillboardCanvasLayer<T = unknown> extends L.Layer {
     }
     this._hitCells = undefined;
     if (this._orderDirty) {
-      this._order = [...this._items.values()].sort(
-        (a, b) => b.latlng.lat - a.latlng.lat
-      );
+      const byLatitude = (a: BillboardItem<T>, b: BillboardItem<T>) =>
+        b.latlng.lat - a.latlng.lat;
+      const items = [...this._items.values()];
+      this._order = [
+        ...items.filter((item) => !item.isLabel).sort(byLatitude),
+        ...items.filter((item) => item.isLabel).sort(byLatitude)
+      ];
       this._orderDirty = false;
     }
     this._draw();
@@ -523,6 +530,81 @@ export function getSprite(
     bySize.set(key, sprite);
   }
   return sprite;
+}
+
+export interface LabelImageOptions {
+  font: string;
+  fill: boolean;
+  stroke: boolean;
+  fillColor: Color;
+  strokeColor: Color;
+  strokeWidth: number;
+  backgroundColor: Color;
+}
+
+/** Padding around label text, in CSS pixels */
+const LABEL_PADDING = 5;
+const MAX_CACHED_LABELS = 4096;
+const labelImages = new Map<string, HTMLCanvasElement>();
+
+/** Identifies the image for a label, to tell whether it needs re-rendering */
+export function labelImageKey(
+  text: string,
+  options: LabelImageOptions,
+  dpr: number
+): string {
+  return [
+    text,
+    options.font,
+    options.fill,
+    options.stroke,
+    options.fillColor.toCssColorString(),
+    options.strokeColor.toCssColorString(),
+    options.strokeWidth,
+    options.backgroundColor.toCssColorString(),
+    dpr
+  ].join("|");
+}
+
+/**
+ * Renders label text at the device pixel ratio, so it stays sharp, and shares the image
+ * between labels with the same text and style.
+ */
+export function getLabelImage(
+  key: string,
+  text: string,
+  options: LabelImageOptions,
+  dpr: number
+): HTMLCanvasElement | undefined {
+  const cached = labelImages.get(key);
+  if (cached) {
+    labelImages.delete(key);
+    labelImages.set(key, cached);
+    return cached;
+  }
+  const image = writeTextToCanvas(text, {
+    font: scaleFontSize(options.font, dpr),
+    fill: options.fill,
+    stroke: options.stroke,
+    fillColor: options.fillColor,
+    strokeColor: options.strokeColor,
+    strokeWidth: options.strokeWidth * dpr,
+    backgroundColor: options.backgroundColor,
+    padding: LABEL_PADDING * dpr
+  });
+  if (!image) return;
+  labelImages.set(key, image);
+  if (labelImages.size > MAX_CACHED_LABELS) {
+    labelImages.delete(labelImages.keys().next().value!);
+  }
+  return image;
+}
+
+function scaleFontSize(font: string, scale: number) {
+  return font.replace(
+    /(\d*\.?\d+)px/,
+    (_match, size: string) => `${Number(size) * scale}px`
+  );
 }
 
 type BillboardImage = HTMLImageElement | HTMLCanvasElement;

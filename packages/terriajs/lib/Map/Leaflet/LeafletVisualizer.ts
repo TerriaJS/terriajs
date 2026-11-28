@@ -9,7 +9,6 @@ import JulianDate from "terriajs-cesium/Source/Core/JulianDate";
 import CesiumMath from "terriajs-cesium/Source/Core/Math";
 import PolygonHierarchy from "terriajs-cesium/Source/Core/PolygonHierarchy";
 import Rectangle from "terriajs-cesium/Source/Core/Rectangle";
-import writeTextToCanvas from "terriajs-cesium/Source/Core/writeTextToCanvas";
 import DataSource from "terriajs-cesium/Source/DataSources/DataSource";
 import Entity from "terriajs-cesium/Source/DataSources/Entity";
 import EntityCluster from "terriajs-cesium/Source/DataSources/EntityCluster";
@@ -19,10 +18,14 @@ import PolylineGlowMaterialProperty from "terriajs-cesium/Source/DataSources/Pol
 import Property from "terriajs-cesium/Source/DataSources/Property";
 import isDefined from "../../Core/isDefined";
 import { convertCesiumDashNumberToDashArray } from "../../Models/Catalog/Esri/esriStyleToTableStyle";
+import LabelStyle from "terriajs-cesium/Source/Scene/LabelStyle";
 import {
   BillboardCanvasLayer,
   BillboardImageCache,
-  BillboardItem
+  BillboardItem,
+  getLabelImage,
+  LabelImageOptions,
+  labelImageKey
 } from "./LeafletBillboardCanvas";
 import LeafletScene from "./LeafletScene";
 
@@ -63,7 +66,9 @@ interface BillboardDetails {
 }
 
 interface LabelDetails {
-  layer?: L.Marker;
+  /** The label on this visualizer's canvas (has getLatLng, for getLatLngBounds) */
+  layer?: BillboardItem<Entity>;
+  lastImageKey?: string;
 }
 
 interface PolylineDetails {
@@ -71,8 +76,8 @@ interface PolylineDetails {
 }
 
 interface EntityDetails {
-  /** Billboard is drawn and nothing about it can change over time; skipped by update() until the entity changes. */
-  staticBillboard?: boolean;
+  /** Billboard and/or label drawn and nothing about them can change over time; skipped by update() until the entity changes. */
+  staticEntity?: boolean;
   point?: PointDetails;
   polygon?: PolygonDetails;
   billboard?: BillboardDetails;
@@ -90,10 +95,6 @@ const defaultOutlineColor = Color.BLACK;
 const defaultOutlineWidth = 1.0;
 const defaultPixelSize = 5.0;
 const defaultWidth = 5.0;
-
-//Single pixel black dot
-const tmpImage =
-  "data:image/gif;base64,R0lGODlhAQABAPAAAAAAAP///yH5BAAAAAAALAAAAAABAAEAAAICRAEAOw==";
 
 //NOT IMPLEMENTED
 // Path primitive - no need identified
@@ -214,7 +215,7 @@ class LeafletGeomVisualizer {
       ) {
         entities.set(entity.id, entity);
         entityHash[entity.id] = entityHash[entity.id] || {};
-        entityHash[entity.id].staticBillboard = false;
+        entityHash[entity.id].staticEntity = false;
       } else {
         cleanEntity(entity, featureGroup, this._billboards, entityHash);
         entities.remove(entity.id);
@@ -253,7 +254,7 @@ class LeafletGeomVisualizer {
       entities = this._entitiesToVisualize.values;
     } else {
       this._dynamicEntities ??= this._entitiesToVisualize.values.filter(
-        (entity) => !entityHash[entity.id]?.staticBillboard
+        (entity) => !entityHash[entity.id]?.staticEntity
       );
       entities = this._dynamicEntities;
     }
@@ -262,9 +263,9 @@ class LeafletGeomVisualizer {
       const entity = entities[i];
       const entityDetails = entityHash[entity.id];
 
-      // Unchanged static billboards need no work; reading every property of thousands of
-      // them on every frame was a large part of each frame.
-      if (entityDetails.staticBillboard && !applyLocalisedAntiMeridianFix) {
+      // Unchanged static billboards and labels need no work; reading every property of
+      // thousands of them on every frame was a large part of each frame.
+      if (entityDetails.staticEntity && !applyLocalisedAntiMeridianFix) {
         continue;
       }
 
@@ -288,7 +289,13 @@ class LeafletGeomVisualizer {
         );
       }
       if (isDefined(entity.label)) {
-        this._updateLabel(entity, time, entityHash, entityDetails);
+        this._updateLabel(
+          entity,
+          time,
+          entityHash,
+          entityDetails,
+          applyLocalisedAntiMeridianFix === true ? bounds : undefined
+        );
       }
       if (isDefined(entity.polyline)) {
         this._updatePolyline(entity, time, entityHash, entityDetails);
@@ -299,6 +306,14 @@ class LeafletGeomVisualizer {
       if (isDefined(entity.rectangle)) {
         this._updateRectangle(entity, time, entityHash, entityDetails);
       }
+
+      // Anti-meridian positions depend on the current view
+      const isStatic =
+        !applyLocalisedAntiMeridianFix && isStaticCanvasEntity(entity);
+      if (isStatic !== !!entityDetails.staticEntity) {
+        this._dynamicEntities = undefined;
+      }
+      entityDetails.staticEntity = isStatic;
     }
     prevBoundsType = currentBoundsType;
     return true;
@@ -559,25 +574,17 @@ class LeafletGeomVisualizer {
     if (changed) {
       billboards.redraw();
     }
-
-    // Anti-meridian positions depend on the current view
-    const isStatic = bounds === undefined && isStaticBillboardEntity(entity);
-    if (isStatic !== !!entityDetails.staticBillboard) {
-      this._dynamicEntities = undefined;
-    }
-    entityDetails.staticBillboard = isStatic;
   }
 
   private _updateLabel(
     entity: Entity,
     time: JulianDate,
     _entityHash: EntityHash,
-    entityDetails: EntityDetails
+    entityDetails: EntityDetails,
+    bounds: LatLngBounds | undefined
   ) {
     const labelGraphics = entity.label!;
-    const featureGroup = this._featureGroup;
     let position;
-    let marker: L.Marker;
 
     let details = entityDetails.label;
     if (!isDefined(details)) {
@@ -586,8 +593,6 @@ class LeafletGeomVisualizer {
       };
     }
 
-    const geomLayer = details.layer;
-
     let show =
       entity.isAvailable(time) &&
       getValueOrDefault(labelGraphics.show, time, true);
@@ -595,29 +600,40 @@ class LeafletGeomVisualizer {
       position = getValueOrUndefined(entity.position, time);
       show = isDefined(position);
     }
-    if (!show) {
-      cleanLabel(entity, featureGroup, entityDetails);
+    const text = show ? getValue<string>(labelGraphics.text, time) : undefined;
+    if (!isDefined(text) || text === "") {
+      cleanLabel(entity, this._billboards, entityDetails);
       return;
     }
 
-    const cart = Ellipsoid.WGS84.cartesianToCartographic(position);
-    const latlng = L.latLng(
-      CesiumMath.toDegrees(cart.latitude),
-      CesiumMath.toDegrees(cart.longitude)
+    const latlng = positionToLatLng(position, bounds);
+    const style = getValueOrDefault<LabelStyle>(
+      labelGraphics.style,
+      time,
+      LabelStyle.FILL
     );
-    const text = getValue<string>(labelGraphics.text, time);
-    const font = getValue<string>(labelGraphics.font, time);
+    const imageOptions: LabelImageOptions = {
+      font: getValueOrDefault(labelGraphics.font, time, "30px sans-serif"),
+      fill: style !== LabelStyle.OUTLINE,
+      stroke: style !== LabelStyle.FILL,
+      fillColor: getValueOrDefault(labelGraphics.fillColor, time, defaultColor),
+      strokeColor: getValueOrDefault(
+        labelGraphics.outlineColor,
+        time,
+        defaultOutlineColor
+      ),
+      strokeWidth: getValueOrDefault(
+        labelGraphics.outlineWidth,
+        time,
+        defaultOutlineWidth
+      ),
+      backgroundColor: getValueOrDefault(
+        labelGraphics.backgroundColor,
+        time,
+        Color.TRANSPARENT
+      )
+    };
     const scale = getValueOrDefault(labelGraphics.scale, time, 1.0);
-    const fillColor = getValueOrDefault(
-      labelGraphics.fillColor,
-      time,
-      defaultColor
-    );
-    const backgroundColor = getValueOrDefault(
-      labelGraphics.backgroundColor,
-      time,
-      Color.TRANSPARENT
-    );
     const verticalOrigin = getValueOrDefault(
       labelGraphics.verticalOrigin,
       time,
@@ -634,73 +650,46 @@ class LeafletGeomVisualizer {
       Cartesian2.ZERO
     );
 
-    const iconOptions: any = {
-      text: text,
-      font: font,
-      color: fillColor.toCssColorString(),
-      backgroundColor: backgroundColor.toCssColorString(),
-      scale: scale,
-      horizontalOrigin: horizontalOrigin, //value: left, center, right
-      verticalOrigin: verticalOrigin //value: bottom, center, top
-    };
-
-    let redrawLabel = false;
-    if (!isDefined(geomLayer)) {
-      const markerOptions = { icon: L.icon({ iconUrl: tmpImage }) };
-      marker = L.marker(latlng, markerOptions);
-      marker.on("click", featureClicked.bind(undefined, this, entity));
-      marker.on("mousedown", featureMousedown.bind(undefined, this, entity));
-      featureGroup.addLayer(marker);
-      details.layer = marker;
-      redrawLabel = true;
-    } else {
-      marker = geomLayer;
-      if (!marker.getLatLng().equals(latlng)) {
-        marker.setLatLng(latlng);
-      }
-      for (const prop in iconOptions) {
-        if (
-          isDefined(marker.options.icon) &&
-          iconOptions[prop] !== (marker.options.icon.options as any)[prop]
-        ) {
-          redrawLabel = true;
-          break;
-        }
-      }
+    const billboards = this.billboards;
+    let item = details.layer;
+    let changed = false;
+    if (!isDefined(item)) {
+      item = details.layer = new BillboardItem<Entity>(entity, latlng);
+      item.isLabel = true;
+      billboards.setItem(labelItemId(entity), item);
+    } else if (!item.latlng.equals(latlng)) {
+      item.latlng = latlng;
+      changed = true;
     }
 
-    if (redrawLabel && isDefined(text)) {
-      const drawBillboard = function (
-        image: HTMLImageElement,
-        dataurl: string
-      ) {
-        iconOptions.iconUrl = dataurl || image;
-        if (!isDefined(iconOptions.iconSize)) {
-          iconOptions.iconSize = [image.width * scale, image.height * scale];
-        }
-        const w = iconOptions.iconSize[0],
-          h = iconOptions.iconSize[1];
-        const xOff = (w / 2) * (1 - horizontalOrigin) - pixelOffset.x;
-        const yOff = (h / 2) * (1 + verticalOrigin) - pixelOffset.y;
-        iconOptions.iconAnchor = [xOff, yOff];
-        marker.setIcon(L.icon(iconOptions));
-      };
+    const dpr = window.devicePixelRatio || 1;
+    const imageKey = labelImageKey(text, imageOptions, dpr);
+    if (imageKey !== details.lastImageKey) {
+      details.lastImageKey = imageKey;
+      const image = getLabelImage(imageKey, text, imageOptions, dpr);
+      item.image = image;
+      item.imageWidth = image ? image.width / dpr : 0;
+      item.imageHeight = image ? image.height / dpr : 0;
+      changed = true;
+    }
 
-      const canvas = writeTextToCanvas(text, {
-        fillColor: fillColor,
-        backgroundColor: backgroundColor,
-        font: font,
-        padding: 5
-      });
-      if (isDefined(canvas)) {
-        const imageUrl = canvas.toDataURL();
+    if (
+      item.scale !== scale ||
+      item.horizontalOrigin !== horizontalOrigin ||
+      item.verticalOrigin !== verticalOrigin ||
+      item.pixelOffsetX !== pixelOffset.x ||
+      item.pixelOffsetY !== pixelOffset.y
+    ) {
+      item.scale = scale;
+      item.horizontalOrigin = horizontalOrigin;
+      item.verticalOrigin = verticalOrigin;
+      item.pixelOffsetX = pixelOffset.x;
+      item.pixelOffsetY = pixelOffset.y;
+      changed = true;
+    }
 
-        const img = new Image();
-        img.onload = function () {
-          drawBillboard(img, imageUrl);
-        };
-        img.src = imageUrl;
-      }
+    if (changed) {
+      billboards.redraw();
     }
   }
 
@@ -1204,7 +1193,7 @@ function cleanEntity(
   cleanPoint(entity, group, details);
   cleanPolygon(entity, group, details);
   cleanBillboard(entity, billboards, details);
-  cleanLabel(entity, group, details);
+  cleanLabel(entity, billboards, details);
   cleanPolyline(entity, group, details);
 
   delete entityHash[entity.id];
@@ -1244,14 +1233,19 @@ function cleanBillboard(
 }
 
 function cleanLabel(
-  _entity: Entity,
-  group: L.FeatureGroup,
+  entity: Entity,
+  billboards: BillboardCanvasLayer<Entity> | undefined,
   details: EntityDetails
 ) {
-  if (isDefined(details.label) && isDefined(details.label.layer)) {
-    group.removeLayer(details.label.layer);
+  if (isDefined(details.label)) {
+    billboards?.removeItem(labelItemId(entity));
     details.label = undefined;
   }
+}
+
+/** Canvas item id for an entity's label (its billboard uses the entity id) */
+function labelItemId(entity: Entity) {
+  return `${entity.id}:label`;
 }
 
 function cleanPolyline(
@@ -1328,16 +1322,16 @@ function hierarchyToLatLngs(hierarchy: PolygonHierarchy) {
 }
 
 /**
- * Whether an entity is only a billboard and nothing about it varies with time, so once drawn
- * it only needs updating when the entity itself changes (reported through collectionChanged).
+ * Whether an entity is only drawn on the canvas (billboard and/or label) and nothing about it
+ * varies with time, so once drawn it only needs updating when the entity itself changes
+ * (reported through collectionChanged).
  */
-function isStaticBillboardEntity(entity: Entity): boolean {
-  const billboard = entity.billboard;
+function isStaticCanvasEntity(entity: Entity): boolean {
+  const { billboard, label } = entity;
   if (
-    !isDefined(billboard) ||
+    (!isDefined(billboard) && !isDefined(label)) ||
     isDefined(entity.availability) ||
     isDefined(entity.point) ||
-    isDefined(entity.label) ||
     isDefined(entity.polyline) ||
     isDefined(entity.polygon) ||
     isDefined(entity.rectangle)
@@ -1346,19 +1340,33 @@ function isStaticBillboardEntity(entity: Entity): boolean {
   }
   const isConstant = (property: Property | undefined) =>
     !isDefined(property) || property.isConstant;
-  return (
-    isConstant(entity.position) &&
-    isConstant(billboard.show) &&
-    isConstant(billboard.image) &&
-    isConstant(billboard.width) &&
-    isConstant(billboard.height) &&
-    isConstant(billboard.color) &&
-    isConstant(billboard.scale) &&
-    isConstant(billboard.horizontalOrigin) &&
-    isConstant(billboard.verticalOrigin) &&
-    isConstant(billboard.pixelOffset) &&
-    isConstant(billboard.rotation)
-  );
+  const billboardIsConstant =
+    !isDefined(billboard) ||
+    (isConstant(billboard.show) &&
+      isConstant(billboard.image) &&
+      isConstant(billboard.width) &&
+      isConstant(billboard.height) &&
+      isConstant(billboard.color) &&
+      isConstant(billboard.scale) &&
+      isConstant(billboard.horizontalOrigin) &&
+      isConstant(billboard.verticalOrigin) &&
+      isConstant(billboard.pixelOffset) &&
+      isConstant(billboard.rotation));
+  const labelIsConstant =
+    !isDefined(label) ||
+    (isConstant(label.show) &&
+      isConstant(label.text) &&
+      isConstant(label.font) &&
+      isConstant(label.style) &&
+      isConstant(label.fillColor) &&
+      isConstant(label.outlineColor) &&
+      isConstant(label.outlineWidth) &&
+      isConstant(label.backgroundColor) &&
+      isConstant(label.scale) &&
+      isConstant(label.horizontalOrigin) &&
+      isConstant(label.verticalOrigin) &&
+      isConstant(label.pixelOffset));
+  return isConstant(entity.position) && billboardIsConstant && labelIsConstant;
 }
 
 const BILLBOARD_PANE = "terriaBillboardPane";
