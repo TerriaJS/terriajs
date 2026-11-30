@@ -22,6 +22,7 @@ import SelectableDimensions, {
 import ViewingControls, { ViewingControl } from "../Models/ViewingControls";
 import CatalogMemberReferenceTraits from "../Traits/TraitsClasses/CatalogMemberReferenceTraits";
 import CatalogMemberTraits from "../Traits/TraitsClasses/CatalogMemberTraits";
+import EnumDimensionTraits from "../Traits/TraitsClasses/DimensionTraits";
 import AccessControlMixin from "./AccessControlMixin";
 import GroupMixin from "./GroupMixin";
 import MappableMixin from "./MappableMixin";
@@ -186,7 +187,7 @@ function CatalogMemberMixin<T extends AbstractConstructor<BaseType>>(Base: T) {
         this.modelDimensions.map((dim) => ({
           id: dim.id,
           name: dim.name,
-          selectedId: dim.selectedId,
+          selectedId: currentOptionId(this, dim),
           disable: dim.disable,
           allowUndefined: dim.allowUndefined,
           options: dim.options,
@@ -259,6 +260,44 @@ export const getName = action((model: BaseModel | undefined) => {
 });
 
 /** Recursively apply mustache template to all nested string properties in a JSON Object */
+const isJsonPrimitive = (
+  value: unknown
+): value is string | number | boolean | null =>
+  value === null || ["string", "number", "boolean"].includes(typeof value);
+
+function modelHasValues(model: BaseModel, value: JsonObject): boolean {
+  const entries = Object.entries(value);
+  return (
+    entries.length > 0 &&
+    entries.every(
+      ([key, optionValue]) =>
+        key in model.traits &&
+        isJsonPrimitive(optionValue) &&
+        Reflect.get(model, key) === optionValue
+    )
+  );
+}
+
+/** The option to show as selected: the stored selection, unless the model's
+ * traits were set another way (a share link, a story) to match a different option. */
+function currentOptionId(
+  model: BaseModel,
+  dim: Model<EnumDimensionTraits>
+): string | undefined {
+  const matching = dim.options.filter(
+    (option) =>
+      isDefined(option.value) &&
+      modelHasValues(model, mustacheNestedJsonObject(toJS(option.value), model))
+  );
+  if (
+    matching.length === 0 ||
+    matching.some((option) => option.id === dim.selectedId)
+  ) {
+    return dim.selectedId;
+  }
+  return matching[0].id;
+}
+
 function mustacheNestedJsonObject(obj: JsonObject, view: any) {
   return Object.entries(obj).reduce<JsonObject>((acc, [key, value]) => {
     if (isJsonString(value)) {
