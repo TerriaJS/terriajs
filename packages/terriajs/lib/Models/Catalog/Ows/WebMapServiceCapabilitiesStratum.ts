@@ -160,7 +160,7 @@ export default class WebMapServiceCapabilitiesStratum extends LoadableStratum(
   @computed get allowFeaturePicking(): boolean | undefined {
     const layers: CapabilitiesLayer[] = [
       ...this.capabilitiesLayers.values()
-    ].filter((layer): layer is CapabilitiesLayer => layer != null);
+    ].filter((layer): layer is CapabilitiesLayer => isDefined(layer));
     if (layers.length === 0) {
       return undefined;
     }
