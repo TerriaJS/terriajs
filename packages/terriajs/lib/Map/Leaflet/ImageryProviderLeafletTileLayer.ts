@@ -29,6 +29,37 @@ const neScratch = new Cartographic();
 const swTileCoordinatesScratch = new Cartesian2();
 const neTileCoordinatesScratch = new Cartesian2();
 
+const DEFAULT_TILE_SIZE = 256;
+
+function isUsableTileSize(value: number): boolean {
+  return Number.isFinite(value) && value > 0;
+}
+
+function isPositiveIntegerPowerOfTwo(value: number): boolean {
+  return Number.isInteger(value) && value >= 1 && (value & (value - 1)) === 0;
+}
+
+function sanitizeTileDimension(value: number | undefined): number {
+  if (value === undefined || !isUsableTileSize(value)) {
+    return DEFAULT_TILE_SIZE;
+  }
+  return value;
+}
+
+function zoomOffsetForTileSize(tileWidth: number, tileHeight: number): number {
+  // Only offset zoom when both dimensions are the same positive integer
+  // power of two. A rounded log2 of any other size would request the wrong
+  // z and misalign tiles (or, for 0/NaN, break Leaflet's tile grid).
+  if (tileWidth !== tileHeight || !isPositiveIntegerPowerOfTwo(tileWidth)) {
+    return 0;
+  }
+  return Math.round(Math.log2(DEFAULT_TILE_SIZE / tileWidth));
+}
+
+function clampLevel(level: number): number {
+  return Math.max(0, level);
+}
+
 class Credit extends CesiumCredit {
   _shownInLeaflet?: boolean;
   _shownInLeafletLastUpdate?: boolean;
@@ -54,12 +85,9 @@ export default class ImageryProviderLeafletTileLayer extends L.TileLayer {
     readonly imageryProvider: ImageryProvider,
     options: L.TileLayerOptions = {}
   ) {
-    const tileWidth = imageryProvider.tileWidth ?? 256;
-    const tileHeight = imageryProvider.tileHeight ?? 256;
-    const zoomOffset =
-      Number.isFinite(tileWidth) && tileWidth > 0
-        ? Math.round(Math.log2(256 / tileWidth))
-        : 0;
+    const tileWidth = sanitizeTileDimension(imageryProvider.tileWidth);
+    const tileHeight = sanitizeTileDimension(imageryProvider.tileHeight);
+    const zoomOffset = zoomOffsetForTileSize(tileWidth, tileHeight);
     const tileSize =
       tileWidth === tileHeight ? tileWidth : L.point(tileWidth, tileHeight);
     super(undefined as any, {
@@ -236,7 +264,7 @@ export default class ImageryProviderLeafletTileLayer extends L.TileLayer {
   }
 
   _getLevelFromZ(tilePoint: L.Coords) {
-    return tilePoint.z - this._zSubtract + this._zoomOffset;
+    return clampLevel(tilePoint.z - this._zSubtract + this._zoomOffset);
   }
 
   _update(...args: unknown[]) {
@@ -283,13 +311,15 @@ export default class ImageryProviderLeafletTileLayer extends L.TileLayer {
         }
 
         if (isDefined(this.imageryProvider.maximumLevel)) {
-          this.options.maxNativeZoom =
-            this.imageryProvider.maximumLevel - this._zoomOffset;
+          this.options.maxNativeZoom = clampLevel(
+            this.imageryProvider.maximumLevel - this._zoomOffset
+          );
         }
 
         if (defined(this.imageryProvider.minimumLevel)) {
-          this.options.minNativeZoom =
-            this.imageryProvider.minimumLevel - this._zoomOffset;
+          this.options.minNativeZoom = clampLevel(
+            this.imageryProvider.minimumLevel - this._zoomOffset
+          );
         }
 
         if (isDefined(this.imageryProvider.credit)) {
@@ -323,7 +353,9 @@ export default class ImageryProviderLeafletTileLayer extends L.TileLayer {
     }
 
     const bounds = this._map.getBounds();
-    const zoom = this._map.getZoom() - this._zSubtract + this._zoomOffset;
+    const zoom = clampLevel(
+      this._map.getZoom() - this._zSubtract + this._zoomOffset
+    );
 
     const tilingScheme = this.imageryProvider.tilingScheme;
 
@@ -419,7 +451,7 @@ export default class ImageryProviderLeafletTileLayer extends L.TileLayer {
       latitudeRadians,
       0.0
     );
-    const level = Math.round(map.getZoom()) + this._zoomOffset;
+    const level = clampLevel(Math.round(map.getZoom()) + this._zoomOffset);
 
     const tilingScheme = this.imageryProvider.tilingScheme;
     const coords = tilingScheme.positionToTileXY(ll, level);
