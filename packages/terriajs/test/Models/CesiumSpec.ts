@@ -163,6 +163,19 @@ describeIfSupported("Cesium Model", function () {
       );
     });
 
+    it("resolves when a newer zoom cancels the flight", async function () {
+      const first = cesium.zoomTo(
+        new CameraView(Rectangle.fromDegrees(10, 10, 20, 20)),
+        3
+      );
+      const second = cesium.zoomTo(
+        new CameraView(Rectangle.fromDegrees(30, 30, 40, 40)),
+        0
+      );
+      await expectAsync(first).toBeResolved();
+      await expectAsync(second).toBeResolved();
+    });
+
     describe("if the target is a TimeVarying item", function () {
       it("sets the target item as the timeline source", async function () {
         const targetItem = new WebMapServiceCatalogItem("test", terria);
