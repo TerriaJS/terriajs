@@ -11,7 +11,13 @@ import Mustache from "mustache";
 import AbstractConstructor from "../Core/AbstractConstructor";
 import AsyncLoader from "../Core/AsyncLoader";
 import isDefined from "../Core/isDefined";
-import { isJsonObject, isJsonString, JsonObject } from "../Core/Json";
+import {
+  isJsonBoolean,
+  isJsonNumber,
+  isJsonObject,
+  isJsonString,
+  JsonObject
+} from "../Core/Json";
 import Result from "../Core/Result";
 import hasTraits from "../Models/Definition/hasTraits";
 import Model, { BaseModel } from "../Models/Definition/Model";
@@ -263,7 +269,10 @@ export const getName = action((model: BaseModel | undefined) => {
 const isJsonPrimitive = (
   value: unknown
 ): value is string | number | boolean | null =>
-  value === null || ["string", "number", "boolean"].includes(typeof value);
+  value === null ||
+  isJsonString(value) ||
+  isJsonNumber(value) ||
+  isJsonBoolean(value);
 
 function modelHasValues(model: BaseModel, value: JsonObject): boolean {
   const entries = Object.entries(value);
