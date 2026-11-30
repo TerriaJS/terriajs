@@ -2,6 +2,8 @@
 
 #### next release (8.x.x)
 
+- Catalogue group `loadMembers()` now skips redundant member post-processing when membership and `itemProperties` have not changed, so re-opening a large group is much cheaper.
+
 - **Breaking changes:**
   - Removed option `uiMode` from `MapInteractionMode`. This was mostly only used internally for difftool.
   - A group on the workbench now contributes its nested-group members and its reference members, not just its direct mappable members. `Terria.pushAndLoadMapItems` previously started member loads without awaiting them, so anything pushed after an `await` — members of nested groups, and the targets of `ReferenceMixin` members — was pushed only after the workbench had already been assigned and was silently dropped; direct members were pushed in time but their `loadMapItems()` was never waited on. Applying init data now blocks until a workbench group's members have loaded.

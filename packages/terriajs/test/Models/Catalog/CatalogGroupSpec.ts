@@ -421,6 +421,67 @@ describe("CatalogGroup", function () {
     ]);
   });
 
+  describe("loadMembers post-processing memoization", function () {
+    function spyPostProcessing(group: CatalogGroup) {
+      const merge = spyOn(group, "mergeGroupMembersByName").and.callThrough();
+      const refresh = spyOn(
+        group,
+        "refreshKnownContainerUniqueIds"
+      ).and.callThrough();
+      const share = spyOn(group, "addShareKeysToMembers").and.callThrough();
+      const itemProps = spyOn(
+        group,
+        "addItemPropertiesToMembers"
+      ).and.callThrough();
+      return { merge, refresh, share, itemProps };
+    }
+
+    it("runs member post-processing only once while membership and itemProperties are unchanged", async function () {
+      const group = terria.getModelById(CatalogGroup, "mama") as CatalogGroup;
+      const spies = spyPostProcessing(group);
+
+      (await group.loadMembers()).throwIfError();
+      (await group.loadMembers()).throwIfError();
+      (await group.loadMembers()).throwIfError();
+
+      expect(spies.merge.calls.count()).toBe(1);
+      expect(spies.refresh.calls.count()).toBe(1);
+      expect(spies.share.calls.count()).toBe(1);
+      expect(spies.itemProps.calls.count()).toBe(1);
+    });
+
+    it("re-runs post-processing when a member is added", async function () {
+      const group = terria.getModelById(CatalogGroup, "mama") as CatalogGroup;
+      (await group.loadMembers()).throwIfError();
+      const spies = spyPostProcessing(group);
+
+      const child = new CatalogGroup("child4", terria);
+      terria.addModel(child);
+      runInAction(() => {
+        group.add(CommonStrata.user, child);
+      });
+      (await group.loadMembers()).throwIfError();
+
+      expect(spies.merge.calls.count()).toBe(1);
+      expect(spies.itemProps.calls.count()).toBe(1);
+    });
+
+    it("re-applies itemProperties on the next loadMembers after they change", async function () {
+      const group = terria.getModelById(CatalogGroup, "mama") as CatalogGroup;
+      (await group.loadMembers()).throwIfError();
+      const spies = spyPostProcessing(group);
+      runInAction(() => {
+        group.setTrait(CommonStrata.user, "itemProperties", {
+          name: "renamed by parent"
+        });
+      });
+      (await group.loadMembers()).throwIfError();
+      // itemProperties are not copied onto GroupMixin children as name; they
+      // are re-applied on the next loadMembers so nested non-group items pick them up.
+      expect(spies.itemProps.calls.count()).toBe(1);
+    });
+  });
+
   describe("itemProperties, itemPropertiesByType and itemPropertiesByIds", () => {
     beforeEach(() => {
       json = {

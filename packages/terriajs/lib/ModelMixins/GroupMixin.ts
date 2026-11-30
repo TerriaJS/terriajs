@@ -31,6 +31,9 @@ function GroupMixin<T extends AbstractConstructor<BaseType>>(Base: T) {
   abstract class _GroupMixin extends Base implements Group {
     private _memberLoader = new AsyncLoader(this.forceLoadMembers.bind(this));
 
+    private _postProcessedMembers: ReadonlyArray<ModelReference> | undefined;
+    private _postProcessedSignature: string | undefined;
+
     constructor(...args: any[]) {
       super(...args);
       makeObservable(this);
@@ -146,10 +149,7 @@ function GroupMixin<T extends AbstractConstructor<BaseType>>(Base: T) {
         (await this._memberLoader.load()).throwIfError();
 
         // Order here is important, as mergeGroupMembersByName will create models and the following functions will be applied on memberModels
-        this.mergeGroupMembersByName();
-        this.refreshKnownContainerUniqueIds(this.uniqueId);
-        this.addShareKeysToMembers();
-        this.addItemPropertiesToMembers();
+        this.applyMemberPostProcessingIfNeeded();
       } catch (e) {
         return Result.error(e, `Failed to load group \`${getName(this)}\``);
       }
@@ -181,6 +181,31 @@ function GroupMixin<T extends AbstractConstructor<BaseType>>(Base: T) {
       this.setTrait(stratumId, "isOpen", !this.isOpen);
     }
 
+    private memberPostProcessingInputsSignature(): string {
+      const shareKeys = this.uniqueId
+        ? (this.terria.modelIdShareKeysMap.get(this.uniqueId) ?? [])
+        : [];
+      const traitToJson = (
+        traitName:
+          | "itemProperties"
+          | "itemPropertiesByType"
+          | "itemPropertiesByIds"
+      ) => {
+        const trait = this.traits[traitName];
+        if (trait && typeof trait.toJson === "function") {
+          return trait.toJson(this[traitName]);
+        }
+        return this[traitName];
+      };
+      return JSON.stringify({
+        itemProperties: traitToJson("itemProperties"),
+        itemPropertiesByType: traitToJson("itemPropertiesByType"),
+        itemPropertiesByIds: traitToJson("itemPropertiesByIds"),
+        mergeGroupsByName: this.mergeGroupsByName,
+        shareKeys
+      });
+    }
+
     /** "Merges" group members with the same name if `mergeGroupsByName` Trait is set to `true`
      * It does this by:
      * - Creating a new CatalogGroup with all members of each merged group
@@ -188,6 +213,28 @@ function GroupMixin<T extends AbstractConstructor<BaseType>>(Base: T) {
      * This is only applied to the first level of group members (it is not recursive)
      * `mergeGroupsByName` is not applied to nested groups automatically.
      */
+    @action
+    private applyMemberPostProcessingIfNeeded(): void {
+      const members = this.members;
+      const signature = this.memberPostProcessingInputsSignature();
+      const membersUnchanged =
+        this._postProcessedMembers !== undefined &&
+        members !== undefined &&
+        this._postProcessedMembers.length === members.length &&
+        this._postProcessedMembers.every((id, i) => id === members[i]);
+      if (membersUnchanged && this._postProcessedSignature === signature) {
+        return;
+      }
+
+      this.mergeGroupMembersByName();
+      this.refreshKnownContainerUniqueIds(this.uniqueId);
+      this.addShareKeysToMembers();
+      this.addItemPropertiesToMembers();
+      // Capture membership after processing: mergeGroupMembersByName can add members
+      this._postProcessedMembers = this.members?.slice();
+      this._postProcessedSignature = this.memberPostProcessingInputsSignature();
+    }
+
     @action
     mergeGroupMembersByName() {
       if (!this.mergeGroupsByName) return;
