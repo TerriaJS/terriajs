@@ -182,5 +182,49 @@ describe("CatalogMemberMixin", function () {
       expect(wmsItem.styles).toBe("test2");
       expect(wmsItem.layers).toBe("layers-test");
     });
+
+    describe(" - modelDimensions selectedId", () => {
+      const selectedId = () => {
+        const dimension = wmsItem.selectableDimensions.find(
+          (dim) => dim.id === "draping"
+        );
+        if (!dimension || !isEnum(dimension)) throw "Couldn't find draping";
+        return dimension.selectedId;
+      };
+
+      beforeEach(() => {
+        wmsItem.setTrait(CommonStrata.definition, "styles", "flat");
+        wmsItem.setTrait(CommonStrata.definition, "modelDimensions", [
+          createStratumInstance(EnumDimensionTraits, {
+            id: "draping",
+            selectedId: "no",
+            options: [
+              createStratumInstance(DimensionOptionTraits, {
+                id: "yes",
+                value: { styles: "draped" }
+              }),
+              createStratumInstance(DimensionOptionTraits, {
+                id: "no",
+                value: { styles: "flat" }
+              })
+            ]
+          })
+        ]);
+      });
+
+      it("shows the option the model's traits match when set without the dropdown", () => {
+        wmsItem.setTrait(CommonStrata.user, "styles", "draped");
+        expect(selectedId()).toBe("yes");
+      });
+
+      it("keeps the stored selection while the model matches it", () => {
+        expect(selectedId()).toBe("no");
+      });
+
+      it("keeps the stored selection when no option matches the model", () => {
+        wmsItem.setTrait(CommonStrata.user, "styles", "other");
+        expect(selectedId()).toBe("no");
+      });
+    });
   });
 });
