@@ -2,8 +2,6 @@
 
 #### next release (8.x.x)
 
-- Catalogue group `loadMembers()` now skips redundant member post-processing when membership and `itemProperties` have not changed, so re-opening a large group is much cheaper.
-
 - **Breaking changes:**
   - Removed option `uiMode` from `MapInteractionMode`. This was mostly only used internally for difftool.
   - A group on the workbench now contributes its nested-group members and its reference members, not just its direct mappable members. `Terria.pushAndLoadMapItems` previously started member loads without awaiting them, so anything pushed after an `await` — members of nested groups, and the targets of `ReferenceMixin` members — was pushed only after the workbench had already been assigned and was silently dropped; direct members were pushed in time but their `loadMapItems()` was never waited on. Applying init data now blocks until a workbench group's members have loaded.
@@ -75,6 +73,7 @@
 - Added `legendTitle` to `TableColorStyleTraits.enumColors`, to title an enumerated value in the legend. ArcGIS FeatureServer unique value renderers now use it for their labels, which fixes their legends showing each value twice - once titled by value with its colour, and once titled by label with no colour - when the labels differ from the values.
 - Translations get `{{appName}}` and `{{supportEmail}}` from i18next default variables, so callers no longer pass them. Added `Internationalization.setDefaultVariables`; `Terria#start` keeps them in step with config, and apps that start Terria themselves call it once config is loaded. `fileApiNotSupportedError`'s `terria` argument is no longer used.
 - Fixed the loading progress bar staying on the 2D map after a tile request failed. The Leaflet tile layer reported the error to its imagery provider but never finished the tile, so the layer never finished loading. The tile now finishes, as failed.
+- Catalogue group `loadMembers()` now skips redundant member post-processing when membership and `itemProperties` have not changed, so re-opening a large group is much cheaper.
 - [The next improvement]
 
 #### 8.13.0 - 2026-09-11
