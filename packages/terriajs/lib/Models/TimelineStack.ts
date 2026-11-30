@@ -172,10 +172,10 @@ export default class TimelineStack {
   @action
   addToTop(item: TimeVarying): void {
     const currentIndex = this.items.indexOf(item);
-    this.items.unshift(item);
     if (currentIndex > -1) {
       this.items.splice(currentIndex, 1);
     }
+    this.items.unshift(item);
   }
 
   /**
