@@ -35,13 +35,13 @@ class Credit extends CesiumCredit {
 }
 
 export default class ImageryProviderLeafletTileLayer extends L.TileLayer {
-  readonly tileSize = 256;
   readonly errorEvent = new CesiumEvent();
 
   private initialized = false;
   private _usable = false;
   private _delayedUpdate?: number;
   private _zSubtract = 0;
+  private _zoomOffset = 0;
   private _requestImageError: TileProviderError | undefined;
   private _previousCredits: Credit[] = [];
   private _leafletUpdateInterval: number;
@@ -54,14 +54,25 @@ export default class ImageryProviderLeafletTileLayer extends L.TileLayer {
     readonly imageryProvider: ImageryProvider,
     options: L.TileLayerOptions = {}
   ) {
+    const tileWidth = imageryProvider.tileWidth ?? 256;
+    const tileHeight = imageryProvider.tileHeight ?? 256;
+    const zoomOffset =
+      Number.isFinite(tileWidth) && tileWidth > 0
+        ? Math.round(Math.log2(256 / tileWidth))
+        : 0;
+    const tileSize =
+      tileWidth === tileHeight ? tileWidth : L.point(tileWidth, tileHeight);
     super(undefined as any, {
       ...options,
+      tileSize,
+      zoomOffset,
       updateInterval: defined((imageryProvider as any)._leafletUpdateInterval)
         ? (imageryProvider as any)._leafletUpdateInterval
         : 100
     });
     makeObservable(this);
     this.imageryProvider = imageryProvider;
+    this._zoomOffset = zoomOffset;
 
     // Handle splitter rection (and disposing reaction)
     let disposeSplitterReaction: IReactionDisposer | undefined;
@@ -225,7 +236,7 @@ export default class ImageryProviderLeafletTileLayer extends L.TileLayer {
   }
 
   _getLevelFromZ(tilePoint: L.Coords) {
-    return tilePoint.z - this._zSubtract;
+    return tilePoint.z - this._zSubtract + this._zoomOffset;
   }
 
   _update(...args: unknown[]) {
@@ -272,11 +283,13 @@ export default class ImageryProviderLeafletTileLayer extends L.TileLayer {
         }
 
         if (isDefined(this.imageryProvider.maximumLevel)) {
-          this.options.maxNativeZoom = this.imageryProvider.maximumLevel;
+          this.options.maxNativeZoom =
+            this.imageryProvider.maximumLevel - this._zoomOffset;
         }
 
         if (defined(this.imageryProvider.minimumLevel)) {
-          this.options.minNativeZoom = this.imageryProvider.minimumLevel;
+          this.options.minNativeZoom =
+            this.imageryProvider.minimumLevel - this._zoomOffset;
         }
 
         if (isDefined(this.imageryProvider.credit)) {
@@ -310,7 +323,7 @@ export default class ImageryProviderLeafletTileLayer extends L.TileLayer {
     }
 
     const bounds = this._map.getBounds();
-    const zoom = this._map.getZoom() - this._zSubtract;
+    const zoom = this._map.getZoom() - this._zSubtract + this._zoomOffset;
 
     const tilingScheme = this.imageryProvider.tilingScheme;
 
@@ -406,7 +419,7 @@ export default class ImageryProviderLeafletTileLayer extends L.TileLayer {
       latitudeRadians,
       0.0
     );
-    const level = Math.round(map.getZoom());
+    const level = Math.round(map.getZoom()) + this._zoomOffset;
 
     const tilingScheme = this.imageryProvider.tilingScheme;
     const coords = tilingScheme.positionToTileXY(ll, level);
