@@ -81,6 +81,8 @@ export interface CapabilitiesLayer {
   readonly Extent?: CapabilitiesExtent | ReadonlyArray<CapabilitiesExtent>;
   readonly CRS?: string | string[]; // WMS 1.3.0
   readonly SRS?: string | string[]; // WMS 1.1.1
+  // WMS queryable attribute (string from xml2json; XSD also allows boolean)
+  readonly queryable?: string | boolean;
 }
 
 export interface CapabilitiesService {

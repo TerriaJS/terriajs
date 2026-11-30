@@ -151,6 +151,36 @@ export default class WebMapServiceCapabilitiesStratum extends LoadableStratum(
   }
 
   /**
+   * Disable feature picking only when every requested layer explicitly declares
+   * itself non-queryable. Missing attributes keep the trait default (`true`) so
+   * older servers that omit `queryable` but still answer GetFeatureInfo stay
+   * clickable. A catalog author can still force-enable picking in the
+   * definition or user stratum.
+   */
+  @computed get allowFeaturePicking(): boolean | undefined {
+    const layers: CapabilitiesLayer[] = [
+      ...this.capabilitiesLayers.values()
+    ].filter((layer): layer is CapabilitiesLayer => layer != null);
+    if (layers.length === 0) {
+      return undefined;
+    }
+
+    const isNonQueryable = (layer: CapabilitiesLayer) => {
+      const value = this.capabilities.getInheritedValues(layer, "queryable")[0];
+      if (value === undefined) {
+        return false;
+      }
+      const normalized = String(value).toLowerCase();
+      return normalized === "0" || normalized === "false";
+    };
+
+    if (layers.every(isNonQueryable)) {
+      return false;
+    }
+    return undefined;
+  }
+
+  /**
  * **How we determine WMS legends (in order)**
   1. Defined manually in catalog JSON
   2. If `style` is undefined, and server doesn't support `GetLegendGraphic`, we must select first style as default - as there is no way to know what the default style is, and to request a legend for it
