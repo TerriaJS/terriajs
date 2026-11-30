@@ -101,6 +101,45 @@ describe("TimelineStack", function () {
     expect(terria.timelineStack.clock.shouldAnimate).toBe(false);
   });
 
+  describe(" - addToTop", function () {
+    let wms2: WebMapServiceCatalogItem;
+
+    beforeEach(async function () {
+      wms2 = new WebMapServiceCatalogItem("test2", terria);
+      terria.addModel(wms2);
+      wms2.setTrait("definition", "url", "test/WMS/comma_sep_datetimes.xml");
+      await wms2.loadMapItems();
+      terria.timelineStack.addToTop(wms2);
+    });
+
+    it(" - moves an existing item to the top without duplicating or evicting others", function () {
+      // beforeEach leaves the stack as [wms2, wms]. Re-adding the bottom item
+      // must move it, not duplicate it or drop the other layer (#7752).
+      terria.timelineStack.addToTop(wms);
+      expect(terria.timelineStack.items.length).toBe(2);
+      expect(terria.timelineStack.items[0]).toBe(wms);
+      expect(terria.timelineStack.items[1]).toBe(wms2);
+      expect(terria.timelineStack.top).toBe(wms);
+    });
+
+    it(" - is a no-op reorder when the item is already at the top", function () {
+      terria.timelineStack.addToTop(wms2);
+      expect(terria.timelineStack.items.length).toBe(2);
+      expect(terria.timelineStack.items[0]).toBe(wms2);
+      expect(terria.timelineStack.items[1]).toBe(wms);
+      expect(terria.timelineStack.top).toBe(wms2);
+    });
+
+    it(" - promoteToTop moves an existing item without corrupting the stack", function () {
+      terria.timelineStack.promoteToTop(wms);
+      expect(terria.timelineStack.items.map((item) => item.uniqueId)).toEqual([
+        "test",
+        "test2"
+      ]);
+      expect(terria.timelineStack.top).toBe(wms);
+    });
+  });
+
   describe("toggling 'always show timeline'", function () {
     const DEFAULT_TIMELINE_MODEL_ID = "defaultTimeline";
 
