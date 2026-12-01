@@ -300,7 +300,10 @@ function currentOptionId(
   dim: Model<EnumDimensionTraits>
 ): string | undefined {
   const stored = dim.options.find((option) => option.id === dim.selectedId);
-  if (isDefined(stored?.value) && !canCompare(toJS(stored.value))) {
+  if (
+    isDefined(stored) &&
+    !(isDefined(stored.value) && canCompare(toJS(stored.value)))
+  ) {
     return dim.selectedId;
   }
   const matching = dim.options.filter(
