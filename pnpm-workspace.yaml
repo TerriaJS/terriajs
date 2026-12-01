@@ -182,8 +182,10 @@ catalogs:
     express: ^5.2.1
     json5: ^2.2.3
     lodash: ^4.17.21
+    lodash-es: ^4.18.1
     mobx: ^6.13.7
     mobx-react: ^9.2.0
+    mobx-utils: ^6.0.5
     mustache: ^2.3.2
     playwright: ^1.64.1
     postcss: 8.5.31
