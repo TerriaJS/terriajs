@@ -229,7 +229,7 @@ describe("CatalogMemberMixin", function () {
 
       const setDraping = (
         selected: string,
-        options: { id: string; value: JsonObject }[]
+        options: { id: string; value?: JsonObject }[]
       ) =>
         wmsItem.setTrait(CommonStrata.definition, "modelDimensions", [
           createStratumInstance(EnumDimensionTraits, {
@@ -251,6 +251,14 @@ describe("CatalogMemberMixin", function () {
         ]);
         wmsItem.setTrait(CommonStrata.user, "parameters", { season: "winter" });
         expect(selectedId()).toBe("winter");
+      });
+
+      it("keeps a stored selection that has no value when a sibling matches", () => {
+        setDraping("none", [
+          { id: "none" },
+          { id: "flat", value: { styles: "flat" } }
+        ]);
+        expect(selectedId()).toBe("none");
       });
 
       it("keeps a stored selection whose template refers to its own trait", () => {
