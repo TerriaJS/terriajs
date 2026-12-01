@@ -2,7 +2,9 @@
 # terriajs package; `command` and `publish` are resolved relative to `base`.
 [build]
 base = "packages/terriajs"
-command = "pnpm gulp docs"
+# The docs build compiles terriajs, which imports the built design system,
+# so terriajs' workspace dependencies are built first (as in ci.yml).
+command = "pnpm exec turbo run build --filter=\"terriajs^...\" && pnpm gulp docs"
 publish = "wwwroot/doc"
 [build.environment]
 NODE_VERSION = "24"
