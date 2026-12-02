@@ -77,6 +77,7 @@ import {
 } from "../Core/QualityTier";
 import TerriaError from "../Core/TerriaError";
 import waitForDataSourceToLoad from "../Core/waitForDataSourceToLoad";
+import CesiumKeyboardNavigation from "../Map/Cesium/CesiumKeyboardNavigation";
 import CesiumRenderLoopPauser from "../Map/Cesium/CesiumRenderLoopPauser";
 import CesiumSelectionIndicator from "../Map/Cesium/CesiumSelectionIndicator";
 import ProtomapsImageryProvider from "../Map/ImageryProvider/ProtomapsImageryProvider";
@@ -139,6 +140,7 @@ export default class Cesium extends GlobeOrMap {
   readonly cesiumWidget: CesiumWidget;
   readonly scene: Scene;
   readonly pauser: CesiumRenderLoopPauser;
+  readonly keyboardNavigation: CesiumKeyboardNavigation;
   readonly canShowSplitter = true;
   private readonly _eventHelper: EventHelper;
   private _3dTilesetEventListeners = new Map<
@@ -460,6 +462,8 @@ export default class Cesium extends GlobeOrMap {
 
       this._selectionIndicator.update();
     });
+
+    this.keyboardNavigation = new CesiumKeyboardNavigation(this);
 
     this._disposeSelectedFeatureSubscription = autorun(() => {
       this._selectFeature();
@@ -794,6 +798,7 @@ export default class Cesium extends GlobeOrMap {
     }
 
     this.pauser.destroy();
+    this.keyboardNavigation.destroy();
     this.stopObserving();
     this._eventHelper.removeAll();
     this._updateTilesLoadingIndeterminate(false); // reset progress bar loading state to false for any data sources with indeterminate progress e.g. 3DTilesets.

@@ -2,7 +2,6 @@ import { action, makeObservable } from "mobx";
 import Cartesian2 from "terriajs-cesium/Source/Core/Cartesian2";
 import Cartesian3 from "terriajs-cesium/Source/Core/Cartesian3";
 import Cartographic from "terriajs-cesium/Source/Core/Cartographic";
-import Ellipsoid from "terriajs-cesium/Source/Core/Ellipsoid";
 import EllipsoidTerrainProvider from "terriajs-cesium/Source/Core/EllipsoidTerrainProvider";
 import KeyboardEventModifier from "terriajs-cesium/Source/Core/KeyboardEventModifier";
 import CesiumMath from "terriajs-cesium/Source/Core/Math";
@@ -13,6 +12,12 @@ import ScreenSpaceEventHandler from "terriajs-cesium/Source/Core/ScreenSpaceEven
 import ScreenSpaceEventType from "terriajs-cesium/Source/Core/ScreenSpaceEventType";
 import Scene from "terriajs-cesium/Source/Scene/Scene";
 import filterOutUndefined from "../../../Core/filterOutUndefined";
+import projectVectorToSurface from "../../../Map/Cesium/projectVectorToSurface";
+import {
+  HORIZONTAL_MOVEMENT_KEYS,
+  hasShortcutModifier,
+  isEditableTarget
+} from "../../../Map/KeyboardMovement";
 import Cesium from "../../../Models/Cesium";
 
 type Movement =
@@ -27,10 +32,7 @@ type Movement =
 export type Mode = "walk" | "fly";
 
 const KeyMap: Record<KeyboardEvent["code"], Movement> = {
-  KeyW: "forward",
-  KeyA: "left",
-  KeyS: "backward",
-  KeyD: "right",
+  ...HORIZONTAL_MOVEMENT_KEYS,
   Space: "up",
   ShiftLeft: "down",
   ShiftRight: "down"
@@ -351,26 +353,23 @@ export default class MovementsController {
    */
   setupKeyMap(): () => void {
     const onKeyDown = (ev: KeyboardEvent) => {
-      if (
-        // do not match if any modifiers are pressed so that we do not hijack window shortcuts.
-        ev.ctrlKey === false &&
-        ev.altKey === false &&
-        KeyMap[ev.code] !== undefined
-      )
-        this.activeMovements.add(KeyMap[ev.code]);
+      // do not match if any modifiers are pressed so that we do not hijack window shortcuts.
+      if (isEditableTarget(ev.target) || hasShortcutModifier(ev)) return;
+      const movement = KeyMap[ev.code];
+      if (movement !== undefined) this.activeMovements.add(movement);
     };
 
     const onKeyUp = (ev: KeyboardEvent) => {
-      if (KeyMap[ev.code] !== undefined)
-        this.activeMovements.delete(KeyMap[ev.code]);
+      const movement = KeyMap[ev.code];
+      if (movement !== undefined) this.activeMovements.delete(movement);
     };
 
-    document.addEventListener("keydown", excludeInputEvents(onKeyDown), true);
-    document.addEventListener("keyup", excludeInputEvents(onKeyUp), true);
+    document.addEventListener("keydown", onKeyDown, true);
+    document.addEventListener("keyup", onKeyUp, true);
 
     const keyMapDestroyer = () => {
-      document.removeEventListener("keydown", onKeyDown);
-      document.removeEventListener("keyup", onKeyUp);
+      document.removeEventListener("keydown", onKeyDown, true);
+      document.removeEventListener("keyup", onKeyUp, true);
     };
 
     return keyMapDestroyer;
@@ -512,40 +511,6 @@ function sampleSceneHeight(
   );
 }
 
-/**
- * Projects the {@vector} to the surface plane containing {@position}
- *
- * @param vector The input vector to project
- * @param position The position used to determine the surface plane
- * @param ellipsoid The ellipsoid used to compute the surface plane
- * @returns The projection of {@vector} on the surface plane at the given {@position}
- */
-function projectVectorToSurface(
-  vector: Cartesian3,
-  position: Cartesian3,
-  ellipsoid: Ellipsoid
-) {
-  const surfaceNormal = ellipsoid.geodeticSurfaceNormal(
-    position,
-    new Cartesian3()
-  );
-  const magnitudeOfProjectionOnSurfaceNormal = Cartesian3.dot(
-    vector,
-    surfaceNormal
-  );
-  const projectionOnSurfaceNormal = Cartesian3.multiplyByScalar(
-    surfaceNormal,
-    magnitudeOfProjectionOnSurfaceNormal,
-    new Cartesian3()
-  );
-  const projectionOnSurface = Cartesian3.subtract(
-    vector,
-    projectionOnSurfaceNormal,
-    new Cartesian3()
-  );
-  return projectionOnSurface;
-}
-
 const rotateScratchQuaternion = new Quaternion();
 const rotateScratchMatrix = new Matrix3();
 
@@ -569,25 +534,4 @@ function rotateVectorAboutAxis(
     vector.clone()
   );
   return rotatedVector;
-}
-
-// A regex matching input tag names
-const inputNodeRe = /input|textarea|select/i;
-
-function excludeInputEvents(
-  handler: (ev: KeyboardEvent) => void
-): (ev: KeyboardEvent) => void {
-  return (ev) => {
-    const target = ev.target;
-    if (target !== null) {
-      const nodeName = (target as any).nodeName;
-      const isContentEditable = (target as any).getAttribute?.(
-        "contenteditable"
-      );
-      if (isContentEditable || inputNodeRe.test(nodeName)) {
-        return;
-      }
-    }
-    handler(ev);
-  };
 }

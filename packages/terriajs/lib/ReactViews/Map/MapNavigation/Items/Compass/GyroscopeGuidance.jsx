@@ -114,6 +114,12 @@ function GyroscopeGuidancePanel(props) {
         <Spacing bottom={4} />
         <Text>{t(($) => $.compass.guidance.ctrlDragDescription)}</Text>
         <Spacing bottom={4} />
+        <Text bold uppercase>
+          {t(($) => $.compass.guidance.keyboardTitle)}
+        </Text>
+        <Spacing bottom={1} />
+        <Text>{t(($) => $.compass.guidance.keyboardDescription)}</Text>
+        <Spacing bottom={4} />
         <RawButton onClick={props.onClose}>
           <TextSpan displayBlock primary isLink>
             {t(($) => $.compass.guidance.dismissText)}

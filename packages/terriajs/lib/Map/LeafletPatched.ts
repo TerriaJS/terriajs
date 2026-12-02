@@ -30,4 +30,15 @@ Canvas.prototype._redraw = function () {
   redraw.call(this);
 };
 
+// Pan with W A S D as well as the arrow keys, matching the 3D map and pedestrian mode
+// (see HORIZONTAL_MOVEMENT_KEYS). Leaflet matches these against KeyboardEvent.keyCode.
+const Keyboard = (L.Map as any).Keyboard;
+Keyboard.prototype.keyCodes = {
+  ...Keyboard.prototype.keyCodes,
+  left: [37, 65],
+  right: [39, 68],
+  down: [40, 83],
+  up: [38, 87]
+};
+
 export default L;

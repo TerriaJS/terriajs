@@ -34,4 +34,17 @@ describe("LeafletPatched", function () {
 
     expect(clear).not.toHaveBeenCalled();
   });
+
+  it("pans with W A S D as well as the arrow keys", function () {
+    const map = L.map(container).setView([0, 0], 1);
+    const panKeys = (map.keyboard as any)._panKeys;
+
+    expect(panKeys[87]).toEqual(panKeys[38]);
+    expect(panKeys[65]).toEqual(panKeys[37]);
+    expect(panKeys[83]).toEqual(panKeys[40]);
+    expect(panKeys[68]).toEqual(panKeys[39]);
+    expect(panKeys[38]).toBeDefined();
+
+    map.remove();
+  });
 });
