@@ -59,14 +59,18 @@
   },
   "location": {
     "errorGettingLocation": "Error getting location",
-    "browserCannotProvide": "Your browser cannot provide your location.",
+    "browserCannotProvideTitle": "Location isn't supported",
+    "browserCannotProvide": "Your browser can't provide your location.",
     "myLocation": "My Location",
     "location": "Location",
     "originError": "Your browser can only provide your location when using HTTPS. You may be able to use {{secureUrl}} instead.",
     "centreMap": "Centre map at your current location",
-    "permissionDenied": "Permission denied to get your location. Please check your browser settings.",
-    "positionUnavailable": "Your location information is unavailable.",
-    "timeout": "Obtaining your location information took to long. Please try again later."
+    "permissionDeniedTitle": "Location is blocked",
+    "permissionDenied": "Allow location access for this site in your browser's site settings (the icon next to the address bar), then try again.",
+    "positionUnavailableTitle": "Can't find your location",
+    "positionUnavailable": "Your device couldn't work out where you are. Check that location services are turned on.",
+    "timeoutTitle": "Location is taking too long",
+    "timeout": "Try again in a moment."
   },
   "splitterTool": {
     "errorTitle": "Failed to compare catalog item.",

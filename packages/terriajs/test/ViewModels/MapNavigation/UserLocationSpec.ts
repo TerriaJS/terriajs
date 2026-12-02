@@ -55,11 +55,15 @@ describe("UserLocation", function () {
           TIMEOUT: 3
         })
     );
-    const raiseErrorToUser = spyOn(terria, "raiseErrorToUser");
+    const raiseErrorToUserAsToast = spyOn(terria, "raiseErrorToUserAsToast");
 
     userLocation.locate();
 
-    const error = raiseErrorToUser.calls.mostRecent().args[0] as TerriaError;
+    const error = raiseErrorToUserAsToast.calls.mostRecent()
+      .args[0] as TerriaError;
+    expect(error.title).toEqual(
+      i18next.t(($) => $.location.permissionDeniedTitle)
+    );
     expect(error.message).toEqual(
       i18next.t(($) => $.location.permissionDenied)
     );
@@ -70,11 +74,12 @@ describe("UserLocation", function () {
     spyOnProperty(navigator, "geolocation").and.returnValue(
       undefined as unknown as Geolocation
     );
-    const raiseErrorToUser = spyOn(terria, "raiseErrorToUser");
+    const raiseErrorToUserAsToast = spyOn(terria, "raiseErrorToUserAsToast");
 
     userLocation.locate();
 
-    const error = raiseErrorToUser.calls.mostRecent().args[0] as TerriaError;
+    const error = raiseErrorToUserAsToast.calls.mostRecent()
+      .args[0] as TerriaError;
     expect(error.message).toEqual(
       i18next.t(($) => $.location.browserCannotProvide)
     );

@@ -22,10 +22,10 @@ export class UserLocation {
 
   locate(): void {
     if (!navigator.geolocation) {
-      this.terria.raiseErrorToUser(
+      this.terria.raiseErrorToUserAsToast(
         new TerriaError({
           sender: this,
-          title: i18next.t(($) => $.location.errorGettingLocation),
+          title: i18next.t(($) => $.location.browserCannotProvideTitle),
           message: i18next.t(($) => $.location.browserCannotProvide)
         })
       );
@@ -99,6 +99,7 @@ export class UserLocation {
 
   private fail(err: GeolocationPositionError): void {
     const t = i18next.t.bind(i18next);
+    let title = t(($) => $.location.errorGettingLocation);
     let message = err.message;
     if (message && message.indexOf("Only secure origins are allowed") === 0) {
       // This is actually the recommended way to check for this error.
@@ -107,17 +108,20 @@ export class UserLocation {
       const secureUrl = uri.protocol("https").toString();
       message = t(($) => $.location.originError, { secureUrl: secureUrl });
     } else if (err.code === err.PERMISSION_DENIED) {
+      title = t(($) => $.location.permissionDeniedTitle);
       message = t(($) => $.location.permissionDenied);
     } else if (err.code === err.POSITION_UNAVAILABLE) {
+      title = t(($) => $.location.positionUnavailableTitle);
       message = t(($) => $.location.positionUnavailable);
     } else if (err.code === err.TIMEOUT) {
+      title = t(($) => $.location.timeoutTitle);
       message = t(($) => $.location.timeout);
     }
-    this.terria.raiseErrorToUser(
+    this.terria.raiseErrorToUserAsToast(
       new TerriaError({
         sender: this,
-        title: t(($) => $.location.errorGettingLocation),
-        message: message,
+        title,
+        message,
         showDetails: false
       })
     );
