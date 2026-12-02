@@ -740,6 +740,72 @@ describe("WebMapServiceCatalogItem", function () {
     expect(nextMapItem.show).toBe(true);
   });
 
+  describe("queryable", function () {
+    async function loadWms(
+      layers: string,
+      extras?: (wms: WebMapServiceCatalogItem) => void
+    ) {
+      const terria = new Terria({ baseUrl: "./" });
+      const wms = new WebMapServiceCatalogItem("queryable-test", terria);
+      runInAction(() => {
+        wms.setTrait(CommonStrata.definition, "url", "http://example.com");
+        wms.setTrait(
+          CommonStrata.definition,
+          "getCapabilitiesUrl",
+          "test/WMS/queryable.xml"
+        );
+        wms.setTrait(CommonStrata.definition, "layers", layers);
+        extras?.(wms);
+      });
+      (await wms.loadMetadata()).throwIfError();
+      return wms;
+    }
+
+    function enablePickFeatures(wms: WebMapServiceCatalogItem): boolean {
+      const imageryProvider = wms.mapItems[0]
+        ?.imageryProvider as WebMapServiceImageryProvider;
+      return imageryProvider.enablePickFeatures;
+    }
+
+    it("disables feature picking when all layers declare queryable=0", async function () {
+      const wms = await loadWms("NotQueryable");
+      expect(wms.allowFeaturePicking).toBe(false);
+      expect(enablePickFeatures(wms)).toBe(false);
+    });
+
+    it("keeps feature picking for queryable=1 layers", async function () {
+      const wms = await loadWms("Queryable");
+      expect(wms.allowFeaturePicking).toBe(true);
+      expect(enablePickFeatures(wms)).toBe(true);
+    });
+
+    it("inherits queryable=0 from a parent layer", async function () {
+      const wms = await loadWms("InheritsNotQueryable");
+      expect(wms.allowFeaturePicking).toBe(false);
+      expect(enablePickFeatures(wms)).toBe(false);
+    });
+
+    it("keeps feature picking when the queryable attribute is absent", async function () {
+      const wms = await loadWms("NoAttribute");
+      expect(wms.allowFeaturePicking).toBe(true);
+      expect(enablePickFeatures(wms)).toBe(true);
+    });
+
+    it("keeps feature picking when at least one requested layer is queryable", async function () {
+      const wms = await loadWms("NotQueryable,Queryable");
+      expect(wms.allowFeaturePicking).toBe(true);
+      expect(enablePickFeatures(wms)).toBe(true);
+    });
+
+    it("lets the definition stratum override capabilities", async function () {
+      const wms = await loadWms("NotQueryable", (item) => {
+        item.setTrait(CommonStrata.definition, "allowFeaturePicking", true);
+      });
+      expect(wms.allowFeaturePicking).toBe(true);
+      expect(enablePickFeatures(wms)).toBe(true);
+    });
+  });
+
   it("sets enableFeaturePicking to false", async function () {
     const terria = new Terria({ baseUrl: "./" });
     const wmsItem = new WebMapServiceCatalogItem("some-layer", terria);
