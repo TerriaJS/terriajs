@@ -401,12 +401,18 @@ catalogs:
     lodash:
       specifier: ^4.17.21
       version: 4.18.1
+    lodash-es:
+      specifier: ^4.18.1
+      version: 4.18.1
     mobx:
       specifier: ^6.13.7
       version: 6.15.0
     mobx-react:
       specifier: ^9.2.0
       version: 9.2.1
+    mobx-utils:
+      specifier: ^6.0.5
+      version: 6.1.0
     mustache:
       specifier: ^2.3.2
       version: 2.3.2
@@ -1569,7 +1575,7 @@ importers:
         specifier: ^5.0.0
         version: 5.0.0
       lodash-es:
-        specifier: ^4.18.1
+        specifier: catalog:runtime
         version: 4.18.1
       markdown-it:
         specifier: ^14.1.1
@@ -1590,7 +1596,7 @@ importers:
         specifier: catalog:runtime
         version: 9.2.1(mobx@6.15.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       mobx-utils:
-        specifier: ^6.0.5
+        specifier: catalog:runtime
         version: 6.1.0(mobx@6.15.0)
       moment:
         specifier: ^2.30.1
