@@ -65,6 +65,15 @@ export default {
       "^tjs-[a-z0-9-]+(__[a-z0-9-]+)?$",
       { message: "Classes are tjs-<component> or tjs-<component>__<part>" }
     ],
+    // Design system parts are styled by the design system; a gap there is a
+    // design system change, not an override here
+    "selector-attribute-name-disallowed-list": [
+      ["/^data-tds/"],
+      {
+        message:
+          "Don't style design system parts ([data-tds…]) from the app; use a component prop or raise the gap in the design system"
+      }
+    ],
     [ruleName]: true
   }
 };
