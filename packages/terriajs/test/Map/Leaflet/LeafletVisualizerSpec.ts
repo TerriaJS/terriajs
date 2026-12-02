@@ -431,6 +431,38 @@ describe("LeafletVisualizer", function () {
       expect(extent.height).toBe(unpadded.height + 10);
     });
 
+    it("sizes fonts in any unit on high-density screens", async function () {
+      const devicePixelRatio = Object.getOwnPropertyDescriptor(
+        window,
+        "devicePixelRatio"
+      );
+      Object.defineProperty(window, "devicePixelRatio", {
+        configurable: true,
+        value: 2
+      });
+      try {
+        const entity = addLabel(
+          new LabelGraphics({
+            text,
+            font,
+            fillColor: Color.WHITE,
+            backgroundColor: Color.RED
+          })
+        );
+        await show();
+        const inPixels = drawnExtent();
+        // 15pt is 20px
+        entity.label!.font = "15pt sans-serif" as any;
+        await show();
+        expect(drawnExtent()).toEqual(inPixels);
+      } finally {
+        delete (window as any).devicePixelRatio;
+        if (devicePixelRatio) {
+          Object.defineProperty(window, "devicePixelRatio", devicePixelRatio);
+        }
+      }
+    });
+
     it("draws the outline when the label style includes it", async function () {
       addLabel(
         new LabelGraphics({

@@ -600,7 +600,17 @@ export function getLabelImage(
   return image;
 }
 
+/** Reading a canvas context's font back gives its size in px, whatever unit it was set in */
+let fontContext: CanvasRenderingContext2D | null | undefined;
+
 function scaleFontSize(font: string, scale: number) {
+  fontContext ??= document.createElement("canvas").getContext("2d");
+  if (fontContext) {
+    // writeTextToCanvas falls back to this font when the given one is invalid
+    fontContext.font = "10px sans-serif";
+    fontContext.font = font;
+    font = fontContext.font;
+  }
   return font.replace(
     /(\d*\.?\d+)px/,
     (_match, size: string) => `${Number(size) * scale}px`
