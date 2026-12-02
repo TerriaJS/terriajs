@@ -16,6 +16,7 @@ const config: StorybookConfig = {
     "@storybook/addon-a11y",
     "@storybook/addon-docs",
     "@storybook/addon-designs",
+    "@storybook/addon-mcp",
     "storybook-dark-mode"
   ],
   core: {
