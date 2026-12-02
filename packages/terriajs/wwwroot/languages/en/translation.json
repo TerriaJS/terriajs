@@ -97,7 +97,7 @@
     "zoomOut": "Zoom out"
   },
   "compass": {
-    "description": "Drag outer ring: rotate view.\nDrag inner gyroscope: free orbit.\nDouble-click: reset view.\nTIP: You can also free orbit by holding the CTRL key and dragging the map.",
+    "description": "Drag outer ring: rotate view.\nDrag inner gyroscope: free orbit.\nDouble-click: reset view.\nTIP: You can also free orbit by holding the CTRL key and dragging the map.\nTIP: Click the map and use the arrow keys or W A S D to move without changing the view direction.",
     "title": "Click and drag to rotate the camera",
     "guidanceBtnTitle": "Gyroscope Guidance",
     "guidanceBtnText": "View detailed instructions on how to use the compass",
@@ -109,6 +109,8 @@
       "innerCircleDescription1": "Click in the centre and slowly drag up, down, left or right to tilt and rotate the map at the same time.",
       "innerCircleDescription2": "Double click in here to reset view to its default state.",
       "ctrlDragDescription": "You can also tilt and rotate the map by holding the CTRL key and dragging the map.",
+      "keyboardTitle": "Keyboard",
+      "keyboardDescription": "Click the map, then use the arrow keys or W A S D to move without changing the direction you're viewing. Hold Shift to move further. Steps get bigger the higher you are.",
       "dismissText": "Close and don't show again"
     }
   },
