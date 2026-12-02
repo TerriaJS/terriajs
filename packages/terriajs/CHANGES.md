@@ -11,6 +11,7 @@
 
 - Migrate to pnpm
 - Location errors from the My Location button (blocked, unavailable, timed out, unsupported) now show as non-blocking toasts with a clearer title and message, instead of a modal. A toast's "See details" link now only shows when the full error has more to show than the toast does.
+- Fixed an unhandled promise rejection when a canvas-drawn imagery tile (for example a Protomaps tile below its minimum zoom) fails in 2D. `ImageryProviderLeafletGridLayer` now reports the failure to Leaflet as a tile error.
 - Fixed an unhandled promise rejection ("Camera flight was cancelled") when a 3D camera flight is interrupted by a newer zoom or by the user. The promise from `zoomTo` now resolves when its flight is cancelled; no caller in terriajs awaited the rejection, so it surfaced as an uncaught error.
 - Imagery tiles that fail with no HTTP status code (a dropped connection, a timeout, or a response that can't be decoded) are now retried with backoff, as 5xx responses already were, instead of failing on the first attempt. When the retries run out, the underlying error is attached to the reported `TerriaError` as `originalError`.
 - Added `retries`, `retryMinTimeout` and `retryMaxTimeout` to `tileErrorHandlingOptions`, to set how many times and how quickly a failed imagery tile is retried.
