@@ -1,7 +1,10 @@
 import L from "leaflet";
+import Color from "terriajs-cesium/Source/Core/Color";
 import {
   BillboardItem,
-  leafletZoomEasing
+  leafletZoomEasing,
+  loadBillboardImage,
+  MAX_CACHED_IMAGES
 } from "../../../lib/Map/Leaflet/LeafletBillboardCanvas";
 
 describe("LeafletBillboardCanvas", function () {
@@ -61,6 +64,47 @@ describe("LeafletBillboardCanvas", function () {
       expect(i.contains(100, 100, 104, 109)).toBe(true);
       expect(i.contains(100, 100, 106, 100)).toBe(false);
       expect(i.contains(100, 100, 100, 111)).toBe(false);
+    });
+  });
+
+  describe("loadBillboardImage", function () {
+    const image =
+      "data:image/svg+xml;base64," +
+      btoa(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"><rect width="1" height="1" fill="white"/></svg>'
+      );
+
+    it("loads each image and tint once", async function () {
+      const red = loadBillboardImage(image, Color.RED);
+      expect(loadBillboardImage(image, Color.RED)).toBe(red);
+      expect(loadBillboardImage(image, Color.BLUE)).not.toBe(red);
+      await red;
+    });
+
+    it("tries a failed image again on the next request", async function () {
+      const url = "data:image/png;base64,bm90IGFuIGltYWdl";
+      const failed = loadBillboardImage(url, Color.WHITE);
+      await expectAsync(failed).toBeRejected();
+      const retry = loadBillboardImage(url, Color.WHITE);
+      expect(retry).not.toBe(failed);
+      await expectAsync(retry).toBeRejected();
+    });
+
+    it("drops the least recently used image past the cap", async function () {
+      const tint = (i: number) =>
+        Color.fromBytes(i % 256, Math.floor(i / 256), 200);
+      const first = loadBillboardImage(image, tint(0));
+      const kept = loadBillboardImage(image, tint(1));
+      const loads = [first, kept];
+      for (let i = 2; i <= MAX_CACHED_IMAGES; i++) {
+        loads.push(loadBillboardImage(image, tint(i)));
+      }
+      // Using an image makes it the most recently used
+      expect(loadBillboardImage(image, tint(1))).toBe(kept);
+      loads.push(loadBillboardImage(image, tint(MAX_CACHED_IMAGES + 1)));
+      await Promise.all(loads);
+      expect(loadBillboardImage(image, tint(1))).toBe(kept);
+      expect(loadBillboardImage(image, tint(0))).not.toBe(first);
     });
   });
 });

@@ -500,7 +500,13 @@ function getSprite(
   return sprite;
 }
 
-/** Loaded (and tinted) billboard images, by URL and colour */
+/**
+ * Most images kept in imageCache. A continuous colour scale tints a copy of the image per
+ * feature, and the cache outlives the layers that loaded them.
+ */
+export const MAX_CACHED_IMAGES = 1024;
+
+/** Loaded (and tinted) billboard images, by URL and colour, least recently used first */
 const imageCache = new Map<
   string,
   Promise<HTMLImageElement | HTMLCanvasElement>
@@ -508,7 +514,8 @@ const imageCache = new Map<
 
 /**
  * Loads a billboard image once per URL and colour. A colour other than white tints the image
- * by multiplying its pixels, as the DOM markers did.
+ * by multiplying its pixels, as the DOM markers did. A failed load isn't cached, so the next
+ * request for the image tries again.
  */
 export function loadBillboardImage(
   url: string,
@@ -516,16 +523,25 @@ export function loadBillboardImage(
 ): Promise<HTMLImageElement | HTMLCanvasElement> {
   const tint = !color.equals(Color.WHITE);
   const key = tint ? `${color.toCssColorString()}|${url}` : url;
-  let result = imageCache.get(key);
-  if (!result) {
-    result = new Promise<HTMLImageElement>((resolve, reject) => {
-      const img = new Image();
-      if (tint) img.crossOrigin = "anonymous";
-      img.onload = () => resolve(img);
-      img.onerror = reject;
-      img.src = url;
-    }).then((img) => (tint ? tintImage(img, color) : img));
-    imageCache.set(key, result);
+  const cached = imageCache.get(key);
+  if (cached) {
+    imageCache.delete(key);
+    imageCache.set(key, cached);
+    return cached;
+  }
+  const result = new Promise<HTMLImageElement>((resolve, reject) => {
+    const img = new Image();
+    if (tint) img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = url;
+  }).then((img) => (tint ? tintImage(img, color) : img));
+  result.catch(() => {
+    if (imageCache.get(key) === result) imageCache.delete(key);
+  });
+  imageCache.set(key, result);
+  if (imageCache.size > MAX_CACHED_IMAGES) {
+    imageCache.delete(imageCache.keys().next().value!);
   }
   return result;
 }

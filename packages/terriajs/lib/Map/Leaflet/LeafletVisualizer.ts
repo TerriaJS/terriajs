@@ -58,12 +58,6 @@ interface BillboardDetails {
   /** Icon options last drawn (or being drawn), so unchanged billboards aren't redrawn every frame. */
   lastImageUrl?: string;
   lastColor?: Color;
-  lastScale?: number;
-  lastWidth?: number;
-  lastHeight?: number;
-  lastHorizontalOrigin?: number;
-  lastVerticalOrigin?: number;
-  lastPixelOffset?: Cartesian2;
   /** Incremented per redraw, so a slow image load can't overwrite a newer icon. */
   drawId?: number;
 }
