@@ -3,14 +3,9 @@ import { clsx } from "clsx";
 import { observer } from "mobx-react";
 import { useId, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
-import { MapViewers } from "../../Models/ViewerMode";
+import { isViewerMode } from "../../Models/ViewerMode";
 import { useViewState } from "../../ReactViewModels/ViewStateContext";
-import {
-  MAP_VIEW_MODES,
-  mapViewMode,
-  selectMapViewMode,
-  type MapViewMode
-} from "./displaySettings.model";
+import { mapViewMode, selectMapViewMode } from "./displaySettings.model";
 
 type MapViewModeSwitcherProps = {
   className?: string;
@@ -41,14 +36,22 @@ const MapViewModeSwitcher = observer(
           selectedKeys={[mapViewMode(terria)]}
           onSelectionChange={(keys) => {
             const [mode] = keys;
-            if (mode) selectMapViewMode(terria, mode as MapViewMode);
+            if (typeof mode === "string" && isViewerMode(mode)) {
+              selectMapViewMode(terria, mode);
+            }
           }}
         >
-          {MAP_VIEW_MODES.map((mode) => (
-            <ToggleButton key={mode} id={mode}>
-              {t(MapViewers[mode].label)}
-            </ToggleButton>
-          ))}
+          <ToggleButton id="3d">
+            {t(($) => $.settingPanel.viewerModeLabels.CesiumTerrain)}
+          </ToggleButton>
+          <ToggleButtonGroup.Separator />
+          <ToggleButton id="3dsmooth">
+            {t(($) => $.settingPanel.viewerModeLabels.CesiumEllipsoid)}
+          </ToggleButton>
+          <ToggleButtonGroup.Separator />
+          <ToggleButton id="2d">
+            {t(($) => $.settingPanel.viewerModeLabels.Leaflet)}
+          </ToggleButton>
         </ToggleButtonGroup>
       </div>
     );
