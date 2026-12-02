@@ -27,7 +27,6 @@ const BACKDROPS: ModalBackdropVariant[] = ["opaque", "blur", "transparent"];
 const PLACEMENTS: ModalPlacement[] = ["auto", "center", "top", "bottom"];
 
 const meta = {
-  title: "Example/Modal",
   component: ModalContainer,
   parameters: figmaDesign("Modal"),
   subcomponents: {

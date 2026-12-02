@@ -9,7 +9,6 @@ import {
 import { figmaDesign } from "../../figma";
 
 const meta = {
-  title: "Example/ProgressCircle",
   component: ProgressCircle,
   parameters: figmaDesign("ProgressCircle"),
   subcomponents: {

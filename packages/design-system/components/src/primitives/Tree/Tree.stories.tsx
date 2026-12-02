@@ -167,7 +167,6 @@ const rows = (
   ));
 
 const meta = {
-  title: "Example/Tree",
   component: TreeRoot,
   subcomponents: {
     TreeDragHandle,

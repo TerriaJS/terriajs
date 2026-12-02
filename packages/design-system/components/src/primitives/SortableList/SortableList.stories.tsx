@@ -63,7 +63,6 @@ const layerRow = (
 );
 
 const meta = {
-  title: "Example/SortableList",
   component: SortableList<Layer>,
   subcomponents: { "SortableList.DragHandle": SortableList.DragHandle },
   parameters: {

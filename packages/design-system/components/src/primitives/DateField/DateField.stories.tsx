@@ -32,7 +32,7 @@ const field = <T extends DateValue>(
 );
 
 const meta = {
-  title: "Example/Date/DateField",
+  title: "Date/DateField",
   component: DateField,
   parameters: {
     ...figmaDesign("DateField"),

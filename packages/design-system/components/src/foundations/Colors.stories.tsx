@@ -7,7 +7,6 @@ import "./docs.stories.css";
 import "./Colors.stories.css";
 
 const meta = {
-  title: "Foundations/Colors",
   parameters: figmaDesign("Colors"),
   // Colors.mdx is the docs page
   tags: ["!autodocs"]

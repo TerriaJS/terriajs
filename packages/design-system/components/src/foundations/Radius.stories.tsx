@@ -7,7 +7,6 @@ import "./docs.stories.css";
 import "./Radius.stories.css";
 
 const meta = {
-  title: "Foundations/Radius",
   parameters: figmaDesign("Radius"),
   // Radius.mdx is the docs page
   tags: ["!autodocs"]

@@ -32,7 +32,6 @@ const tagGroup = (
 );
 
 const meta = {
-  title: "Example/TagGroup",
   component: TagGroupRoot,
   parameters: {
     ...figmaDesign("TagGroup"),

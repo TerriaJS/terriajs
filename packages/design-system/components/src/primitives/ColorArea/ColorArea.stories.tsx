@@ -17,7 +17,7 @@ import "./color-area.stories.css";
 const CHANNELS = ["hue", "saturation", "brightness", "lightness"] as const;
 
 const meta = {
-  title: "Example/Color/ColorArea",
+  title: "Color/ColorArea",
   component: ColorArea,
   parameters: figmaDesign("ColorArea"),
   subcomponents: { "ColorArea.Thumb": ColorArea.Thumb },

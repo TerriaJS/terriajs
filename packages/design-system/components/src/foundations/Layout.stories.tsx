@@ -5,7 +5,6 @@ import "./docs.stories.css";
 import "./Layout.stories.css";
 
 const meta = {
-  title: "Foundations/Layout",
   // Layout.mdx is the docs page
   tags: ["!autodocs"]
 } satisfies Meta;

@@ -7,7 +7,6 @@ import { RadioGroup } from ".";
 import { figmaDesign } from "../../figma";
 
 const meta = {
-  title: "Example/RadioGroup",
   component: RadioGroup,
   parameters: figmaDesign("RadioGroup"),
   args: { orientation: "vertical", variant: "primary" },

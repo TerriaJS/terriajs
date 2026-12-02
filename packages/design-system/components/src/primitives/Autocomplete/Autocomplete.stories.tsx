@@ -80,7 +80,6 @@ const autocomplete = (
 );
 
 const meta = {
-  title: "Example/Autocomplete",
   component: AutocompleteRoot,
   parameters: {
     ...figmaDesign("Autocomplete"),

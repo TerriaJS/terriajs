@@ -10,7 +10,6 @@ import { Button, type ButtonProps } from "./Button";
 import { figmaDesign } from "../../figma";
 
 const meta = {
-  title: "Example/Button",
   component: Button,
   parameters: figmaDesign("Button"),
   args: {

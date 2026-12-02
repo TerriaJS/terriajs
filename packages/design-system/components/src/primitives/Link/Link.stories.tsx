@@ -5,7 +5,6 @@ import { Link } from ".";
 import { figmaDesign } from "../../figma";
 
 const meta = {
-  title: "Example/Link",
   component: Link,
   parameters: figmaDesign("Link"),
   subcomponents: { "Link.Icon": Link.Icon },

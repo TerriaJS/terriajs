@@ -26,7 +26,7 @@ const items = (): React.ReactElement[] =>
   COLORS.map((color) => <ColorSwatchPicker.Item key={color} color={color} />);
 
 const meta = {
-  title: "Example/Color/ColorSwatchPicker",
+  title: "Color/ColorSwatchPicker",
   component: ColorSwatchPicker,
   parameters: figmaDesign("ColorSwatchPicker"),
   subcomponents: {

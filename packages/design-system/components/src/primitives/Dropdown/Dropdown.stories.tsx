@@ -34,7 +34,6 @@ import { figmaDesign } from "../../figma";
 import "./dropdown.stories.css";
 
 const meta = {
-  title: "Example/Dropdown",
   component: Dropdown,
   parameters: figmaDesign("Dropdown"),
   subcomponents: {

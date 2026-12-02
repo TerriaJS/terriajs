@@ -11,7 +11,6 @@ import "./docs.stories.css";
 import "./Icons.stories.css";
 
 const meta = {
-  title: "Foundations/Icons",
   parameters: figmaDesign("Icons"),
   // Icons.mdx is the docs page
   tags: ["!autodocs"]

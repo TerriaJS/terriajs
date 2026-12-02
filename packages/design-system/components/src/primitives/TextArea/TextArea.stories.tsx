@@ -4,7 +4,6 @@ import { TextArea } from "./TextArea";
 import { figmaDesign } from "../../figma";
 
 const meta = {
-  title: "Example/TextArea",
   component: TextArea,
   parameters: figmaDesign("TextArea"),
   args: {

@@ -31,7 +31,7 @@ const HALF_HOURLY = series("2025-12-15T00:00", 48 * 7, 0.5);
 const FEW = series("2025-06-01T09:00", 5, 24 * 9);
 
 const meta = {
-  title: "Example/Date/DateTimeSelector",
+  title: "Date/DateTimeSelector",
   component: DateTimeSelector,
   parameters: {
     docs: {

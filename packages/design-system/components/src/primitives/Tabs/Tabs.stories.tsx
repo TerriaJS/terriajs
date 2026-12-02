@@ -16,7 +16,6 @@ const TABS = [
 ] as const;
 
 const meta = {
-  title: "Example/Tabs",
   component: Tabs,
   parameters: figmaDesign("Tabs"),
   args: { variant: "primary", fullWidth: false, orientation: "horizontal" },

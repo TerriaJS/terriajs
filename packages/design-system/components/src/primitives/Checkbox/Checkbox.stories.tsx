@@ -3,7 +3,7 @@ import { Checkbox } from ".";
 import { figmaDesign } from "../../figma";
 
 const meta = {
-  title: "Example/Checkbox/Default",
+  title: "Checkbox/Default",
   component: Checkbox,
   parameters: figmaDesign("Checkbox"),
   args: { children: "Show suburbs", variant: "primary" },

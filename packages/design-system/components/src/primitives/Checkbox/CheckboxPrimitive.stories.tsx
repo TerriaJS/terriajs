@@ -11,7 +11,7 @@ import {
 import { figmaDesign } from "../../figma";
 
 const meta = {
-  title: "Example/Checkbox/Primitive",
+  title: "Checkbox/Primitive",
   component: CheckboxPrimitive,
   parameters: figmaDesign("Checkbox"),
   subcomponents: { CheckboxContent, CheckboxControl, CheckboxIndicator },

@@ -11,7 +11,6 @@ import { figmaDesign } from "../../figma";
 import "./disclosure.stories.css";
 
 const meta = {
-  title: "Example/Disclosure",
   component: Disclosure,
   parameters: figmaDesign("Disclosure"),
   subcomponents: {

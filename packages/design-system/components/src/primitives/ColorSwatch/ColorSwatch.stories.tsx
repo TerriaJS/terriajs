@@ -6,7 +6,7 @@ const SIZES = ["xs", "sm", "md", "lg", "xl"] as const;
 const SHAPES = ["circle", "square"] as const;
 
 const meta = {
-  title: "Example/Color/ColorSwatch",
+  title: "Color/ColorSwatch",
   component: ColorSwatch,
   parameters: figmaDesign("ColorSwatch"),
   args: { color: "#3b82f6", shape: "circle", size: "md" },

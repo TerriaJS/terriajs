@@ -20,7 +20,6 @@ import satellite from "./assets/satellite.jpg";
 import "./card.stories.css";
 
 const meta = {
-  title: "Example/Card",
   component: Card,
   parameters: figmaDesign("Card"),
   subcomponents: {

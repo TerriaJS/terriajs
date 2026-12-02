@@ -4,7 +4,6 @@ import { figmaDesign } from "../../figma";
 import "./kbd.stories.css";
 
 const meta = {
-  title: "Example/Kbd",
   component: Kbd,
   parameters: figmaDesign("Kbd"),
   subcomponents: { KbdAbbr, KbdContent },

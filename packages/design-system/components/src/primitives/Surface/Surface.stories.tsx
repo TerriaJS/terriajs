@@ -5,7 +5,6 @@ import { figmaDesign } from "../../figma";
 import "./surface.stories.css";
 
 const meta = {
-  title: "Example/Surface",
   component: Surface,
   parameters: figmaDesign("Surface"),
   args: { variant: "default" },

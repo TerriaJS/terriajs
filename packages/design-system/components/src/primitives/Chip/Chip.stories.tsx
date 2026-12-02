@@ -8,7 +8,6 @@ const VARIANTS = ["primary", "secondary", "tertiary", "soft"] as const;
 const SIZES = ["lg", "md", "sm"] as const;
 
 const meta = {
-  title: "Example/Chip",
   component: Chip,
   parameters: figmaDesign("Chip"),
   args: {

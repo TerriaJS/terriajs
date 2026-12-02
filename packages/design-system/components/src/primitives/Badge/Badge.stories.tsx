@@ -22,7 +22,6 @@ const Swatch = (): React.ReactElement => (
 );
 
 const meta = {
-  title: "Example/Badge",
   component: Badge,
   parameters: figmaDesign("Badge"),
   args: { children: "5", color: "danger", variant: "primary", size: "md" },

@@ -9,7 +9,6 @@ import { figmaDesign } from "../../figma";
 import "./toggle-button.stories.css";
 
 const meta = {
-  title: "Example/ToggleButton",
   component: ToggleButton,
   parameters: figmaDesign("ToggleButton"),
   args: { variant: "default", size: "md" },

@@ -4,7 +4,7 @@ import { Slider } from ".";
 import { figmaDesign } from "../../figma";
 
 const meta = {
-  title: "Example/Slider/Default",
+  title: "Slider/Default",
   component: Slider,
   parameters: figmaDesign("Slider"),
   args: { label: "Opacity", defaultValue: 30, showValue: true },

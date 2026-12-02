@@ -57,7 +57,7 @@ const calendar = <M extends CalendarSelectionMode>(
 );
 
 const meta = {
-  title: "Example/Date/Calendar",
+  title: "Date/Calendar",
   component: Calendar,
   parameters: {
     ...figmaDesign("Calendar"),

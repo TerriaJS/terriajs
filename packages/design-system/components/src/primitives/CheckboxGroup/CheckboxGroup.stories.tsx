@@ -7,7 +7,6 @@ import { CheckboxGroup } from ".";
 import { figmaDesign } from "../../figma";
 
 const meta = {
-  title: "Example/CheckboxGroup",
   component: CheckboxGroup,
   parameters: figmaDesign("CheckboxGroup"),
   args: { orientation: "vertical", variant: "primary" },

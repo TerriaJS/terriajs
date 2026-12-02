@@ -7,7 +7,6 @@ import "./docs.stories.css";
 import "./Effects.stories.css";
 
 const meta = {
-  title: "Foundations/Effects",
   parameters: figmaDesign("Effects"),
   // Effects.mdx is the docs page
   tags: ["!autodocs"]

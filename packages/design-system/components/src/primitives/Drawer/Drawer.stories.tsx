@@ -77,7 +77,6 @@ const drawer = (
 };
 
 const meta = {
-  title: "Example/Drawer",
   component: DrawerContent,
   parameters: {
     ...figmaDesign("Drawer"),
