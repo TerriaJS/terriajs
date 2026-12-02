@@ -106,6 +106,7 @@ export class UserLocation {
       // https://developers.google.com/web/updates/2016/04/geolocation-on-secure-contexts-only
       const uri = new URI(window.location);
       const secureUrl = uri.protocol("https").toString();
+      title = t(($) => $.location.originErrorTitle);
       message = t(($) => $.location.originError, { secureUrl: secureUrl });
     } else if (err.code === err.PERMISSION_DENIED) {
       title = t(($) => $.location.permissionDeniedTitle);

@@ -59,17 +59,18 @@
   },
   "location": {
     "errorGettingLocation": "Error getting location",
-    "browserCannotProvideTitle": "Location isn't supported",
-    "browserCannotProvide": "Your browser can't provide your location.",
+    "browserCannotProvideTitle": "Your browser doesn't support location",
+    "browserCannotProvide": "Try a different one.",
     "myLocation": "My Location",
     "location": "Location",
+    "originErrorTitle": "Location needs HTTPS",
     "originError": "Your browser can only provide your location when using HTTPS. You may be able to use {{secureUrl}} instead.",
     "centreMap": "Centre map at your current location",
     "permissionDeniedTitle": "Location is blocked",
-    "permissionDenied": "Allow location access for this site in your browser's site settings (the icon next to the address bar), then try again.",
+    "permissionDenied": "Allow location access for this site in your browser's settings, then try again.",
     "positionUnavailableTitle": "Can't find your location",
-    "positionUnavailable": "Your device couldn't work out where you are. Check that location services are turned on.",
-    "timeoutTitle": "Location is taking too long",
+    "positionUnavailable": "Your device couldn't find your location. Check that location services are turned on.",
+    "timeoutTitle": "Location timed out",
     "timeout": "Try again in a moment."
   },
   "splitterTool": {
