@@ -77,20 +77,25 @@ const TerriaErrorBox = (props: {
   );
 };
 
+/** Get "detailed" errors - these can be expanded if the user wants to see more "detail" */
+const getDetailedErrors = (
+  error: TerriaError
+): (Error | TerriaError)[] | undefined => {
+  // If the top level error is the highestImportanceError, then don't show it in detailedErrors (as it will just duplicate the top level error message)
+  if (error.message !== error.highestImportanceError.message) {
+    return [error];
+  }
+  if (error.originalError) {
+    return Array.isArray(error.originalError)
+      ? error.originalError
+      : [error.originalError];
+  }
+  return undefined;
+};
+
 export const terriaErrorNotification = (error: TerriaError) =>
   function TerriaErrorNotification(viewState: ViewState) {
-    // Get "detailed" errors - these can be expanded if the user wants to see more "detail"
-
-    let detailedErrors: (Error | TerriaError)[] | undefined;
-
-    // If the top level error is the highestImportanceError, then don't show it in detailedErrors (as it will just duplicate the top level error message)
-    if (error.message !== error.highestImportanceError.message) {
-      detailedErrors = [error];
-    } else if (error.originalError) {
-      detailedErrors = Array.isArray(error.originalError)
-        ? error.originalError
-        : [error.originalError];
-    }
+    const detailedErrors = getDetailedErrors(error);
 
     // We only show FeedbackLink if the error message doesn't include the <feedbacklink> custom component (so we don't get duplicates)
     const includesFeedbackLink = error.highestImportanceError.message.includes(
@@ -143,6 +148,7 @@ export const terriaErrorNotification = (error: TerriaError) =>
 
 export const terriaErrorToast = (error: TerriaError) =>
   function TerriaErrorToast(viewState: ViewState) {
+    const hasDetails = (getDetailedErrors(error)?.length ?? 0) > 0;
     const showDetails = () => {
       const notificationState = viewState.terria.notificationState;
       notificationState.dismissCurrentNotification();
@@ -159,10 +165,13 @@ export const terriaErrorToast = (error: TerriaError) =>
           `**${error.title}** ${error.message}`,
           { inline: true },
           { viewState, terria: viewState.terria }
-        )}{" "}
-        <RawButton onClick={showDetails}>
-          {i18next.t(($) => $.models.raiseError.seeDetails)}
-        </RawButton>
+        )}
+        {hasDetails ? " " : null}
+        {hasDetails ? (
+          <RawButton onClick={showDetails}>
+            {i18next.t(($) => $.models.raiseError.seeDetails)}
+          </RawButton>
+        ) : null}
       </>
     );
   };

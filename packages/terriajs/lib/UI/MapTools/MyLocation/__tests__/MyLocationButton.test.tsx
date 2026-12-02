@@ -23,7 +23,7 @@ describe("MyLocationButton", () => {
         const title = terria.notificationState.currentNotification?.title;
         return typeof title === "function" ? title() : title;
       })
-      .toBe("Error getting location");
+      .toBe("Location is blocked");
   });
 
   it("has its base class, and keeps one it's given", async () => {

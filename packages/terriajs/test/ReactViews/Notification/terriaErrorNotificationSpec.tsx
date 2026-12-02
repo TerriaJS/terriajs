@@ -22,4 +22,17 @@ describe("terriaErrorToast", function () {
     expect(current?.showAsToast).toBeFalsy();
     expect(error.showDetails).toBe(true);
   });
+
+  it("hides 'See details' when the full error has nothing more to show", function () {
+    const terria = new Terria({ baseUrl: "./" });
+    const viewState = new ViewState({ terria });
+    const error = new TerriaError({
+      title: "Location is blocked",
+      message: "Allow location access"
+    });
+
+    renderWithContexts(<>{terriaErrorToast(error)(viewState)}</>, viewState);
+
+    expect(screen.queryByText("models.raiseError.seeDetails")).toBeNull();
+  });
 });
