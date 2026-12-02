@@ -5,7 +5,7 @@ import { TooltipPrimitive } from ".";
 import { figmaDesign } from "../../figma";
 
 const meta = {
-  title: "Example/Tooltip/Primitive",
+  title: "Tooltip/Primitive",
   component: TooltipPrimitive,
   parameters: figmaDesign("Tooltip"),
   args: { delay: 0, children: null },

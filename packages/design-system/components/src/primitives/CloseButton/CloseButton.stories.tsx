@@ -4,7 +4,6 @@ import { CloseButton } from ".";
 import { figmaDesign } from "../../figma";
 
 const meta = {
-  title: "Example/CloseButton",
   component: CloseButton,
   parameters: figmaDesign("CloseButton")
 } satisfies Meta<typeof CloseButton>;

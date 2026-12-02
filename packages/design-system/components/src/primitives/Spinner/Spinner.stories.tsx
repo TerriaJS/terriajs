@@ -4,7 +4,6 @@ import { Button } from "../Button";
 import { figmaDesign } from "../../figma";
 
 const meta = {
-  title: "Example/Spinner",
   component: Spinner,
   parameters: figmaDesign("Spinner"),
   args: { "aria-label": "Loading", color: "accent", size: "md" },

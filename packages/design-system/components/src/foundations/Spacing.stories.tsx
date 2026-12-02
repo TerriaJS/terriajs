@@ -6,7 +6,6 @@ import "./docs.stories.css";
 import "./Spacing.stories.css";
 
 const meta = {
-  title: "Foundations/Spacing",
   // Spacing.mdx is the docs page
   tags: ["!autodocs"]
 } satisfies Meta;

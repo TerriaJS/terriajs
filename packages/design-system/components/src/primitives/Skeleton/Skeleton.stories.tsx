@@ -5,7 +5,6 @@ import { figmaDesign } from "../../figma";
 import "./skeleton.stories.css";
 
 const meta = {
-  title: "Example/Skeleton",
   component: Skeleton,
   parameters: {
     ...figmaDesign("Skeleton"),

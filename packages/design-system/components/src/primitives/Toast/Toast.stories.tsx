@@ -31,7 +31,6 @@ const expandedQueue = new ToastQueue();
 const workspaceQueue = new ToastQueue({ maxVisibleToasts: 5 });
 
 const meta = {
-  title: "Example/Toast",
   component: ToastProvider,
   parameters: {
     ...figmaDesign("Toast"),

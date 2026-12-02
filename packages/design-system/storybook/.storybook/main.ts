@@ -8,8 +8,14 @@ const config: StorybookConfig = {
   stories: [
     "../src/**/*.mdx",
     "../src/**/*.stories.@(js|jsx|mjs|ts|tsx)",
-    "../../components/src/**/*.mdx",
-    "../../components/src/**/*.stories.@(js|jsx|mjs|ts|tsx)"
+    {
+      directory: "../../components/src/foundations",
+      titlePrefix: "Foundations"
+    },
+    {
+      directory: "../../components/src/primitives",
+      titlePrefix: "Components"
+    }
   ],
   addons: [
     "@storybook/addon-vitest",

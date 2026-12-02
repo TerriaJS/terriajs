@@ -11,7 +11,6 @@ import { figmaDesign } from "../../figma";
 import "./pagination.stories.css";
 
 const meta = {
-  title: "Example/Pagination",
   component: Pagination,
   parameters: {
     ...figmaDesign("Pagination"),

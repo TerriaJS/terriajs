@@ -13,7 +13,6 @@ import { figmaDesign } from "../../figma";
 const SIZES: AlertDialogSize[] = ["xs", "sm", "md", "lg"];
 
 const meta = {
-  title: "Example/AlertDialog",
   component: AlertDialogContainer,
   parameters: figmaDesign("AlertDialog"),
   subcomponents: { AlertDialogBackdrop, AlertDialogDialog },

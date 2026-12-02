@@ -13,7 +13,6 @@ import { figmaDesign } from "../../figma";
 import "./progress-bar.stories.css";
 
 const meta = {
-  title: "Example/ProgressBar",
   component: ProgressBar,
   parameters: figmaDesign("ProgressBar"),
   subcomponents: { ProgressBarOutput, ProgressBarTrack, ProgressBarFill },

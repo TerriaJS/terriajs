@@ -25,7 +25,6 @@ import { figmaDesign } from "../../figma";
 import "./input-group.stories.css";
 
 const meta = {
-  title: "Example/InputGroup",
   component: InputGroup,
   parameters: figmaDesign("InputGroup"),
   subcomponents: {

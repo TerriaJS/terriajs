@@ -13,7 +13,6 @@ import { figmaDesign } from "../../figma";
 import "./meter.stories.css";
 
 const meta = {
-  title: "Example/Meter",
   component: Meter,
   parameters: {
     ...figmaDesign("Meter"),

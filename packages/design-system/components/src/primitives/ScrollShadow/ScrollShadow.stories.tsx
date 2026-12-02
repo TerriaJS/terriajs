@@ -21,7 +21,6 @@ const LAYERS = [
 ];
 
 const meta = {
-  title: "Example/ScrollShadow",
   component: ScrollShadow,
   parameters: {
     ...figmaDesign("ScrollShadow"),

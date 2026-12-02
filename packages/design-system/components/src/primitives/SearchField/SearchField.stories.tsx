@@ -8,7 +8,6 @@ import { figmaDesign } from "../../figma";
 import "../InputGroup/input-group.stories.css";
 
 const meta = {
-  title: "Example/SearchField",
   component: SearchField,
   parameters: figmaDesign("SearchField"),
   args: { fullWidth: true },

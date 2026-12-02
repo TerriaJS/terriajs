@@ -16,7 +16,6 @@ import {
 import { figmaDesign } from "../../figma";
 
 const meta = {
-  title: "Example/Popover",
   component: Popover,
   parameters: figmaDesign("Popover"),
   subcomponents: {

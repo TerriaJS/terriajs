@@ -69,7 +69,6 @@ const COLUMNS = [
 const PER_PAGE = 5;
 
 const meta = {
-  title: "Example/Table",
   component: TableRoot,
   parameters: {
     ...figmaDesign("Table"),

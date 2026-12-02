@@ -25,7 +25,7 @@ const CHANNELS = [
 ] as const;
 
 const meta = {
-  title: "Example/Color/ColorSlider",
+  title: "Color/ColorSlider",
   component: ColorSlider,
   parameters: figmaDesign("ColorSlider"),
   subcomponents: {

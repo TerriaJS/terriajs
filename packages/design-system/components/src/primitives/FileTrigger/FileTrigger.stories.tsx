@@ -5,7 +5,6 @@ import { FileTrigger } from ".";
 import { Button } from "../Button";
 
 const meta = {
-  title: "Example/FileTrigger",
   component: FileTrigger,
   // A re-export of React Aria's FileTrigger, which the docs can't read props
   // from, so the controls are listed here

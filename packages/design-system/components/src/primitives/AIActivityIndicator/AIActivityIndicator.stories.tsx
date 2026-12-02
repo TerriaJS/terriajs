@@ -10,7 +10,6 @@ import { SearchField } from "../SearchField";
 import "./ai-activity-indicator.stories.css";
 
 const meta = {
-  title: "Example/AIActivityIndicator",
   component: AIActivityIndicator,
   args: { "aria-label": "Thinking", size: "md", sparkles: 6 },
   argTypes: {

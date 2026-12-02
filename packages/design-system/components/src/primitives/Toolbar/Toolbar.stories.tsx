@@ -22,7 +22,6 @@ import { Toolbar } from ".";
 import { figmaDesign } from "../../figma";
 
 const meta = {
-  title: "Example/Toolbar",
   component: Toolbar,
   parameters: figmaDesign("Toolbar"),
   args: { "aria-label": "Map tools", isAttached: false },

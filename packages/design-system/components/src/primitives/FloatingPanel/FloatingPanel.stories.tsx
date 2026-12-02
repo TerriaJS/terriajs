@@ -6,7 +6,6 @@ import { FloatingPanel, FloatingPanelRoot } from ".";
 import { Button } from "../Button";
 
 const meta = {
-  title: "Example/FloatingPanel",
   component: FloatingPanelRoot,
   // The panel takes its width from the map; centred, the map would shrink to
   // its content, which leaves the panel out

@@ -13,7 +13,7 @@ import {
 import { figmaDesign } from "../../figma";
 
 const meta = {
-  title: "Example/Switch/Primitive",
+  title: "Switch/Primitive",
   component: SwitchPrimitive,
   parameters: figmaDesign("Switch"),
   subcomponents: { SwitchContent, SwitchControl, SwitchThumb, SwitchIcon },

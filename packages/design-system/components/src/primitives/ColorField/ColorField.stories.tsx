@@ -24,7 +24,7 @@ const field = (props: ColorFieldProps): React.ReactElement => (
 );
 
 const meta = {
-  title: "Example/Color/ColorField",
+  title: "Color/ColorField",
   component: ColorField,
   parameters: figmaDesign("ColorField"),
   subcomponents: {

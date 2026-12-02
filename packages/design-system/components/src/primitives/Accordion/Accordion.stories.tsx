@@ -13,7 +13,6 @@ import { figmaDesign } from "../../figma";
 import "./accordion.stories.css";
 
 const meta = {
-  title: "Example/Accordion",
   component: Accordion,
   parameters: figmaDesign("Accordion"),
   subcomponents: {

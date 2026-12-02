@@ -4,7 +4,7 @@ import { Switch, type SwitchProps, type SwitchSize } from ".";
 import { figmaDesign } from "../../figma";
 
 const meta = {
-  title: "Example/Switch/Default",
+  title: "Switch/Default",
   component: Switch,
   parameters: figmaDesign("Switch"),
   args: { children: "Show labels", size: "md" },

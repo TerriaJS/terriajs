@@ -27,7 +27,7 @@ const field = <T extends TimeValue>(
 );
 
 const meta = {
-  title: "Example/Date/TimeField",
+  title: "Date/TimeField",
   component: TimeField,
   parameters: {
     ...figmaDesign("TimeField"),

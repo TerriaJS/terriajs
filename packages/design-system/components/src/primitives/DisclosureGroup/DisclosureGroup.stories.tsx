@@ -13,7 +13,6 @@ import { figmaDesign } from "../../figma";
 import "./disclosure-group.stories.css";
 
 const meta = {
-  title: "Example/DisclosureGroup",
   component: DisclosureGroup,
   parameters: figmaDesign("DisclosureGroup"),
   args: { allowsMultipleExpanded: false },

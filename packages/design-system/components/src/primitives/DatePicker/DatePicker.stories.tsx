@@ -69,7 +69,7 @@ const picker = <T extends DateValue>(
 );
 
 const meta = {
-  title: "Example/Date/DatePicker",
+  title: "Date/DatePicker",
   component: DatePicker,
   // At the top of the canvas, so the popover has room to open below
   parameters: {

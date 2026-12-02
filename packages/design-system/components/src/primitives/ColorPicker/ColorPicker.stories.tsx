@@ -82,7 +82,7 @@ const hexField = (): React.ReactElement => (
 );
 
 const meta = {
-  title: "Example/Color/ColorPicker",
+  title: "Color/ColorPicker",
   component: ColorPicker,
   parameters: figmaDesign("ColorPicker"),
   subcomponents: {

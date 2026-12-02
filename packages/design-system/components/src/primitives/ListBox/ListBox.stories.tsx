@@ -15,7 +15,6 @@ import { ListBox, ListBoxItem, ListBoxItemIndicator, ListBoxSection } from ".";
 import { figmaDesign } from "../../figma";
 
 const meta = {
-  title: "Example/ListBox",
   component: ListBox,
   parameters: figmaDesign("ListBox"),
   subcomponents: { ListBoxItem, ListBoxItemIndicator, ListBoxSection },

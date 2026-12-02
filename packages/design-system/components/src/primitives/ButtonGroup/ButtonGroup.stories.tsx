@@ -16,7 +16,6 @@ import { figmaDesign } from "../../figma";
 import "./button-group.stories.css";
 
 const meta = {
-  title: "Example/ButtonGroup",
   component: ButtonGroup,
   parameters: figmaDesign("ButtonGroup"),
   subcomponents: { ButtonGroupSeparator },

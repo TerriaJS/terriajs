@@ -8,7 +8,6 @@ import "./docs.stories.css";
 import "./Typography.stories.css";
 
 const meta = {
-  title: "Foundations/Typography",
   parameters: figmaDesign("Typography"),
   // Typography.mdx is the docs page
   tags: ["!autodocs"]

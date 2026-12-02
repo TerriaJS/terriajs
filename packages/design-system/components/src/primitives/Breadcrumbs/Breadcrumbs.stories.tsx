@@ -4,7 +4,6 @@ import { Breadcrumbs } from ".";
 import { figmaDesign } from "../../figma";
 
 const meta = {
-  title: "Example/Breadcrumbs",
   component: Breadcrumbs,
   parameters: figmaDesign("Breadcrumbs"),
   subcomponents: { "Breadcrumbs.Item": Breadcrumbs.Item }

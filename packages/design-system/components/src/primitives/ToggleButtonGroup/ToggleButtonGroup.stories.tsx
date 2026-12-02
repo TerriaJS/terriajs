@@ -6,7 +6,6 @@ import { figmaDesign } from "../../figma";
 import "../ToggleButton/toggle-button.stories.css";
 
 const meta = {
-  title: "Example/ToggleButtonGroup",
   component: ToggleButtonGroup,
   parameters: figmaDesign("ToggleButtonGroup"),
   args: { "aria-label": "Map view", size: "md" },
