@@ -8,15 +8,10 @@ import type Terria from "../../Models/Terria";
 import ViewerMode, {
   getViewerType,
   isViewerMode,
-  MapViewers,
-  setViewerMode
+  setViewerMode,
+  type MapViewMode
 } from "../../Models/ViewerMode";
 import type ViewState from "../../ReactViewModels/ViewState";
-
-/** The map's view modes: 3D with terrain, smooth 3D and 2D */
-export type MapViewMode = keyof typeof MapViewers;
-
-export const MAP_VIEW_MODES = Object.keys(MapViewers) as MapViewMode[];
 
 /** Which side of a split map terrain shows on */
 export type TerrainSide = "left" | "both" | "right";

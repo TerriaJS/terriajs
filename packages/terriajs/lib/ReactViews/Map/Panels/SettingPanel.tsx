@@ -20,7 +20,8 @@ import { BaseMapItem } from "../../../Models/BaseMaps/BaseMapsModel";
 import Cesium from "../../../Models/Cesium";
 import Terria from "../../../Models/Terria";
 import ViewerMode, {
-  MapViewers,
+  MAP_VIEW_MODES,
+  MapViewMode,
   getViewerType,
   isViewerMode,
   setViewerMode
@@ -44,6 +45,14 @@ const sides = {
   both: keyFromSelector(($) => $.settingPanel.terrain.both),
   right: keyFromSelector(($) => $.settingPanel.terrain.right)
 };
+
+const viewerModeLabels = {
+  "3d": keyFromSelector(($) => $.settingPanel.viewerModeLabels.CesiumTerrain),
+  "3dsmooth": keyFromSelector(
+    ($) => $.settingPanel.viewerModeLabels.CesiumEllipsoid
+  ),
+  "2d": keyFromSelector(($) => $.settingPanel.viewerModeLabels.Leaflet)
+} satisfies Record<MapViewMode, unknown>;
 
 const SettingPanel: FC = observer(() => {
   const { t } = useTranslation();
@@ -106,7 +115,7 @@ const SettingPanel: FC = observer(() => {
   };
 
   const selectViewer = action(
-    (viewer: keyof typeof MapViewers, event: MouseEvent<HTMLButtonElement>) => {
+    (viewer: MapViewMode, event: MouseEvent<HTMLButtonElement>) => {
       const mainViewer = terria.mainViewer;
       event.stopPropagation();
       showTerrainOnSide(sides.both, undefined);
@@ -219,13 +228,6 @@ const SettingPanel: FC = observer(() => {
     ($) => $.settingPanel.terrain.showUndergroundHelp
   );
 
-  if (
-    terria.configParameters.useCesiumIonTerrain ||
-    terria.configParameters.cesiumTerrainUrl
-  ) {
-    MapViewers["3d"].available = true;
-  }
-
   const supportsSide = isCesiumWithTerrain;
 
   let currentSide = sides.both;
@@ -268,13 +270,13 @@ const SettingPanel: FC = observer(() => {
           <Text as="label">{t(($) => $.settingPanel.mapView)}</Text>
         </Box>
         <FlexGrid gap={1} elementsNo={3}>
-          {Object.entries(MapViewers).map(([key, viewerMode]) => (
+          {MAP_VIEW_MODES.map((mode) => (
             <SettingsButton
-              key={key}
-              isActive={key === currentViewer}
-              onClick={(event: any) => selectViewer(key as any, event)}
+              key={mode}
+              isActive={mode === currentViewer}
+              onClick={(event: any) => selectViewer(mode, event)}
             >
-              <Text mini>{t(viewerMode.label)}</Text>
+              <Text mini>{t(viewerModeLabels[mode])}</Text>
             </SettingsButton>
           ))}
         </FlexGrid>
