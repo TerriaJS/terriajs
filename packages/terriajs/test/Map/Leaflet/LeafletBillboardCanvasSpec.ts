@@ -1,10 +1,10 @@
 import L from "leaflet";
 import Color from "terriajs-cesium/Source/Core/Color";
 import {
+  BillboardImageCache,
   BillboardItem,
   leafletZoomEasing,
-  loadBillboardImage,
-  MAX_CACHED_IMAGES
+  RELEASED_IMAGES_MS
 } from "../../../lib/Map/Leaflet/LeafletBillboardCanvas";
 
 describe("LeafletBillboardCanvas", function () {
@@ -67,44 +67,78 @@ describe("LeafletBillboardCanvas", function () {
     });
   });
 
-  describe("loadBillboardImage", function () {
+  describe("BillboardImageCache", function () {
     const image =
       "data:image/svg+xml;base64," +
       btoa(
         '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"><rect width="1" height="1" fill="white"/></svg>'
       );
+    const broken = "data:image/png;base64,bm90IGFuIGltYWdl";
+    let cache: BillboardImageCache;
+    // Released images are shared between caches for a while, so each spec uses its own tint
+    let tints = 0;
+    let tint: Color;
+
+    beforeEach(function () {
+      cache = new BillboardImageCache();
+      tints++;
+      tint = Color.fromBytes(tints, 100, 200);
+    });
+
+    afterEach(function () {
+      cache.destroy();
+    });
 
     it("loads each image and tint once", async function () {
-      const red = loadBillboardImage(image, Color.RED);
-      expect(loadBillboardImage(image, Color.RED)).toBe(red);
-      expect(loadBillboardImage(image, Color.BLUE)).not.toBe(red);
-      await red;
+      const tinted = cache.load(image, tint);
+      expect(cache.load(image, tint)).toBe(tinted);
+      expect(cache.load(image, Color.WHITE)).not.toBe(tinted);
+      await tinted;
     });
 
     it("tries a failed image again on the next request", async function () {
-      const url = "data:image/png;base64,bm90IGFuIGltYWdl";
-      const failed = loadBillboardImage(url, Color.WHITE);
+      const failed = cache.load(broken, Color.WHITE);
       await expectAsync(failed).toBeRejected();
-      const retry = loadBillboardImage(url, Color.WHITE);
+      const retry = cache.load(broken, Color.WHITE);
       expect(retry).not.toBe(failed);
       await expectAsync(retry).toBeRejected();
     });
 
-    it("drops the least recently used image past the cap", async function () {
-      const tint = (i: number) =>
-        Color.fromBytes(i % 256, Math.floor(i / 256), 200);
-      const first = loadBillboardImage(image, tint(0));
-      const kept = loadBillboardImage(image, tint(1));
-      const loads = [first, kept];
-      for (let i = 2; i <= MAX_CACHED_IMAGES; i++) {
-        loads.push(loadBillboardImage(image, tint(i)));
-      }
-      // Using an image makes it the most recently used
-      expect(loadBillboardImage(image, tint(1))).toBe(kept);
-      loads.push(loadBillboardImage(image, tint(MAX_CACHED_IMAGES + 1)));
-      await Promise.all(loads);
-      expect(loadBillboardImage(image, tint(1))).toBe(kept);
-      expect(loadBillboardImage(image, tint(0))).not.toBe(first);
+    it("doesn't share images with another cache", async function () {
+      const other = new BillboardImageCache();
+      const tinted = cache.load(image, tint);
+      expect(other.load(image, tint)).not.toBe(tinted);
+      other.destroy();
+      await tinted;
+    });
+
+    describe("when destroyed", function () {
+      beforeEach(function () {
+        jasmine.clock().install();
+      });
+
+      afterEach(function () {
+        jasmine.clock().uninstall();
+      });
+
+      it("hands its images to a new cache for a short time", function () {
+        const tinted = cache.load(image, tint);
+        cache.destroy();
+        jasmine.clock().tick(RELEASED_IMAGES_MS - 1);
+        const replacement = new BillboardImageCache();
+        expect(replacement.load(image, tint)).toBe(tinted);
+        // The replacement keeps it after the grace period
+        jasmine.clock().tick(1);
+        expect(replacement.load(image, tint)).toBe(tinted);
+        replacement.destroy();
+      });
+
+      it("releases its images after a short time", function () {
+        const tinted = cache.load(image, tint);
+        cache.destroy();
+        jasmine.clock().tick(RELEASED_IMAGES_MS);
+        expect(new BillboardImageCache().load(image, tint)).not.toBe(tinted);
+      });
     });
   });
 });

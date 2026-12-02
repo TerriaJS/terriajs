@@ -21,8 +21,8 @@ import isDefined from "../../Core/isDefined";
 import { convertCesiumDashNumberToDashArray } from "../../Models/Catalog/Esri/esriStyleToTableStyle";
 import {
   BillboardCanvasLayer,
-  BillboardItem,
-  loadBillboardImage
+  BillboardImageCache,
+  BillboardItem
 } from "./LeafletBillboardCanvas";
 import LeafletScene from "./LeafletScene";
 
@@ -120,6 +120,7 @@ class LeafletGeomVisualizer {
   private readonly _entityHash: EntityHash;
   private readonly _billboardPane: string;
   private _billboards: BillboardCanvasLayer<Entity> | undefined;
+  private readonly _billboardImages = new BillboardImageCache();
   /**
    * Entities update() must visit: all except drawn static billboards. Rebuilt (when undefined)
    * after collection changes or when a billboard becomes static, so update() doesn't step
@@ -516,7 +517,7 @@ class LeafletGeomVisualizer {
       const billboardDetails = details;
       const billboardItem = item;
       if (isDefined(imageUrl)) {
-        loadBillboardImage(imageUrl, color).then(
+        this._billboardImages.load(imageUrl, color).then(
           (img) => {
             // Skip if a newer image has been requested since
             if (billboardDetails.drawId !== drawId) return;
@@ -1138,6 +1139,7 @@ class LeafletGeomVisualizer {
     if (this._billboards) {
       this.leafletScene.map.removeLayer(this._billboards);
     }
+    this._billboardImages.destroy();
     return destroyObject(this);
   }
 

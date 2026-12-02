@@ -500,56 +500,71 @@ function getSprite(
   return sprite;
 }
 
-/**
- * Most images kept in imageCache. A continuous colour scale tints a copy of the image per
- * feature, and the cache outlives the layers that loaded them.
- */
-export const MAX_CACHED_IMAGES = 1024;
-
-/** Loaded (and tinted) billboard images, by URL and colour, least recently used first */
-const imageCache = new Map<
-  string,
-  Promise<HTMLImageElement | HTMLCanvasElement>
->();
+type BillboardImage = HTMLImageElement | HTMLCanvasElement;
 
 /**
- * Loads a billboard image once per URL and colour. A colour other than white tints the image
- * by multiplying its pixels, as the DOM markers did. A failed load isn't cached, so the next
- * request for the image tries again.
+ * How long the images of a destroyed cache stay available to a new one. A style change
+ * replaces a layer's data source, and with it the visualizer and its cache; the new one
+ * picks up the old images instead of drawing a frame without icons while they reload.
  */
-export function loadBillboardImage(
-  url: string,
-  color: Color
-): Promise<HTMLImageElement | HTMLCanvasElement> {
-  const tint = !color.equals(Color.WHITE);
-  const key = tint ? `${color.toCssColorString()}|${url}` : url;
-  const cached = imageCache.get(key);
-  if (cached) {
-    imageCache.delete(key);
-    imageCache.set(key, cached);
-    return cached;
+export const RELEASED_IMAGES_MS = 1000;
+
+/** Images of destroyed caches, by key, kept for RELEASED_IMAGES_MS */
+const releasedImages = new Map<string, Promise<BillboardImage>>();
+
+/**
+ * Billboard images (loaded, and tinted) for one data source, by URL and colour. They're kept
+ * until the cache is destroyed with its data source's visualizer.
+ */
+export class BillboardImageCache {
+  private readonly images = new Map<string, Promise<BillboardImage>>();
+
+  /**
+   * Loads a billboard image once per URL and colour. A colour other than white tints the
+   * image by multiplying its pixels, as the DOM markers did. A failed load isn't kept, so the
+   * next request for the image tries again.
+   */
+  load(url: string, color: Color): Promise<BillboardImage> {
+    const tint = !color.equals(Color.WHITE);
+    const key = tint ? `${color.toCssColorString()}|${url}` : url;
+    const cached = this.images.get(key) ?? releasedImages.get(key);
+    if (cached) {
+      this.keep(key, cached);
+      return cached;
+    }
+    const result = new Promise<HTMLImageElement>((resolve, reject) => {
+      const img = new Image();
+      if (tint) img.crossOrigin = "anonymous";
+      img.onload = () => resolve(img);
+      img.onerror = reject;
+      img.src = url;
+    }).then((img) => (tint ? tintImage(img, color) : img));
+    this.keep(key, result);
+    return result;
   }
-  const result = new Promise<HTMLImageElement>((resolve, reject) => {
-    const img = new Image();
-    if (tint) img.crossOrigin = "anonymous";
-    img.onload = () => resolve(img);
-    img.onerror = reject;
-    img.src = url;
-  }).then((img) => (tint ? tintImage(img, color) : img));
-  result.catch(() => {
-    if (imageCache.get(key) === result) imageCache.delete(key);
-  });
-  imageCache.set(key, result);
-  if (imageCache.size > MAX_CACHED_IMAGES) {
-    imageCache.delete(imageCache.keys().next().value!);
+
+  /** Releases the images, after RELEASED_IMAGES_MS for a cache that replaces this one */
+  destroy() {
+    const images = [...this.images];
+    this.images.clear();
+    for (const [key, image] of images) releasedImages.set(key, image);
+    setTimeout(() => {
+      for (const [key, image] of images) {
+        if (releasedImages.get(key) === image) releasedImages.delete(key);
+      }
+    }, RELEASED_IMAGES_MS);
   }
-  return result;
+
+  private keep(key: string, image: Promise<BillboardImage>) {
+    this.images.set(key, image);
+    image.catch(() => {
+      if (this.images.get(key) === image) this.images.delete(key);
+      if (releasedImages.get(key) === image) releasedImages.delete(key);
+    });
+  }
 }
 
-function tintImage(
-  img: HTMLImageElement,
-  color: Color
-): HTMLImageElement | HTMLCanvasElement {
+function tintImage(img: HTMLImageElement, color: Color): BillboardImage {
   const canvas = document.createElement("canvas");
   canvas.width = img.naturalWidth || img.width;
   canvas.height = img.naturalHeight || img.height;
