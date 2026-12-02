@@ -135,6 +135,9 @@ export default class ImageryProviderLeafletGridLayer extends L.GridLayer {
       )
       .then(function (canvas) {
         done(undefined, canvas);
+      })
+      .catch(function (error) {
+        done(error, canvas);
       });
     return canvas; // Not yet drawn on, but Leaflet requires the tile
   }
