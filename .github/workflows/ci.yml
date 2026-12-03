@@ -52,8 +52,11 @@ jobs:
       - name: Lint the new UI's CSS
         run: pnpm --filter terriajs lint:css
 
+      # No --with-deps: the runner image already has Chromium's libraries, and
+      # the apt install it adds (fonts, mesa upgrades) can stall for minutes on
+      # a slow Ubuntu mirror
       - name: Install the new UI tests' browser
-        run: pnpm --filter terriajs exec playwright install --with-deps chromium
+        run: pnpm --filter terriajs exec playwright install chromium
 
       - name: Test the new UI
         run: pnpm --filter terriajs test:ui
