@@ -35,8 +35,12 @@
 
     /* Only atomic fields get the marker, not groups or their options */
     [data-required]:not([role="group"], [role="radiogroup"]) > & {
+      /* Decorative: the input already says it's required, so the empty
+         alternative text keeps the asterisk out of its name. Browsers
+         without alternative text keep the plain one */
       &::after {
         content: "*";
+        content: "*" / "";
         color: var(--terria-ds-danger);
       }
     }
