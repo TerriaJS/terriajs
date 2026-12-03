@@ -101,8 +101,11 @@ jobs:
       - name: Type-check
         run: pnpm --filter "@terria/design-system*" -r typecheck
 
+      # No --with-deps: the runner image already has Chromium's libraries, and
+      # the apt install it adds (fonts, mesa upgrades) can stall for minutes on
+      # a slow Ubuntu mirror
       - name: Install Playwright Chromium
-        run: pnpm --filter @terria/design-system exec playwright install --with-deps chromium
+        run: pnpm --filter @terria/design-system exec playwright install chromium
 
       - name: Test
         run: pnpm --filter "@terria/design-system*" -r test
