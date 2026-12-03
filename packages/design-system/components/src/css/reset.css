@@ -95,11 +95,13 @@
     scroll-margin-block: 5ex;
   }
 
-  /* Every animation and transition, components' included, effectively off */
+  /* Every animation and transition effectively off, but the design system's:
+     its components each choose what reduced motion keeps, as a spinner still
+     spinning, slower, so it reads as loading */
   @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
+    :where(:not([data-tds])),
+    :where(:not([data-tds]))::before,
+    :where(:not([data-tds]))::after {
       /* eslint-disable css/no-important */
       /* stylelint-disable declaration-no-important */
       animation-duration: 0.01ms !important;

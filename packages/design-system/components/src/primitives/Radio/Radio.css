@@ -147,15 +147,13 @@
     box-shadow: 0 1px 1px 0 oklch(0% 0 0deg / 5%);
     scale: 0;
     transition: scale var(--terria-ds-duration-200) var(--terria-ds-ease-out);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
   }
 
   [data-selected] [data-tds="radio-indicator"]:empty::before {
     scale: 1;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    [data-tds="radio-indicator"]:empty::before {
-      transition: none;
-    }
   }
 }

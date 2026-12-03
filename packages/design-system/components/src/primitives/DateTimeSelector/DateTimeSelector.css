@@ -167,6 +167,10 @@
     font-weight: var(--terria-ds-font-regular);
     transition-duration: var(--terria-ds-duration-150);
 
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+
     &[data-focus-visible] {
       background-color: var(--terria-ds-neutral);
       outline-offset: var(--terria-ds-focus-ring-offset);

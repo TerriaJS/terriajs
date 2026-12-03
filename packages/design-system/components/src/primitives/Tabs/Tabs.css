@@ -340,6 +340,10 @@
     transition: opacity var(--terria-ds-duration-150)
       var(--terria-ds-ease-smooth);
 
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+
     /* Hidden on underlines, and on the selected tab and the one after it */
     [data-tds-variant="secondary"] &,
     [data-selected] > &,

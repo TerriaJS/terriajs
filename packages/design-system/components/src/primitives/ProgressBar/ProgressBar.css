@@ -59,15 +59,17 @@
 
     /* Indeterminate: no aria-valuenow, a part of the track slides along it */
     [data-tds="progress-bar"]:not([aria-valuenow]) & {
+      --_progress-bar-loop: 1.5s;
+
       position: absolute;
       inset-block: 0;
       inline-size: 40%;
-      animation: terria-ds-progress-bar-slide 1.5s
+      animation: terria-ds-progress-bar-slide var(--_progress-bar-loop)
         cubic-bezier(0.65, 0, 0.35, 1) infinite;
 
+      /* Still sliding, more slowly: stopped, it would read as stuck partway */
       @media (prefers-reduced-motion: reduce) {
-        inset-inline-start: 30%;
-        animation: none;
+        animation-duration: calc(3 * var(--_progress-bar-loop));
       }
     }
   }
