@@ -1,6 +1,8 @@
-import { describe, expect, it } from "vitest";
+// cdp() is typed by the Playwright provider the tests run in
+/// <reference types="@vitest/browser-playwright" />
+import { describe, expect, it, onTestFinished } from "vitest";
 import { render } from "vitest-browser-react";
-import { userEvent } from "vitest/browser";
+import { cdp, userEvent } from "vitest/browser";
 import { Drawer, type DrawerBackdropProps, type DrawerPlacement } from "..";
 import { Button } from "../../Button";
 
@@ -227,6 +229,25 @@ describe("Drawer", () => {
 
       await expect.element(screen.getByRole("dialog")).toBeVisible();
       await expect.poll(() => dialog.style.transform).toBe("");
+    });
+
+    it("springs back without sliding when motion is reduced", async () => {
+      const session = cdp();
+      await session.send("Emulation.setEmulatedMedia", {
+        features: [{ name: "prefers-reduced-motion", value: "reduce" }]
+      });
+      onTestFinished(async () => {
+        await session.send("Emulation.setEmulatedMedia", { features: [] });
+      });
+      const screen = await render(drawer());
+      const dialog = await open(screen);
+      const header = dialog.querySelector('[data-tds="drawer-header"]');
+      if (!header) throw new Error("No header");
+
+      await drag(header, dialog, 20);
+
+      expect(dialog.getAnimations()).toEqual([]);
+      expect(dialog.style.transform).toBe("");
     });
 
     it("isn't dragged from its body, which scrolls", async () => {

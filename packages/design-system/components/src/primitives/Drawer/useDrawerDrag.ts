@@ -165,6 +165,8 @@ export const useDrawerDrag = (
       if (shouldDismiss && overlayState) {
         // The transform stays, so the closing slide starts where it was let go
         overlayState.close();
+      } else if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        dialog.style.transform = "";
       } else {
         dialog.style.transition =
           "transform var(--terria-ds-duration-300) var(--terria-ds-ease-out-fluid)";

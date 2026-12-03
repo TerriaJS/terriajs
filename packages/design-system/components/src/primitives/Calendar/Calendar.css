@@ -280,6 +280,10 @@
     transition:
       opacity var(--terria-ds-duration-150) var(--terria-ds-ease-out),
       visibility 0ms linear var(--terria-ds-duration-150);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
   }
 
   [data-tds="calendar-year-picker-trigger"] {
@@ -309,6 +313,10 @@
     font-weight: var(--terria-ds-font-medium);
     transition: color var(--terria-ds-duration-150) var(--terria-ds-ease-out);
 
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+
     [data-open] > & {
       color: var(--terria-ds-primary-soft-foreground);
     }
@@ -319,6 +327,10 @@
     color: var(--terria-ds-primary-soft-foreground);
     transition: transform var(--terria-ds-duration-150)
       var(--terria-ds-ease-out);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
 
     & > svg {
       inline-size: var(--terria-ds-dimensions-spacing-3);

@@ -26,10 +26,18 @@
     content: "";
     translate: -100% 0;
     animation: terria-ds-skeleton-shimmer 2s linear infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
   }
 
   [data-tds="skeleton"][data-tds-animation="pulse"] {
     animation: terria-ds-skeleton-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
   }
 
   /* Holding other skeletons it draws only them, and animates them as one:
@@ -57,13 +65,6 @@
         transparent
       );
       mix-blend-mode: overlay;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    [data-tds="skeleton"],
-    [data-tds="skeleton"]::after {
-      animation: none;
     }
   }
 

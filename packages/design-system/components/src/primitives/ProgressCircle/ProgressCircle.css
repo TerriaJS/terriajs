@@ -35,10 +35,15 @@
 
     /* Indeterminate: no aria-valuenow, the track spins the quarter arc */
     &:not([aria-valuenow]) [data-tds="progress-circle-track"] {
-      animation: terria-ds-progress-circle-spin 1s linear infinite;
+      --_progress-circle-loop: 1s;
 
+      animation: terria-ds-progress-circle-spin var(--_progress-circle-loop)
+        linear infinite;
+
+      /* Still turning, more slowly: stopped, it would read as stuck at a
+         quarter */
       @media (prefers-reduced-motion: reduce) {
-        animation: none;
+        animation-duration: calc(3 * var(--_progress-circle-loop));
       }
     }
   }
