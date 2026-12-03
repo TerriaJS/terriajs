@@ -33,7 +33,7 @@ export class UserLocation {
     }
     navigator.geolocation.getCurrentPosition(this.show, this.fail, {
       enableHighAccuracy: true,
-      timeout: 5000,
+      timeout: 20000,
       maximumAge: 0
     });
   }
