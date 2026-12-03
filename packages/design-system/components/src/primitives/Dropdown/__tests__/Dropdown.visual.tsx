@@ -12,7 +12,13 @@ import {
   TrashIcon
 } from "@terria/design-system-icons";
 import type { ReactNode } from "react";
-import { focusVisible, hover, snap, viewport } from "../../../visual";
+import {
+  animationsEnded,
+  focusVisible,
+  hover,
+  snap,
+  viewport
+} from "../../../visual";
 import { Button } from "../../Button";
 import { Description, Label } from "../../Field";
 import { Header } from "../../Header";
@@ -26,9 +32,7 @@ import "./dropdown.visual.css";
 // two frames drawn since, so nothing is caught on a layer of its own
 const settled = async (): Promise<void> => {
   await expect.poll(() => document.querySelector("[data-entering]")).toBeNull();
-  await Promise.all(
-    document.getAnimations().map((animation) => animation.finished)
-  );
+  await animationsEnded();
   await new Promise((resolve) => requestAnimationFrame(resolve));
   await new Promise((resolve) => requestAnimationFrame(resolve));
 };

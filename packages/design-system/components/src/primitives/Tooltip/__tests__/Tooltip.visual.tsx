@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { commands, page, userEvent, type Locator } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { InfoCircleIcon } from "@terria/design-system-icons";
-import { hover, snap, viewport } from "../../../visual";
+import { animationsEnded, hover, snap, viewport } from "../../../visual";
 import { Button } from "../../Button";
 import { Tooltip, TooltipTrigger, type TooltipProps } from "..";
 import "./tooltip.visual.css";
@@ -11,9 +11,7 @@ import "./tooltip.visual.css";
 // two frames drawn since, so nothing is caught on a layer of its own
 const settled = async (): Promise<void> => {
   await expect.poll(() => document.querySelector("[data-entering]")).toBeNull();
-  await Promise.all(
-    document.getAnimations().map((animation) => animation.finished)
-  );
+  await animationsEnded();
   await new Promise((resolve) => requestAnimationFrame(resolve));
   await new Promise((resolve) => requestAnimationFrame(resolve));
 };

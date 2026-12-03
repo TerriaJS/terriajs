@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { page, type Locator } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { SparklesIcon } from "@terria/design-system-icons";
-import { hover, snap, viewport } from "../../../visual";
+import { animationsEnded, hover, snap, viewport } from "../../../visual";
 import {
   Toast,
   ToastQueue,
@@ -15,9 +15,7 @@ import "../toast.stories.css";
 // two frames drawn since, so nothing is caught on a layer of its own
 const settled = async (): Promise<void> => {
   await expect.poll(() => document.querySelector("[data-entering]")).toBeNull();
-  await Promise.all(
-    document.getAnimations().map((animation) => animation.finished)
-  );
+  await animationsEnded();
   await new Promise((resolve) => requestAnimationFrame(resolve));
   await new Promise((resolve) => requestAnimationFrame(resolve));
 };

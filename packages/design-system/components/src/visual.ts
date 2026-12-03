@@ -30,6 +30,18 @@ export const snap = async (target?: Locator): Promise<void> => {
 /** The whole page, for overlays */
 export const viewport = (): Locator => page.elementLocator(document.body);
 
+/**
+ * Every animation on the page has ended. One cancelled meanwhile, as a
+ * component does when a newer change replaces it, has ended too, though its
+ * `finished` rejects with an AbortError
+ */
+export const animationsEnded = (): Promise<unknown> =>
+  Promise.all(
+    document
+      .getAnimations()
+      .map((animation) => animation.finished.catch(() => undefined))
+  );
+
 /** The pointer over `target` */
 export const hover = (target: Locator): Promise<void> =>
   userEvent.hover(target);

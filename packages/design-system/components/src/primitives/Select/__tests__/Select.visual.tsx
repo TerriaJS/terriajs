@@ -8,7 +8,13 @@ import {
   WorldIcon,
   WorldMapIcon
 } from "@terria/design-system-icons";
-import { focusVisible, hover, snap, viewport } from "../../../visual";
+import {
+  animationsEnded,
+  focusVisible,
+  hover,
+  snap,
+  viewport
+} from "../../../visual";
 import { Description, FieldError, Label } from "../../Field";
 import { Header } from "../../Header";
 import { ListBox } from "../../ListBox";
@@ -20,9 +26,7 @@ import "./select.visual.css";
 // two frames drawn since, so nothing is caught on a layer of its own
 const settled = async (): Promise<void> => {
   await expect.poll(() => document.querySelector("[data-entering]")).toBeNull();
-  await Promise.all(
-    document.getAnimations().map((animation) => animation.finished)
-  );
+  await animationsEnded();
   await new Promise((resolve) => requestAnimationFrame(resolve));
   await new Promise((resolve) => requestAnimationFrame(resolve));
 };

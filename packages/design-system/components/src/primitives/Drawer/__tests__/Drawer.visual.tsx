@@ -3,7 +3,7 @@ import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import type { ReactNode } from "react";
 import { UNSAFE_PortalProvider } from "react-aria/PortalProvider";
-import { hover, snap, viewport } from "../../../visual";
+import { animationsEnded, hover, snap, viewport } from "../../../visual";
 import { Button } from "../../Button";
 import { Drawer, type DrawerBackdropVariant, type DrawerPlacement } from "..";
 import "../drawer.stories.css";
@@ -12,9 +12,7 @@ import "../drawer.stories.css";
 // two frames drawn since, so nothing is caught on a layer of its own
 const settled = async (): Promise<void> => {
   await expect.poll(() => document.querySelector("[data-entering]")).toBeNull();
-  await Promise.all(
-    document.getAnimations().map((animation) => animation.finished)
-  );
+  await animationsEnded();
   await new Promise((resolve) => requestAnimationFrame(resolve));
   await new Promise((resolve) => requestAnimationFrame(resolve));
 };
