@@ -5,7 +5,7 @@ import {
   AdjustmentsHorizontalIcon,
   InfoCircleIcon
 } from "@terria/design-system-icons";
-import { focusVisible, snap, viewport } from "../../../visual";
+import { animationsEnded, focusVisible, snap, viewport } from "../../../visual";
 import { Button } from "../../Button";
 import { Popover } from "..";
 import "./popover.visual.css";
@@ -14,9 +14,7 @@ import "./popover.visual.css";
 // two frames drawn since, so nothing is caught on a layer of its own
 const settled = async (): Promise<void> => {
   await expect.poll(() => document.querySelector("[data-entering]")).toBeNull();
-  await Promise.all(
-    document.getAnimations().map((animation) => animation.finished)
-  );
+  await animationsEnded();
   await new Promise((resolve) => requestAnimationFrame(resolve));
   await new Promise((resolve) => requestAnimationFrame(resolve));
 };
