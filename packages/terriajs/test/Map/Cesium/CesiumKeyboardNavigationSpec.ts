@@ -71,6 +71,21 @@ describeIfSupported("CesiumKeyboardNavigation", function () {
     expect(container.tabIndex).toBe(0);
   });
 
+  it("takes focus when the map is pressed", function () {
+    container.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+
+    expect(document.activeElement).toBe(container);
+  });
+
+  it("takes focus back on mousedown after Firefox clears it", function () {
+    container.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    container.blur();
+
+    container.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+
+    expect(document.activeElement).toBe(container);
+  });
+
   describe("pan", function () {
     it("keeps the view direction and height", function () {
       setView(30, -45);

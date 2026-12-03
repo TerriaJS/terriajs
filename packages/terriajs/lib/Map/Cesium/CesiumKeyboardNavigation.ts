@@ -43,8 +43,10 @@ export default class CesiumKeyboardNavigation {
     // Make the map focusable, like Leaflet's keyboard handler does
     if (container.tabIndex < 0) container.tabIndex = 0;
 
-    // Cesium prevents the default on pointerdown, so the map never takes focus on its own
-    const onPointerDown = () => {
+    // Cesium prevents the default on mousedown, so the map never takes focus on its own.
+    // Firefox also moves focus off the map just before mousedown (the canvas isn't
+    // focusable), so focus again on mousedown; pointerdown covers touch and pen.
+    const focusMap = () => {
       if (document.activeElement !== container)
         container.focus({ preventScroll: true });
     };
@@ -52,7 +54,8 @@ export default class CesiumKeyboardNavigation {
     const onKeyUp = (ev: KeyboardEvent) => this.onKeyUp(ev);
     const onBlur = () => this.heldKeys.clear();
 
-    container.addEventListener("pointerdown", onPointerDown);
+    container.addEventListener("pointerdown", focusMap);
+    container.addEventListener("mousedown", focusMap);
     container.addEventListener("keydown", onKeyDown);
     container.addEventListener("keyup", onKeyUp);
     container.addEventListener("blur", onBlur);
@@ -60,7 +63,8 @@ export default class CesiumKeyboardNavigation {
       cesium.cesiumWidget.clock.onTick.addEventListener(() => this.onTick());
 
     this.removeListeners = () => {
-      container.removeEventListener("pointerdown", onPointerDown);
+      container.removeEventListener("pointerdown", focusMap);
+      container.removeEventListener("mousedown", focusMap);
       container.removeEventListener("keydown", onKeyDown);
       container.removeEventListener("keyup", onKeyUp);
       container.removeEventListener("blur", onBlur);
