@@ -474,6 +474,9 @@ catalogs:
     '@storybook/addon-docs':
       specifier: 10.6.2
       version: 10.6.2
+    '@storybook/addon-mcp':
+      specifier: 10.6.2
+      version: 10.6.2
     '@storybook/addon-vitest':
       specifier: 10.6.2
       version: 10.6.2
@@ -1163,6 +1166,9 @@ importers:
       '@storybook/addon-docs':
         specifier: catalog:storybook
         version: 10.6.2(@types/react-dom@18.3.5(@types/react@18.3.17))(@types/react@18.3.17)(storybook@10.6.2(@types/react@18.3.17)(prettier@3.8.1)(react@18.3.1))
+      '@storybook/addon-mcp':
+        specifier: catalog:storybook
+        version: 10.6.2(@storybook/addon-vitest@10.6.2(@vitest/browser-playwright@5.1.0)(@vitest/browser@5.1.0(msw@2.15.0(@types/node@26.4.0)(@typescript/typescript6@6.0.2))(vite@8.3.8(@types/node@26.4.0)(jiti@2.7.0)(sass@1.98.0)(terser@5.51.2)(tsx@4.19.4)(yaml@2.9.1))(vitest@5.1.0))(react@18.3.1)(storybook@10.6.2(@types/react@18.3.17)(prettier@3.8.1)(react@18.3.1))(vitest@5.1.0))(@typescript/typescript6@6.0.2)(storybook@10.6.2(@types/react@18.3.17)(prettier@3.8.1)(react@18.3.1))
       '@storybook/addon-vitest':
         specifier: catalog:storybook
         version: 10.6.2(@vitest/browser-playwright@5.1.0)(@vitest/browser@5.1.0(msw@2.15.0(@types/node@26.4.0)(@typescript/typescript6@6.0.2))(vite@8.3.8(@types/node@26.4.0)(jiti@2.7.0)(sass@1.98.0)(terser@5.51.2)(tsx@4.19.4)(yaml@2.9.1))(vitest@5.1.0))(react@18.3.1)(storybook@10.6.2(@types/react@18.3.17)(prettier@3.8.1)(react@18.3.1))(vitest@5.1.0)
@@ -4467,6 +4473,9 @@ packages:
     resolution: {integrity: sha512-8qJ1WIBXaJu8HjnJAjYniE0kYcr0kCe5Hp7kDzYiGVvvd7zyrOBwbF5imoW5mvwx1Qba0hxGEK5R9jEoaHKJFA==}
     engines: {node: '>=16', pnpm: '>=8'}
 
+  '@standard-schema/spec@1.1.0':
+    resolution: {integrity: sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==}
+
   '@storybook/addon-a11y@10.6.2':
     resolution: {integrity: sha512-zleS+btwrTRcUf3opbZntKsEt6PTqAtxsek08tx5jh5fRvd6wWmtnwW3uaBcypfIKnheTB3KGljJwFX+Mc+Umg==}
     peerDependencies:
@@ -4494,6 +4503,15 @@ packages:
       storybook: ^10.6.2
     peerDependenciesMeta:
       '@types/react':
+        optional: true
+
+  '@storybook/addon-mcp@10.6.2':
+    resolution: {integrity: sha512-AY18igxEq+8pEmzFreSklY6nxYe5xHZdqOqHCg10vT6Ms7pYb0XdnSG94mesJ6Zp+1E4o65WDfmsgMadEvJsfw==}
+    peerDependencies:
+      '@storybook/addon-vitest': ^10.6.2
+      storybook: ^10.6.2
+    peerDependenciesMeta:
+      '@storybook/addon-vitest':
         optional: true
 
   '@storybook/addon-vitest@10.6.2':
@@ -4781,6 +4799,26 @@ packages:
     peerDependencies:
       react: ^18.0.0 || ^17.0.1 || ^16.7.0
       react-dom: ^18.0.0 || ^17.0.1 || ^16.7.0
+
+  '@tmcp/adapter-valibot@0.1.7':
+    resolution: {integrity: sha512-MkY4yiyx6k/eeft7Ktnp3RSWrflwWF2PvhmVBSSSGjclJLdIOhhIY1wgp7LVKWwHKiYjOnaL8fQqx1kfdk4xkA==}
+    peerDependencies:
+      tmcp: ^1.17.0 || ^1.20.0-next.0
+      valibot: ^1.1.0
+
+  '@tmcp/session-manager@0.2.2':
+    resolution: {integrity: sha512-UrCRpTsxh5XnMbplspvftEYboiZWgAiXqqAUbyFTHoHMJ0LoNDy8bQd0+7qtxtT4S5Qsnv650gvs/Nbec5NTCQ==}
+    peerDependencies:
+      tmcp: ^1.16.3
+
+  '@tmcp/transport-http@0.8.6':
+    resolution: {integrity: sha512-iLcxu+tEMbkVHbhFfyXQhxfPDDTfm+F0kEw8Xg/a1rm29s4cBg1vwcpbtk02XTxsdDh8RJ1AZkQwF9WDGeb/IA==}
+    peerDependencies:
+      '@tmcp/auth': ^0.3.3 || ^0.4.0
+      tmcp: ^1.18.0
+    peerDependenciesMeta:
+      '@tmcp/auth':
+        optional: true
 
   '@turbo/darwin-64@2.9.16':
     resolution: {integrity: sha512-jLjApWTSNd7JZ5JaLYfelW1ytnGQOvB7ivl+2RD1xQvJTbi8I9gBjzcga7tDZVPyaxpl10YTfJt3BrYXR18KDw==}
@@ -5481,6 +5519,11 @@ packages:
     resolution: {integrity: sha512-DpLMlAqlrk4zBVK3DiDjwKD0oq7pZNy+8BiIBRuByqb6dm5jsdoLMhIiyh/xR7+WejaW/1Ui+XgbgMNa4+zWJg==}
     cpu: [x64]
     os: [win32]
+
+  '@valibot/to-json-schema@1.8.0':
+    resolution: {integrity: sha512-a0M+uwCuQZEPAo65NYkFSJ14O5c213KoSZmPdoCfuFvUhfULi4T2Z6Tpjv6lTVMW9RoLm74RpRAjNEa43KcN+g==}
+    peerDependencies:
+      valibot: ^1.5.0
 
   '@visx/axis@3.12.0':
     resolution: {integrity: sha512-8MoWpfuaJkhm2Yg+HwyytK8nk+zDugCqTT/tRmQX7gW4LYrHYLXFUXOzbDyyBakCVaUbUaAhVFxpMASJiQKf7A==}
@@ -7233,6 +7276,9 @@ packages:
       jiti:
         optional: true
 
+  esm-env@1.2.2:
+    resolution: {integrity: sha512-Epxrv+Nr/CaL4ZcFGPJIYLWFom+YeV1DqMLHJoEd9SYRxNbaFruBwfEX/kkHUJf55j2+TUbmDcmuilbP1TmXHA==}
+
   espree@11.2.0:
     resolution: {integrity: sha512-7p3DrVEIopW1B1avAGLuCSh1jubc01H2JHc8B4qqGblmg5gI9yumBgACjWo4JlIc04ufug4xJ3SQI8HkS/Rgzw==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
@@ -8209,6 +8255,9 @@ packages:
 
   json-parse-even-better-errors@2.3.1:
     resolution: {integrity: sha512-xyFwyhro/JEof6Ghe2iz2NcXoj2sloNsWr/XsERDK/oiPCfaNhl5ONfp+jQdAZRQQ0IJWNzH9zIZF7li91kh2w==}
+
+  json-rpc-2.0@1.8.1:
+    resolution: {integrity: sha512-BmN42JKn6FI36pcMMzHCXQhpKNEfbeqgSIcUYHKnifq0/4Ey6PDinovwUOgajT7NsgUtpWdDXaCWlpI4LHXN3g==}
 
   json-schema-traverse@0.4.1:
     resolution: {integrity: sha512-xbbCH5dCYU5T8LcEhhuh7HJ88HXuW3qsI3Y0zOZFKfZEHcpWiHU/Jxzk629Brsab/mMiHQti9wMP+845RPe3Vg==}
@@ -9892,6 +9941,9 @@ packages:
   split-ca@1.0.1:
     resolution: {integrity: sha512-Q5thBSxp5t8WPTTJQS59LrGqOZqOsrhDGDVm8azCqIBjSBd7nd9o2PM+mDulQQkh8h//4U6hFZnc/mul8t5pWQ==}
 
+  sqids@0.3.0:
+    resolution: {integrity: sha512-lOQK1ucVg+W6n3FhRwwSeUijxe93b51Bfz5PMRMihVf1iVkl82ePQG7V5vwrhzB11v0NtsR25PSZRGiSomJaJw==}
+
   ssh-remote-port-forward@1.0.4:
     resolution: {integrity: sha512-x0LV1eVDwjf1gmG7TTnfqIzf+3VPRz7vrNIjX6oYLbeCrf/PeVY6hkT68Mg+q02qXxQhrLjB0jfgvhevoCRmLQ==}
 
@@ -10281,6 +10333,9 @@ packages:
     resolution: {integrity: sha512-ASdhgQIBSay0R/eXggAkQ53G4nTJqTXqC2kbaBbdDwM7SkjyZyO0OaaN1/FH7U/yCeqOHDwFO5j8+Os/IS1dXw==}
     hasBin: true
 
+  tmcp@1.20.1:
+    resolution: {integrity: sha512-fpUliSYZnYOlFbgpUtUAdyKWoLsjyyt1DZc/zvpY5r0aUUUwcp57od4iJGemLcrEQrRF2V7Niktmt7S5DYIqhw==}
+
   tmp@0.2.7:
     resolution: {integrity: sha512-e0votIpp4Uo2AJYSzVHV6xCcawuiez3DzqDAbrTc3YxBkplN6e+dM13ZeIcZnDg/QpSuU2zfZ3rzwY8ukEnaXw==}
     engines: {node: '>=14.14'}
@@ -10495,6 +10550,9 @@ packages:
   uri-js@4.4.1:
     resolution: {integrity: sha512-7rKUyy33Q1yc98pQ1DAmLtwX109F7TIfWlW1Ydo8Wl1ii1SeHieeh0HHfPeL2fMXK6z0s8ecKs9frCuLJvndBg==}
 
+  uri-template-matcher@1.1.2:
+    resolution: {integrity: sha512-uZc1h12jdO3m/R77SfTEOuo6VbMhgWznaawKpBjRGSJb7i91x5PgI37NQJtG+Cerxkk0yr1pylBY2qG1kQ+aEQ==}
+
   urijs@1.19.11:
     resolution: {integrity: sha512-HXgFDgDommxn5/bIv0cnQZsPhHDA90NPHD6+c/v21U5+Sx5hoP8+dP9IZXBU1gIfvdRfhG8cel9QNPeionfcCQ==}
 
@@ -10526,6 +10584,14 @@ packages:
   v8flags@4.0.1:
     resolution: {integrity: sha512-fcRLaS4H/hrZk9hYwbdRM35D0U8IYMfEClhXxCivOojl+yTRAZH3Zy2sSy6qVCiGbV9YAtPssP6jaChqC9vPCg==}
     engines: {node: '>= 10.13.0'}
+
+  valibot@1.5.0:
+    resolution: {integrity: sha512-nil6AkP2TChWL43Z5uJ6GTxX01CUA+g8LWUM+N/rB9NBbkUMaUsi9PUNzlUPgoKASgmx9f7eGOYpJ04/fSa6FQ==}
+    peerDependencies:
+      typescript: '>=5'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
 
   value-or-function@4.0.0:
     resolution: {integrity: sha512-aeVK81SIuT6aMJfNo9Vte8Dw0/FZINGBV8BfCraGtqVxIeLAEhJyoWs8SmvRVmXfGss2PmmOwZCuBPbZR+IYWg==}
@@ -13985,6 +14051,8 @@ snapshots:
 
   '@spz-loader/core@0.3.1': {}
 
+  '@standard-schema/spec@1.1.0': {}
+
   '@storybook/addon-a11y@10.6.2(storybook@10.6.2(@types/react@18.3.17)(prettier@3.8.1)(react@18.3.1))':
     dependencies:
       '@storybook/global': 5.0.0
@@ -14016,6 +14084,19 @@ snapshots:
       '@types/react': 18.3.17
     transitivePeerDependencies:
       - '@types/react-dom'
+
+  '@storybook/addon-mcp@10.6.2(@storybook/addon-vitest@10.6.2(@vitest/browser-playwright@5.1.0)(@vitest/browser@5.1.0(msw@2.15.0(@types/node@26.4.0)(@typescript/typescript6@6.0.2))(vite@8.3.8(@types/node@26.4.0)(jiti@2.7.0)(sass@1.98.0)(terser@5.51.2)(tsx@4.19.4)(yaml@2.9.1))(vitest@5.1.0))(react@18.3.1)(storybook@10.6.2(@types/react@18.3.17)(prettier@3.8.1)(react@18.3.1))(vitest@5.1.0))(@typescript/typescript6@6.0.2)(storybook@10.6.2(@types/react@18.3.17)(prettier@3.8.1)(react@18.3.1))':
+    dependencies:
+      '@tmcp/adapter-valibot': 0.1.7(tmcp@1.20.1(@typescript/typescript6@6.0.2))(valibot@1.5.0(@typescript/typescript6@6.0.2))
+      '@tmcp/transport-http': 0.8.6(tmcp@1.20.1(@typescript/typescript6@6.0.2))
+      storybook: 10.6.2(@types/react@18.3.17)(prettier@3.8.1)(react@18.3.1)
+      tmcp: 1.20.1(@typescript/typescript6@6.0.2)
+      valibot: 1.5.0(@typescript/typescript6@6.0.2)
+    optionalDependencies:
+      '@storybook/addon-vitest': 10.6.2(@vitest/browser-playwright@5.1.0)(@vitest/browser@5.1.0(msw@2.15.0(@types/node@26.4.0)(@typescript/typescript6@6.0.2))(vite@8.3.8(@types/node@26.4.0)(jiti@2.7.0)(sass@1.98.0)(terser@5.51.2)(tsx@4.19.4)(yaml@2.9.1))(vitest@5.1.0))(react@18.3.1)(storybook@10.6.2(@types/react@18.3.17)(prettier@3.8.1)(react@18.3.1))(vitest@5.1.0)
+    transitivePeerDependencies:
+      - '@tmcp/auth'
+      - typescript
 
   '@storybook/addon-vitest@10.6.2(@vitest/browser-playwright@5.1.0)(@vitest/browser@5.1.0(msw@2.15.0(@types/node@26.4.0)(@typescript/typescript6@6.0.2))(vite@8.3.8(@types/node@26.4.0)(jiti@2.7.0)(sass@1.98.0)(terser@5.51.2)(tsx@4.19.4)(yaml@2.9.1))(vitest@5.1.0))(react@18.3.1)(storybook@10.6.2(@types/react@18.3.17)(prettier@3.8.1)(react@18.3.1))(vitest@5.1.0)':
     dependencies:
@@ -14313,6 +14394,23 @@ snapshots:
       react: 18.3.1
       react-dom: 18.3.1(react@18.3.1)
       tinymce: 7.6.0
+
+  '@tmcp/adapter-valibot@0.1.7(tmcp@1.20.1(@typescript/typescript6@6.0.2))(valibot@1.5.0(@typescript/typescript6@6.0.2))':
+    dependencies:
+      '@standard-schema/spec': 1.1.0
+      '@valibot/to-json-schema': 1.8.0(valibot@1.5.0(@typescript/typescript6@6.0.2))
+      tmcp: 1.20.1(@typescript/typescript6@6.0.2)
+      valibot: 1.5.0(@typescript/typescript6@6.0.2)
+
+  '@tmcp/session-manager@0.2.2(tmcp@1.20.1(@typescript/typescript6@6.0.2))':
+    dependencies:
+      tmcp: 1.20.1(@typescript/typescript6@6.0.2)
+
+  '@tmcp/transport-http@0.8.6(tmcp@1.20.1(@typescript/typescript6@6.0.2))':
+    dependencies:
+      '@tmcp/session-manager': 0.2.2(tmcp@1.20.1(@typescript/typescript6@6.0.2))
+      esm-env: 1.2.2
+      tmcp: 1.20.1(@typescript/typescript6@6.0.2)
 
   '@turbo/darwin-64@2.9.16':
     optional: true
@@ -15068,6 +15166,10 @@ snapshots:
 
   '@unrs/resolver-binding-win32-x64-msvc@1.13.0':
     optional: true
+
+  '@valibot/to-json-schema@1.8.0(valibot@1.5.0(@typescript/typescript6@6.0.2))':
+    dependencies:
+      valibot: 1.5.0(@typescript/typescript6@6.0.2)
 
   '@visx/axis@3.12.0(react@18.3.1)':
     dependencies:
@@ -17403,6 +17505,8 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  esm-env@1.2.2: {}
+
   espree@11.2.0:
     dependencies:
       acorn: 8.16.0
@@ -18440,6 +18544,8 @@ snapshots:
   jsesc@3.1.0: {}
 
   json-parse-even-better-errors@2.3.1: {}
+
+  json-rpc-2.0@1.8.1: {}
 
   json-schema-traverse@0.4.1: {}
 
@@ -20353,6 +20459,8 @@ snapshots:
 
   split-ca@1.0.1: {}
 
+  sqids@0.3.0: {}
+
   ssh-remote-port-forward@1.0.4:
     dependencies:
       '@types/ssh2': 0.5.52
@@ -20912,6 +21020,17 @@ snapshots:
     dependencies:
       tldts-core: 7.0.23
 
+  tmcp@1.20.1(@typescript/typescript6@6.0.2):
+    dependencies:
+      '@standard-schema/spec': 1.1.0
+      '@types/json-schema': 7.0.15
+      json-rpc-2.0: 1.8.1
+      sqids: 0.3.0
+      uri-template-matcher: 1.1.2
+      valibot: 1.5.0(@typescript/typescript6@6.0.2)
+    transitivePeerDependencies:
+      - typescript
+
   tmp@0.2.7: {}
 
   to-regex-range@5.0.1:
@@ -21181,6 +21300,8 @@ snapshots:
     dependencies:
       punycode: 2.3.1
 
+  uri-template-matcher@1.1.2: {}
+
   urijs@1.19.11: {}
 
   use-isomorphic-layout-effect@1.2.0(@types/react@18.3.17)(react@18.3.1):
@@ -21200,6 +21321,10 @@ snapshots:
   uuid@8.3.2: {}
 
   v8flags@4.0.1: {}
+
+  valibot@1.5.0(@typescript/typescript6@6.0.2):
+    optionalDependencies:
+      typescript: '@typescript/typescript6@6.0.2'
 
   value-or-function@4.0.0: {}
 
