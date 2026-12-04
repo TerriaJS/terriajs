@@ -158,8 +158,11 @@
         var(--_input-group-divider);
     }
 
+    /* An icon comes out at the field's icon size, whatever size it's given */
     & > svg {
       flex-shrink: 0;
+      inline-size: var(--terria-ds-dimensions-icon-size-sm);
+      block-size: var(--terria-ds-dimensions-icon-size-sm);
     }
   }
 

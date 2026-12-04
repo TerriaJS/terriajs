@@ -51,12 +51,12 @@ const shareLink = (variant: InputVariant): React.ReactElement => (
     <Label>Share link</Label>
     <InputGroup variant={variant}>
       <InputGroup.Prefix>
-        <WorldIcon aria-hidden size={16} />
+        <WorldIcon aria-hidden />
       </InputGroup.Prefix>
       <InputGroup.Input />
       <InputGroup.Suffix>
         <Button variant="ghost" size="sm" isIconOnly aria-label="Copy link">
-          <CopyIcon aria-hidden size={16} />
+          <CopyIcon aria-hidden />
         </Button>
       </InputGroup.Suffix>
     </InputGroup>
@@ -139,7 +139,7 @@ describe("InputGroup", () => {
         <Label>Username</Label>
         <InputGroup>
           <InputGroup.Prefix>
-            <UserIcon aria-hidden size={16} />
+            <UserIcon aria-hidden />
           </InputGroup.Prefix>
           <InputGroup.Input placeholder="jane.citizen" />
         </InputGroup>
@@ -156,7 +156,7 @@ describe("InputGroup", () => {
         <InputGroup>
           <InputGroup.Input placeholder="Address or coordinates" />
           <InputGroup.Suffix>
-            <MapPinIcon aria-hidden size={16} />
+            <MapPinIcon aria-hidden />
           </InputGroup.Suffix>
         </InputGroup>
       </TextField>
@@ -182,7 +182,7 @@ describe("InputGroup", () => {
       <TextField aria-label="Search the catalogue">
         <InputGroup>
           <InputGroup.Prefix>
-            <SearchIcon aria-hidden size={16} />
+            <SearchIcon aria-hidden />
           </InputGroup.Prefix>
           <InputGroup.Input placeholder="Search the catalogue" />
           <InputGroup.Suffix>
@@ -220,12 +220,12 @@ describe("InputGroup", () => {
         <Label>Story description</Label>
         <InputGroup isDivided={isDivided}>
           <InputGroup.Prefix>
-            <UserIcon aria-hidden size={16} />
+            <UserIcon aria-hidden />
           </InputGroup.Prefix>
           <InputGroup.TextArea rows={3} placeholder="Describe this scene" />
           <InputGroup.Suffix>
             <Button variant="ghost" size="sm" isIconOnly aria-label="Copy">
-              <CopyIcon aria-hidden size={16} />
+              <CopyIcon aria-hidden />
             </Button>
           </InputGroup.Suffix>
         </InputGroup>
@@ -240,14 +240,14 @@ describe("InputGroup", () => {
         <InputGroup orientation="vertical" isDivided={isDivided}>
           <InputGroup.Prefix>
             <Button variant="outline" size="sm">
-              <StackPlusIcon aria-hidden size={16} />
+              <StackPlusIcon aria-hidden />
               Add layers
             </Button>
           </InputGroup.Prefix>
           <InputGroup.TextArea rows={4} placeholder="Ask about this map" />
           <InputGroup.Suffix>
             <Button variant="tertiary" size="sm" isIconOnly aria-label="Link">
-              <WorldIcon aria-hidden size={16} />
+              <WorldIcon aria-hidden />
             </Button>
           </InputGroup.Suffix>
         </InputGroup>
