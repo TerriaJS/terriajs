@@ -71,19 +71,40 @@ describeIfSupported("CesiumKeyboardNavigation", function () {
     expect(container.tabIndex).toBe(0);
   });
 
-  it("takes focus when the map is pressed", function () {
-    container.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+  describe("focus", function () {
+    let canvas: HTMLCanvasElement;
 
-    expect(document.activeElement).toBe(container);
-  });
+    beforeEach(function () {
+      canvas = cesium.cesiumWidget.canvas;
+      // A synthetic pointer has no active pointer for Cesium to capture
+      spyOn(canvas, "setPointerCapture");
+    });
 
-  it("takes focus back on mousedown after Firefox clears it", function () {
-    container.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
-    container.blur();
+    it("takes focus when the map is pressed", function () {
+      canvas.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
 
-    container.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+      expect(document.activeElement).toBe(container);
+    });
 
-    expect(document.activeElement).toBe(container);
+    it("takes focus back on mousedown after Firefox clears it", function () {
+      canvas.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+      container.blur();
+
+      canvas.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+
+      expect(document.activeElement).toBe(container);
+    });
+
+    it("leaves focus on a control inside the map", function () {
+      const button = document.createElement("button");
+      container.appendChild(button);
+      button.focus();
+
+      button.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+      button.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+
+      expect(document.activeElement).toBe(button);
+    });
   });
 
   describe("pan", function () {

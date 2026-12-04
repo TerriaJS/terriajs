@@ -46,8 +46,10 @@ export default class CesiumKeyboardNavigation {
     // Cesium prevents the default on mousedown, so the map never takes focus on its own.
     // Firefox also moves focus off the map just before mousedown (the canvas isn't
     // focusable), so focus again on mousedown; pointerdown covers touch and pen.
-    const focusMap = () => {
-      if (document.activeElement !== container)
+    // Only presses on the map itself, so links and controls inside the container keep focus.
+    const canvas = cesium.cesiumWidget.canvas;
+    const focusMap = (ev: Event) => {
+      if (ev.target === canvas && document.activeElement !== container)
         container.focus({ preventScroll: true });
     };
     const onKeyDown = (ev: KeyboardEvent) => this.onKeyDown(ev);
