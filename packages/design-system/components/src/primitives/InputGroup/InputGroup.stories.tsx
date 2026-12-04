@@ -135,7 +135,7 @@ export const IconPrefix: Story = {
       <Label>Username</Label>
       <InputGroup {...args}>
         <InputGroup.Prefix>
-          <UserIcon aria-hidden size={16} />
+          <UserIcon aria-hidden />
         </InputGroup.Prefix>
         <InputGroup.Input placeholder="jane.citizen" />
       </InputGroup>
@@ -151,7 +151,7 @@ export const IconSuffix: Story = {
       <InputGroup {...args}>
         <InputGroup.Input placeholder="Address or coordinates" />
         <InputGroup.Suffix>
-          <MapPinIcon aria-hidden size={16} />
+          <MapPinIcon aria-hidden />
         </InputGroup.Suffix>
       </InputGroup>
       <Description>The map zooms to it</Description>
@@ -189,7 +189,7 @@ export const IconPrefixAndTextSuffix: Story = {
       <Label>Website</Label>
       <InputGroup {...args}>
         <InputGroup.Prefix>
-          <WorldIcon aria-hidden size={16} />
+          <WorldIcon aria-hidden />
         </InputGroup.Prefix>
         <InputGroup.Input placeholder="terria" />
         <InputGroup.Suffix>.io</InputGroup.Suffix>
@@ -209,12 +209,12 @@ export const CopyButton: Story = {
       <Label>Share link</Label>
       <InputGroup {...args}>
         <InputGroup.Prefix>
-          <LinkIcon aria-hidden size={16} />
+          <LinkIcon aria-hidden />
         </InputGroup.Prefix>
         <InputGroup.Input />
         <InputGroup.Suffix>
           <Button variant="ghost" size="sm" isIconOnly aria-label="Copy link">
-            <CopyIcon aria-hidden size={16} />
+            <CopyIcon aria-hidden />
           </Button>
         </InputGroup.Suffix>
       </InputGroup>
@@ -241,9 +241,9 @@ const PasswordStory = (args: Story["args"]): React.ReactElement => {
             }}
           >
             {isVisible ? (
-              <EyeClosedIcon aria-hidden size={16} />
+              <EyeClosedIcon aria-hidden />
             ) : (
-              <EyeIcon aria-hidden size={16} />
+              <EyeIcon aria-hidden />
             )}
           </Button>
         </InputGroup.Suffix>
@@ -264,7 +264,7 @@ export const Loading: Story = {
       <Label>Search layers</Label>
       <InputGroup {...args}>
         <InputGroup.Prefix>
-          <SearchIcon aria-hidden size={16} />
+          <SearchIcon aria-hidden />
         </InputGroup.Prefix>
         <InputGroup.Input />
         <InputGroup.Suffix>
@@ -281,7 +281,7 @@ export const KeyboardShortcut: Story = {
     <TextField fullWidth aria-label="Search the catalogue">
       <InputGroup {...args}>
         <InputGroup.Prefix>
-          <SearchIcon aria-hidden size={16} />
+          <SearchIcon aria-hidden />
         </InputGroup.Prefix>
         <InputGroup.Input placeholder="Search the catalogue" />
         <InputGroup.Suffix>
@@ -327,7 +327,7 @@ const FeedbackStory = (args: Story["args"]): React.ReactElement => {
       <Label>Feedback</Label>
       <InputGroup {...args}>
         <InputGroup.Prefix>
-          <UserIcon aria-hidden size={16} />
+          <UserIcon aria-hidden />
         </InputGroup.Prefix>
         <InputGroup.TextArea
           rows={4}
@@ -355,7 +355,7 @@ export const TextAreaWithButton: Story = {
         <InputGroup.TextArea rows={3} placeholder="Describe this scene" />
         <InputGroup.Suffix>
           <Button variant="ghost" size="sm" isIconOnly aria-label="Copy">
-            <CopyIcon aria-hidden size={16} />
+            <CopyIcon aria-hidden />
           </Button>
         </InputGroup.Suffix>
       </InputGroup>
@@ -385,7 +385,7 @@ const ComposerStory = (args: Story["args"]): React.ReactElement => {
       <InputGroup {...args}>
         <InputGroup.Prefix>
           <Button variant="outline" size="sm">
-            <StackPlusIcon aria-hidden size={16} />
+            <StackPlusIcon aria-hidden />
             Add layers
           </Button>
         </InputGroup.Prefix>
@@ -393,18 +393,18 @@ const ComposerStory = (args: Story["args"]): React.ReactElement => {
         <InputGroup.Suffix>
           <Tooltip content="Upload a file">
             <Button variant="tertiary" size="sm" isIconOnly aria-label="Upload">
-              <FileUploadIcon aria-hidden size={16} />
+              <FileUploadIcon aria-hidden />
             </Button>
           </Tooltip>
           <Tooltip content="Add a link">
             <Button variant="tertiary" size="sm" isIconOnly aria-label="Link">
-              <LinkIcon aria-hidden size={16} />
+              <LinkIcon aria-hidden />
             </Button>
           </Tooltip>
           <span className="tds-row tds-ms-auto">
             <Tooltip content="Suggest a prompt">
               <Button variant="ghost" size="sm" isIconOnly aria-label="Suggest">
-                <SparklesIcon aria-hidden size={16} />
+                <SparklesIcon aria-hidden />
               </Button>
             </Tooltip>
             <Tooltip content="Send">
@@ -417,7 +417,7 @@ const ComposerStory = (args: Story["args"]): React.ReactElement => {
                 pendingLabel="Sending"
                 onPress={send}
               >
-                <ChevronUpIcon aria-hidden size={16} />
+                <ChevronUpIcon aria-hidden />
               </Button>
             </Tooltip>
           </span>
