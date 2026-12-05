@@ -11,6 +11,7 @@
   - The ground transparency is no longer tied to the basemap: switching basemaps keeps it, and a base map's `opacity` no longer makes the globe translucent. Basemaps are now always drawn solid, in 2D as well as 3D, and a base map's `disableOpacityControl` no longer hides the slider. Share links and stories that saved a basemap opacity with the old slider now show the basemap solid, and the ground solid in 3D.
   - Underground features are now hidden by terrain by default. `Terria.depthTestAgainstTerrainEnabled` defaults to `true` (was `false`). Share links and stories that saved the setting keep it.
 
+- Fixed the file upload Browse button becoming unresponsive when a local file type has a long description (for example assimp): the invisible file input is now anchored to its own form, and long data-type descriptions now wrap inside the panel instead of widening it. [#7578](https://github.com/TerriaJS/terriajs/issues/7578)
 - Migrate to pnpm
 - Location errors from the My Location button (blocked, unavailable, timed out, unsupported) now show as non-blocking toasts with a clearer title and message, instead of a modal. A toast's "See details" link now only shows when the full error has more to show than the toast does.
 - Fixed an unhandled promise rejection when a canvas-drawn imagery tile (for example a Protomaps tile below its minimum zoom) fails in 2D. `ImageryProviderLeafletGridLayer` now reports the failure to Leaflet as a tile error.
