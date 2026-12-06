@@ -62,6 +62,8 @@
   }
 
   [data-tds="breadcrumbs-separator"] {
+    --terria-ds-icon-size: var(--terria-ds-dimensions-icon-size-xs);
+
     display: inline-flex;
     color: var(--terria-ds-text-muted);
 

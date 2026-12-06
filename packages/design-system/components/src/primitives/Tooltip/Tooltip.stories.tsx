@@ -40,7 +40,7 @@ export const CustomTrigger: Story = {
     content: "Data from the 2021 census",
     children: (
       <TooltipTrigger aria-label="About this layer">
-        <InfoCircleIcon size={16} />
+        <InfoCircleIcon size="sm" />
       </TooltipTrigger>
     )
   }
@@ -100,7 +100,7 @@ export const Placements: Story = {
             isIconOnly
             aria-label={placement}
           >
-            <InfoCircleIcon size={16} />
+            <InfoCircleIcon size="sm" />
           </Button>
         </Tooltip>
       ))}

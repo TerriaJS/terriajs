@@ -158,12 +158,8 @@
         var(--_input-group-divider);
     }
 
-    /* An icon comes out at the field's icon size, whatever size it's given */
-    & > svg {
-      flex-shrink: 0;
-      inline-size: var(--terria-ds-dimensions-icon-size-sm);
-      block-size: var(--terria-ds-dimensions-icon-size-sm);
-    }
+    /* Its icons at the field's icon size */
+    --terria-ds-icon-size: var(--terria-ds-dimensions-icon-size-sm);
   }
 
   /* Beside a text area, the prefix and suffix line up with its first line:

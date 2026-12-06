@@ -203,6 +203,8 @@
   }
 
   [data-tds="tabs-tab"] {
+    --terria-ds-icon-size: var(--terria-ds-dimensions-icon-size-sm);
+
     position: relative;
 
     display: flex;

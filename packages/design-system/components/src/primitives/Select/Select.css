@@ -58,10 +58,10 @@
     padding-inline-start: var(--terria-ds-space-md);
     color: var(--terria-ds-field-placeholder);
 
+    --terria-ds-icon-size: var(--terria-ds-dimensions-icon-size-sm);
+
     /* The icon turns, not the padded span, so it spins around its own centre */
     & > svg {
-      inline-size: var(--terria-ds-dimensions-icon-size-sm);
-      block-size: var(--terria-ds-dimensions-icon-size-sm);
       transition: rotate var(--terria-ds-duration-150)
         var(--terria-ds-ease-in-out);
 
@@ -90,6 +90,9 @@
     block-size: var(--terria-ds-dimensions-icon-size-md);
     border-radius: var(--terria-ds-radius-full);
     color: var(--terria-ds-field-placeholder);
+
+    /* A 14px cross in its 20px circle */
+    --terria-ds-icon-size: var(--terria-ds-dimensions-spacing-3-5);
     cursor: pointer;
     transition:
       opacity var(--terria-ds-duration-150) var(--terria-ds-ease-smooth),

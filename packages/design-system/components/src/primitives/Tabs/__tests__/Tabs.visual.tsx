@@ -10,9 +10,9 @@ import { hover, snap } from "../../../visual";
 import { Tabs, type TabsProps } from "..";
 
 const TABS = [
-  { id: "layers", label: "Layers", icon: <StackFrontIcon size={16} /> },
-  { id: "legend", label: "Legend", icon: <Category2Icon size={16} /> },
-  { id: "share", label: "Share", icon: <ShareIcon size={16} /> }
+  { id: "layers", label: "Layers", icon: <StackFrontIcon /> },
+  { id: "legend", label: "Legend", icon: <Category2Icon /> },
+  { id: "share", label: "Share", icon: <ShareIcon /> }
 ] as const;
 
 type Options = TabsProps & { icons?: boolean; separators?: boolean };

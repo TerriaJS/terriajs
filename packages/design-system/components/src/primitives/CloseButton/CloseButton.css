@@ -24,9 +24,9 @@
       transition: none;
     }
 
+    --terria-ds-icon-size: var(--terria-ds-dimensions-icon-size-sm);
+
     & > svg {
-      inline-size: var(--terria-ds-dimensions-icon-size-sm);
-      block-size: var(--terria-ds-dimensions-icon-size-sm);
       pointer-events: none;
     }
 

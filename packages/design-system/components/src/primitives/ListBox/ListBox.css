@@ -17,6 +17,8 @@
   }
 
   [data-tds="list-box-item"] {
+    --terria-ds-icon-size: var(--terria-ds-dimensions-icon-size-sm);
+
     --_list-box-item-fg: var(--terria-ds-text-foreground);
 
     position: relative;

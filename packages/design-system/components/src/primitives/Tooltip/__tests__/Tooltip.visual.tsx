@@ -112,7 +112,7 @@ describe("Tooltip.Trigger", () => {
     <div className="tooltip-visual-stage">
       <Tooltip content="Data from the 2021 census" delay={0}>
         <TooltipTrigger aria-label="About this layer">
-          <InfoCircleIcon size={16} />
+          <InfoCircleIcon size="sm" />
         </TooltipTrigger>
       </Tooltip>
     </div>

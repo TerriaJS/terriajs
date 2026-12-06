@@ -63,11 +63,7 @@
       transition: none;
     }
 
-    & > svg {
-      flex-shrink: 0;
-      inline-size: var(--terria-ds-dimensions-icon-size-sm);
-      block-size: var(--terria-ds-dimensions-icon-size-sm);
-    }
+    --terria-ds-icon-size: var(--terria-ds-dimensions-icon-size-sm);
 
     &:not([aria-expanded="true"]):is([data-hovered], [data-focus-visible]) {
       background-color: var(--terria-ds-neutral);

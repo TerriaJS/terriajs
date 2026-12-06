@@ -372,7 +372,7 @@ export const EmptyState: Story = {
           <Table.Body
             renderEmptyState={() => (
               <div className="table-stories-empty">
-                <SearchIcon aria-hidden size={20} />
+                <SearchIcon aria-hidden size="md" />
                 <div className="table-stories-lines">
                   <span className="table-stories-empty-title">
                     No datasets found

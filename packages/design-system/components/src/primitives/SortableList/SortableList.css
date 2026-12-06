@@ -47,9 +47,9 @@
 
     /* The grip is muted; a handle of your own, such as a title, keeps the
        text's colour */
+    --terria-ds-icon-size: var(--terria-ds-dimensions-icon-size-sm);
+
     & > svg {
-      inline-size: var(--terria-ds-dimensions-icon-size-sm);
-      block-size: var(--terria-ds-dimensions-icon-size-sm);
       color: var(--terria-ds-text-muted);
     }
 

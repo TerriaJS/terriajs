@@ -133,7 +133,7 @@ export const PlusMinusIndicator: Story = {
               {title}
               <Accordion.Indicator isStatic>
                 {({ isExpanded }) =>
-                  isExpanded ? <MinusIcon size={16} /> : <PlusIcon size={16} />
+                  isExpanded ? <MinusIcon /> : <PlusIcon />
                 }
               </Accordion.Indicator>
             </Accordion.Trigger>

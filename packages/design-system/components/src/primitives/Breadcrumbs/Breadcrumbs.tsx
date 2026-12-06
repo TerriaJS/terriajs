@@ -81,7 +81,7 @@ const BreadcrumbsItem = forwardRef<HTMLLIElement, BreadcrumbsItemProps>(
             </AriaLink>
             {!isCurrent && (
               <span aria-hidden data-tds="breadcrumbs-separator">
-                {separator ?? <ChevronRightIcon size={12} />}
+                {separator ?? <ChevronRightIcon />}
               </span>
             )}
           </>

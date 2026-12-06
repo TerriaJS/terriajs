@@ -78,7 +78,7 @@ const AddDataStory = (args: Story["args"]): React.ReactElement => {
         args?.onDrop?.(event);
       }}
     >
-      <FileUploadIcon aria-hidden size={24} />
+      <FileUploadIcon aria-hidden />
       <DropZone.Label>
         {names.length > 0
           ? `Dropped: ${names.join(", ")}`

@@ -141,7 +141,7 @@ describe("ListBox", () => {
     const screen = await render(
       <ListBox aria-label="Layer actions" onAction={() => undefined}>
         <ListBox.Item textValue="Zoom to layer">
-          <MapIcon aria-hidden size={20} />
+          <MapIcon aria-hidden />
           <div>
             <div>
               <Label>Zoom to layer</Label>
@@ -150,7 +150,7 @@ describe("ListBox", () => {
           </div>
         </ListBox.Item>
         <ListBox.Item textValue="Show as satellite">
-          <WorldIcon aria-hidden size={20} />
+          <WorldIcon aria-hidden />
           <div>
             <div>
               <Label>Show as satellite</Label>
@@ -159,7 +159,7 @@ describe("ListBox", () => {
           </div>
         </ListBox.Item>
         <ListBox.Item textValue="Remove layer" variant="danger">
-          <TrashIcon aria-hidden size={20} />
+          <TrashIcon aria-hidden />
           <div>
             <div>
               <Label>Remove layer</Label>

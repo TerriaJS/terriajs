@@ -37,7 +37,7 @@ const mapSettings = ({
   <div className="popover-visual-stage">
     <Popover>
       <Button isIconOnly aria-label="Map settings">
-        <AdjustmentsHorizontalIcon size={20} />
+        <AdjustmentsHorizontalIcon />
       </Button>
       <Popover.Content placement={placement}>
         <Popover.Dialog>
@@ -111,7 +111,7 @@ describe("Popover.Trigger", () => {
   const trigger = (
     <Popover>
       <Popover.Trigger aria-label="Layer info">
-        <InfoCircleIcon size={20} />
+        <InfoCircleIcon size="md" />
       </Popover.Trigger>
       <Popover.Content>
         <Popover.Dialog>
@@ -138,7 +138,7 @@ describe("Popover.Trigger", () => {
     await render(
       <Popover>
         <Popover.Trigger aria-label="Layer info" aria-disabled="true">
-          <InfoCircleIcon size={20} />
+          <InfoCircleIcon size="md" />
         </Popover.Trigger>
         <Popover.Content>
           <Popover.Dialog>Data from the 2021 census.</Popover.Dialog>

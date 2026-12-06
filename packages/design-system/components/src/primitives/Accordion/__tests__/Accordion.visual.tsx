@@ -51,7 +51,7 @@ const items = ({ icons, plusMinus, ...props }: Options): React.ReactElement => (
             {plusMinus ? (
               <Accordion.Indicator isStatic>
                 {({ isExpanded }) =>
-                  isExpanded ? <MinusIcon size={16} /> : <PlusIcon size={16} />
+                  isExpanded ? <MinusIcon /> : <PlusIcon />
                 }
               </Accordion.Indicator>
             ) : (

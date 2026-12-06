@@ -65,7 +65,7 @@ const NumberFieldDecrementButton = forwardRef<
       slot="decrement"
       data-tds="number-field-button"
     >
-      {children ?? <MinusIcon aria-hidden size={16} />}
+      {children ?? <MinusIcon aria-hidden />}
     </AriaButton>
   );
 });
@@ -84,7 +84,7 @@ const NumberFieldIncrementButton = forwardRef<
       slot="increment"
       data-tds="number-field-button"
     >
-      {children ?? <PlusIcon aria-hidden size={16} />}
+      {children ?? <PlusIcon aria-hidden />}
     </AriaButton>
   );
 });

@@ -68,9 +68,9 @@ const rows = (
           </CheckboxPrimitive>
         )}
         {node.children ? (
-          <StackFrontIcon aria-hidden size={16} />
+          <StackFrontIcon aria-hidden />
         ) : (
-          <MapIcon aria-hidden size={16} />
+          <MapIcon aria-hidden />
         )}
         <Tree.ItemLabel>{node.name}</Tree.ItemLabel>
         {options.actions &&

@@ -154,9 +154,9 @@ const rows = (
         {options.checkboxes && selectBox(node.name)}
         {options.icons &&
           (node.children ? (
-            <StackFrontIcon aria-hidden size={16} />
+            <StackFrontIcon aria-hidden />
           ) : (
-            <MapIcon aria-hidden size={16} />
+            <MapIcon aria-hidden />
           ))}
         <Tree.ItemLabel>{node.name}</Tree.ItemLabel>
         {options.actions && rowActions(node)}
@@ -473,9 +473,9 @@ export const DragAndDrop: Story = {
               <Tree.ItemContent>
                 <Tree.Indicator />
                 {item.value.children ? (
-                  <StackFrontIcon aria-hidden size={16} />
+                  <StackFrontIcon aria-hidden />
                 ) : (
-                  <MapIcon aria-hidden size={16} />
+                  <MapIcon aria-hidden />
                 )}
                 <Tree.ItemLabel>{item.value.name}</Tree.ItemLabel>
                 <Tree.DragHandle />
@@ -525,9 +525,9 @@ export const DragAndDropLimits: Story = {
               <Tree.ItemContent>
                 <Tree.Indicator />
                 {item.value.children ? (
-                  <StackFrontIcon aria-hidden size={16} />
+                  <StackFrontIcon aria-hidden />
                 ) : (
-                  <MapIcon aria-hidden size={16} />
+                  <MapIcon aria-hidden />
                 )}
                 <Tree.ItemLabel>{item.value.name}</Tree.ItemLabel>
                 <Tree.DragHandle />
@@ -593,7 +593,7 @@ export const LazyChildren: Story = {
           >
             <Tree.ItemContent>
               <Tree.Indicator />
-              <StackFrontIcon aria-hidden size={16} />
+              <StackFrontIcon aria-hidden />
               <Tree.ItemLabel>{group.name}</Tree.ItemLabel>
             </Tree.ItemContent>
             {loading.has(group.id) && <Tree.LoadMoreItem isLoading />}
@@ -675,9 +675,9 @@ export const Virtualized: Story = {
                   <Tree.ItemContent>
                     <Tree.Indicator />
                     {node.children ? (
-                      <StackFrontIcon aria-hidden size={16} />
+                      <StackFrontIcon aria-hidden />
                     ) : (
-                      <MapIcon aria-hidden size={16} />
+                      <MapIcon aria-hidden />
                     )}
                     <Tree.ItemLabel>{node.name}</Tree.ItemLabel>
                   </Tree.ItemContent>

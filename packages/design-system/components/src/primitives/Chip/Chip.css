@@ -13,7 +13,7 @@
     --_chip-padding: var(--terria-ds-dimensions-spacing-2);
     --_chip-font-size: var(--terria-ds-text-size-caption);
     --_chip-line-height: var(--terria-ds-line-height-caption);
-    --_chip-icon: var(--terria-ds-dimensions-icon-size-xs);
+    --terria-ds-icon-size: var(--terria-ds-dimensions-icon-size-xs);
 
     display: inline-flex;
     flex-shrink: 0;
@@ -35,12 +35,6 @@
        capitals at body and heading sizes. A vertical-align length rather than
        a translate: flex rows ignore it and centre the chip themselves */
     vertical-align: 0.1em;
-
-    & > svg {
-      flex-shrink: 0;
-      inline-size: var(--_chip-icon);
-      block-size: var(--_chip-icon);
-    }
   }
 
   /* Sizes */
@@ -54,7 +48,7 @@
     --_chip-padding: var(--terria-ds-dimensions-spacing-3);
     --_chip-font-size: var(--terria-ds-text-size-body);
     --_chip-line-height: var(--terria-ds-line-height-body);
-    --_chip-icon: var(--terria-ds-dimensions-spacing-3-5);
+    --terria-ds-icon-size: var(--terria-ds-dimensions-spacing-3-5);
   }
 
   /* Primary: the colour's solid fill */

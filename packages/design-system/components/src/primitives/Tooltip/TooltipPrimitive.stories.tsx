@@ -59,7 +59,7 @@ export const CustomTrigger: Story = {
   render: (args) => (
     <TooltipPrimitive {...args}>
       <TooltipPrimitive.Trigger aria-label="About this layer">
-        <InfoCircleIcon size={16} />
+        <InfoCircleIcon size="sm" />
       </TooltipPrimitive.Trigger>
       <TooltipPrimitive.Content showArrow>
         <TooltipPrimitive.Arrow />

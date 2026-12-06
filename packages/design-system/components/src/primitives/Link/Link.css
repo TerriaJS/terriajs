@@ -51,9 +51,6 @@
     flex-shrink: 0;
     padding-block-start: 0.15em;
 
-    & > svg {
-      inline-size: 0.7em;
-      block-size: 0.7em;
-    }
+    --terria-ds-icon-size: 0.7em;
   }
 }

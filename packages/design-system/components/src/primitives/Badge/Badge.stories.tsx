@@ -45,7 +45,7 @@ export const Default: Story = {
   render: (args) => (
     <Badge.Anchor>
       <Button variant="tertiary" isIconOnly aria-label="Layers">
-        <StackFrontIcon size={16} />
+        <StackFrontIcon />
       </Button>
       <Badge {...args} />
     </Badge.Anchor>

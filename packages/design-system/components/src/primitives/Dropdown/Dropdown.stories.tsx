@@ -62,21 +62,21 @@ export const Default: Story = {
           <Dropdown.Section>
             <Header>Actions</Header>
             <Dropdown.Item id="new" textValue="New file">
-              <SquarePlusIcon aria-hidden size={16} />
+              <SquarePlusIcon aria-hidden />
               <div className="dropdown-stories-text">
                 <Label>New file</Label>
                 <Description>Create a new file</Description>
               </div>
             </Dropdown.Item>
             <Dropdown.Item id="copy" textValue="Copy link">
-              <CopyIcon aria-hidden size={16} />
+              <CopyIcon aria-hidden />
               <div className="dropdown-stories-text">
                 <Label>Copy link</Label>
                 <Description>Copy the file link</Description>
               </div>
             </Dropdown.Item>
             <Dropdown.Item id="edit" textValue="Edit file">
-              <EditIcon aria-hidden size={16} />
+              <EditIcon aria-hidden />
               <div className="dropdown-stories-text">
                 <Label>Edit file</Label>
                 <Description>Make changes</Description>
@@ -87,7 +87,7 @@ export const Default: Story = {
           <Dropdown.Section>
             <Header>Danger zone</Header>
             <Dropdown.Item id="delete" textValue="Delete file" variant="danger">
-              <TrashIcon aria-hidden size={16} />
+              <TrashIcon aria-hidden />
               <div className="dropdown-stories-text">
                 <Label>Delete file</Label>
                 <Description>Move to trash</Description>
@@ -181,9 +181,7 @@ export const CustomIndicator: Story = {
       initial={["roads"]}
       indicator={
         <Dropdown.ItemIndicator>
-          {({ isSelected }) =>
-            isSelected ? <EyeIcon size={16} /> : <EyeClosedIcon size={16} />
-          }
+          {({ isSelected }) => (isSelected ? <EyeIcon /> : <EyeClosedIcon />)}
         </Dropdown.ItemIndicator>
       }
     />
@@ -301,7 +299,7 @@ export const WithShortcuts: Story = {
       <Dropdown.Popover>
         <Dropdown.Menu onAction={fn()}>
           <Dropdown.Item id="new" textValue="New file">
-            <SquarePlusIcon aria-hidden size={16} />
+            <SquarePlusIcon aria-hidden />
             New file
             <Kbd variant="light">
               <Kbd.Abbr keyValue="command" />
@@ -309,7 +307,7 @@ export const WithShortcuts: Story = {
             </Kbd>
           </Dropdown.Item>
           <Dropdown.Item id="copy" textValue="Copy link">
-            <CopyIcon aria-hidden size={16} />
+            <CopyIcon aria-hidden />
             Copy link
             <Kbd variant="light">
               <Kbd.Abbr keyValue="command" />
@@ -318,7 +316,7 @@ export const WithShortcuts: Story = {
           </Dropdown.Item>
           <Separator />
           <Dropdown.Item id="delete" textValue="Delete file" variant="danger">
-            <TrashIcon aria-hidden size={16} />
+            <TrashIcon aria-hidden />
             Delete file
             <Kbd variant="light">
               <Kbd.Abbr keyValue="command" />
@@ -340,12 +338,12 @@ export const Submenu: Story = {
       <Dropdown.Popover>
         <Dropdown.Menu onAction={fn()}>
           <Dropdown.Item id="copy" textValue="Copy link">
-            <LinkIcon aria-hidden size={16} />
+            <LinkIcon aria-hidden />
             Copy link
           </Dropdown.Item>
           <Dropdown.SubmenuTrigger>
             <Dropdown.Item id="other" textValue="Share to">
-              <ShareIcon aria-hidden size={16} />
+              <ShareIcon aria-hidden />
               Share to
               <Dropdown.SubmenuIndicator />
             </Dropdown.Item>
@@ -374,7 +372,7 @@ export const CustomSubmenuIndicator: Story = {
             <Dropdown.Item id="data" textValue="Data">
               Data
               <Dropdown.SubmenuIndicator>
-                <CircleChevronRightIcon size={16} />
+                <CircleChevronRightIcon />
               </Dropdown.SubmenuIndicator>
             </Dropdown.Item>
             <Dropdown.Popover>
@@ -468,7 +466,7 @@ export const IconTrigger: Story = {
   render: (args) => (
     <Dropdown {...args}>
       <Button variant="ghost" isIconOnly aria-label="More actions">
-        <DotsIcon size={16} />
+        <DotsIcon />
       </Button>
       <Dropdown.Popover placement="bottom end">
         <Dropdown.Menu onAction={fn()}>
