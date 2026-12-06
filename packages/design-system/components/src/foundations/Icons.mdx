@@ -20,8 +20,9 @@ icon page, and `@terria/design-system-icons` is built from there in two forms:
   with `SpriteIcon` or by any `<use>` in HTML.
 
 Either way, each icon is drawn on a 24px grid, fills with `currentColor` so it
-takes the colour of the text around it, and is 24px unless you give it a
-`size`.
+takes the colour of the text around it, and is as big as the component
+around it says, or 24px. Load `@terria/design-system/icon.css` with the other
+stylesheets: it sizes icons.
 
 An icon is decorative by default and hidden from assistive technology. When an
 icon stands on its own, with no text that says what it does, give it an
@@ -43,8 +44,9 @@ many times. The sprite has to be served from the same origin as the page.
 
 ## Sizes
 
-Size icons with the icon size tokens, so they keep in step with the text and
-controls they sit in.
+Components size the icons in them: each sets `--terria-ds-icon-size` to an
+icon size token, for all its icons or for each of its slots. Give an icon a
+`size` only where it needs its own.
 
 <Story of={IconsStories.Sizes} />
 
