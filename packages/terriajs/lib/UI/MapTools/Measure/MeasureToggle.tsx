@@ -34,7 +34,7 @@ const MeasureToggle = observer(
         }
         className={clsx("tjs-measure-toggle", className)}
       >
-        <RulerMeasureIcon size={16} aria-hidden />
+        <RulerMeasureIcon aria-hidden />
       </ToggleButton>
     );
   }

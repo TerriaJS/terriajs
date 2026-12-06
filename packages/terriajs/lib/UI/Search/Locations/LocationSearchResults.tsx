@@ -113,7 +113,7 @@ const LocationSearchResults = observer(
                 className="tjs-location-search-results__group tds-body-xs tds-row tds-flex-gap-xs tds-items-center"
                 data-collapsed={isCollapsed || undefined}
               >
-                <ChevronDownIcon size={12} aria-hidden />
+                <ChevronDownIcon aria-hidden />
                 <span>
                   {section.isSearching || section.awaitsSearch
                     ? section.name

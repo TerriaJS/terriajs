@@ -29,7 +29,7 @@ const DisplaySettingsButton = observer(
         variant="secondary"
         className={clsx("tjs-display-settings-button", className)}
       >
-        <AdjustmentsHorizontalIcon size={16} aria-hidden />
+        <AdjustmentsHorizontalIcon aria-hidden />
         {t(($) => $.settingPanel.displaySettings)}
       </Button>
     );

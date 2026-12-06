@@ -39,7 +39,7 @@ const CompareToggle = observer(
         onChange={(isComparing) => setSplitterShown(terria, isComparing)}
         className={clsx("tjs-compare-toggle", className)}
       >
-        <SplitIcon size={16} aria-hidden />
+        <SplitIcon aria-hidden />
       </ToggleButton>
     );
   }

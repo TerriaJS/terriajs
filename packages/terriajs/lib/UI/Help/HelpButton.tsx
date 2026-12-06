@@ -29,7 +29,7 @@ const HelpButton = observer(
         variant="secondary"
         className={clsx("tjs-help-button", className)}
       >
-        <HelpCircleIcon size={16} aria-hidden />
+        <HelpCircleIcon aria-hidden />
         {t(($) => $.helpPanel.btnText)}
       </Button>
     );
