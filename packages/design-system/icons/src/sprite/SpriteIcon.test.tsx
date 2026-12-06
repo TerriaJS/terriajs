@@ -26,7 +26,7 @@ describe("SpriteIcon", () => {
     const screen = await render(
       <>
         <SpriteIcon name="map" data-testid="default" />
-        <SpriteIcon name="map" size={16} data-testid="small" />
+        <SpriteIcon name="map" size="sm" data-testid="small" />
       </>
     );
 
@@ -34,8 +34,17 @@ describe("SpriteIcon", () => {
     expect(icon.getAttribute("width")).toBe("24");
     expect(icon.getAttribute("height")).toBe("24");
     expect(icon.getAttribute("viewBox")).toBe("0 0 24 24");
-    expect(screen.getByTestId("small").element().getAttribute("width")).toBe(
-      "16"
+    const small = screen.getByTestId("small").element() as SVGSVGElement;
+    expect(small.style.getPropertyValue("--terria-ds-icon-size")).toBe(
+      "var(--terria-ds-dimensions-icon-size-sm)"
+    );
+  });
+
+  it("is marked as an icon, for the design system's CSS to size it", async () => {
+    const screen = await render(<SpriteIcon name="map" data-testid="icon" />);
+
+    expect(screen.getByTestId("icon").element().getAttribute("data-tds")).toBe(
+      "icon"
     );
   });
 

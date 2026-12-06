@@ -25,12 +25,34 @@ describe("a generated icon", () => {
     expect(path && getComputedStyle(path).fill).toBe("rgb(255, 0, 0)");
   });
 
-  it("takes another size", async () => {
-    const screen = await render(<MapIcon size={16} data-testid="icon" />);
+  it("is marked as an icon, for the design system's CSS to size it", async () => {
+    const screen = await render(<MapIcon data-testid="icon" />);
 
-    const svg = screen.getByTestId("icon").element();
-    expect(svg.getAttribute("width")).toBe("16");
-    expect(svg.getAttribute("height")).toBe("16");
+    const svg = screen.getByTestId("icon").element() as SVGSVGElement;
+    expect(svg.getAttribute("data-tds")).toBe("icon");
+    // Sized by the component it's in, or the page's default
+    expect(svg.style.getPropertyValue("--terria-ds-icon-size")).toBe("");
+  });
+
+  it("takes one of the design system's icon sizes", async () => {
+    const screen = await render(<MapIcon size="sm" data-testid="icon" />);
+
+    const svg = screen.getByTestId("icon").element() as SVGSVGElement;
+    expect(svg.style.getPropertyValue("--terria-ds-icon-size")).toBe(
+      "var(--terria-ds-dimensions-icon-size-sm)"
+    );
+  });
+
+  it("keeps a style it's given, with its size", async () => {
+    const screen = await render(
+      <MapIcon size="xs" style={{ opacity: 0.5 }} data-testid="icon" />
+    );
+
+    const svg = screen.getByTestId("icon").element() as SVGSVGElement;
+    expect(svg.style.opacity).toBe("0.5");
+    expect(svg.style.getPropertyValue("--terria-ds-icon-size")).toBe(
+      "var(--terria-ds-dimensions-icon-size-xs)"
+    );
   });
 
   it("is hidden from assistive technology unless it's labelled", async () => {

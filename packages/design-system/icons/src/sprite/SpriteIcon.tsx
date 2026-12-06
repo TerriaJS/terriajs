@@ -1,5 +1,6 @@
 import { createContext, forwardRef, useContext, type ReactNode } from "react";
 import type { IconProps } from "../IconProps";
+import { iconStyle } from "../iconSize";
 import type { IconName } from "./names";
 
 // Where the app serves sprite.svg. Without a provider, icons draw from a
@@ -19,11 +20,12 @@ const IconSpriteProvider = ({
   </SpriteHrefContext.Provider>
 );
 
-// An icon drawn from the sprite: like the icon components, 24px unless given
-// a size, hidden from assistive technology unless it has a label, and then
-// an image with it
+// An icon drawn from the sprite: like the icon components, sized by the
+// design system's CSS (by the component around it, or a size it's given, or
+// 24px), hidden from assistive technology unless it has a label, and then an
+// image with it
 const SpriteIcon = forwardRef<SVGSVGElement, IconProps & { name: IconName }>(
-  ({ name, size = 24, ...props }, ref) => {
+  ({ name, size, style, ...props }, ref) => {
     const href = useContext(SpriteHrefContext);
     const isLabelled =
       props["aria-label"] !== undefined ||
@@ -32,8 +34,10 @@ const SpriteIcon = forwardRef<SVGSVGElement, IconProps & { name: IconName }>(
       <svg
         ref={ref}
         xmlns="http://www.w3.org/2000/svg"
-        width={size}
-        height={size}
+        data-tds="icon"
+        width="24"
+        height="24"
+        style={iconStyle(size, style)}
         viewBox="0 0 24 24"
         aria-hidden={isLabelled ? undefined : true}
         role={isLabelled ? "img" : undefined}
