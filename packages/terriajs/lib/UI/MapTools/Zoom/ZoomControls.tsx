@@ -41,7 +41,7 @@ const ZoomControls = observer(
           aria-label={t(($) => $.zoomControl.zoomIn)}
           onPress={() => zoomIn(terria)}
         >
-          <PlusIcon size={16} aria-hidden />
+          <PlusIcon aria-hidden />
         </Button>
         <ButtonGroup.Separator />
         <Button
@@ -49,7 +49,7 @@ const ZoomControls = observer(
           aria-label={t(($) => $.zoomControl.zoomReset)}
           onPress={() => resetView(terria)}
         >
-          <WorldMapIcon size={16} aria-hidden />
+          <WorldMapIcon aria-hidden />
         </Button>
         <ButtonGroup.Separator />
         <Button
@@ -57,7 +57,7 @@ const ZoomControls = observer(
           aria-label={t(($) => $.zoomControl.zoomOut)}
           onPress={() => zoomOut(terria)}
         >
-          <MinusIcon size={16} aria-hidden />
+          <MinusIcon aria-hidden />
         </Button>
       </ButtonGroup>
     );

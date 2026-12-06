@@ -29,7 +29,7 @@ const ShareButton = observer(
         variant="secondary"
         className={clsx("tjs-share-button", className)}
       >
-        <Share3Icon size={16} aria-hidden />
+        <Share3Icon aria-hidden />
         {t(($) => $.share.btnMapShareText)}
       </Button>
     );

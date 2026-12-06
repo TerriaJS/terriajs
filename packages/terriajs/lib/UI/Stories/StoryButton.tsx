@@ -32,7 +32,7 @@ const StoryButton = observer(
         variant="secondary"
         className={clsx("tjs-story-button", className)}
       >
-        <PhotoVideoIcon size={16} aria-hidden />
+        <PhotoVideoIcon aria-hidden />
         {t(($) => $.story.story)}
       </Button>
     );

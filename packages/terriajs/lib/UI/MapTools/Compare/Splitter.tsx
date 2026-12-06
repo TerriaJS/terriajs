@@ -74,7 +74,7 @@ const Splitter = observer(
           aria-valuenow={Math.round(terria.splitPosition * 100)}
           className="tjs-splitter__handle"
         >
-          <GripVerticalIcon size={16} aria-hidden />
+          <GripVerticalIcon size="sm" aria-hidden />
         </div>
       </div>
     );

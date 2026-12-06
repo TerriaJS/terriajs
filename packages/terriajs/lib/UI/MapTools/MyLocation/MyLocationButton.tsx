@@ -26,7 +26,7 @@ const MyLocationButton = ({
       onPress={() => userLocation.locate()}
       className={clsx("tjs-my-location-button", className)}
     >
-      <LocationIcon size={16} aria-hidden />
+      <LocationIcon aria-hidden />
     </Button>
   );
 };
