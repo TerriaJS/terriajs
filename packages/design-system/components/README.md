@@ -11,11 +11,14 @@ import "@terria/design-system/layers.css";
 import "@terria/design-system/reset.css"; // optional
 import "@terria/design-system/tokens.css";
 import "@terria/design-system/base.css";
+import "@terria/design-system/icon.css";
 import "@terria/design-system/typography.css";
 import "@terria/design-system/layout.css"; // optional
 ```
 
 The reset is optional: it normalises box sizing, margins, media and form controls page-wide, in the lowest layer. Leave it out where existing styles rely on the browser's defaults.
+
+`icon.css` sizes icons: components set the size of the icons in them through `--terria-ds-icon-size`, which only takes effect with it.
 
 `typography.css` styles bare headings, paragraphs and links with the foundation's type scale, and adds `tds-h1`…`tds-h6`, `tds-body`, `tds-body-sm`, `tds-body-xs`, `tds-medium` and `tds-numeric` (equal-width figures) classes for any element.
 `tds-flow` on a container spaces long-form content (8px between blocks, more above headings); set `--terria-ds-flow-space` on an element to change the space above it.

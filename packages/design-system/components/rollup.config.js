@@ -64,6 +64,7 @@ const copyFiles = () => ({
     this.addWatchFile("src/css/layers.css");
     this.addWatchFile("src/css/reset.css");
     this.addWatchFile("src/css/base.css");
+    this.addWatchFile("src/css/icon.css");
     this.addWatchFile("src/css/typography.css");
     this.addWatchFile("src/css/layout/index.css");
     this.addWatchFile("src/css/layout/flex.css");
@@ -75,6 +76,7 @@ const copyFiles = () => ({
     fs.cpSync("src/css/layers.css", "dist/layers.css", { recursive: true });
     fs.cpSync("src/css/reset.css", "dist/reset.css", { recursive: true });
     fs.cpSync("src/css/base.css", "dist/base.css", { recursive: true });
+    fs.cpSync("src/css/icon.css", "dist/icon.css", { recursive: true });
     fs.cpSync("src/css/typography.css", "dist/typography.css", {
       recursive: true
     });
