@@ -77,15 +77,10 @@
   }
 
   .icon-size-sample {
-    /* Set per sample from the story */
-    --_size: var(--terria-ds-dimensions-icon-size-md);
-
     display: block;
 
     & > svg {
       display: block;
-      inline-size: var(--_size);
-      block-size: var(--_size);
     }
   }
 }

@@ -6,7 +6,6 @@ import type { Icon } from "@terria/design-system-icons";
 import type { ReactNode } from "react";
 import { figmaDesign } from "../figma";
 import { CopyButton, TokenName, Usage } from "./docs";
-import { customProperties, token } from "./tokens";
 import "./docs.stories.css";
 import "./Icons.stories.css";
 
@@ -82,28 +81,25 @@ export const Sizes: Story = {
   render: () => (
     <div className="tds-flow">
       <div className="icon-sizes">
-        {["xs", "sm", "md", "lg"].map((size) => {
-          const name = `dimensions-icon-size-${size}`;
-          return (
-            <figure key={size} className="icon-size tds-flow">
-              <span
-                className="icon-size-sample"
-                style={customProperties({ "--_size": token(name) })}
-              >
-                <icons.MapIcon />
-              </span>
-              <figcaption>
-                <TokenName name={name} />
-              </figcaption>
-            </figure>
-          );
-        })}
+        {(["xs", "sm", "md", "lg"] as const).map((size) => (
+          <figure key={size} className="icon-size tds-flow">
+            <span className="icon-size-sample">
+              <icons.MapIcon size={size} />
+            </span>
+            <figcaption>
+              <TokenName name={`dimensions-icon-size-${size}`} />
+            </figcaption>
+          </figure>
+        ))}
       </div>
       <Usage
-        code={`.button svg {
-  inline-size: var(--terria-ds-dimensions-icon-size-sm);
-  block-size: var(--terria-ds-dimensions-icon-size-sm);
-}`}
+        code={`/* A component sets the size of the icons in it */
+.toolbar {
+  --terria-ds-icon-size: var(--terria-ds-dimensions-icon-size-sm);
+}
+
+// An icon that needs its own size
+<MapIcon size="sm" />`}
       />
     </div>
   )
@@ -114,14 +110,15 @@ export const Usages: Story = {
   tags: docsOnly,
   render: () => (
     <Usage
-      code={`import { MapIcon, SearchIcon } from "${PACKAGE}";
+      code={`import { Button } from "@terria/design-system";
+import { MapIcon, SearchIcon } from "${PACKAGE}";
 
 // Decorative, next to text that says what it means: hidden from
-// assistive technology
-<button type="button">
-  <MapIcon size={16} />
+// assistive technology. The button sizes it
+<Button>
+  <MapIcon />
   Map
-</button>
+</Button>
 
 // On its own: a label makes it an image with that name
 <SearchIcon aria-label="Search" />`}
