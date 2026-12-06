@@ -138,7 +138,7 @@ export const RichOptions: Story = {
           <ListBox.Section>
             <Header>Maps</Header>
             <ListBox.Item id="osm" textValue="OpenStreetMap">
-              <MapIcon aria-hidden size={16} />
+              <MapIcon aria-hidden />
               <div style={titleStyle}>
                 <Label>OpenStreetMap</Label>
                 <Description>Streets and places</Description>
@@ -146,7 +146,7 @@ export const RichOptions: Story = {
               <ListBox.ItemIndicator />
             </ListBox.Item>
             <ListBox.Item id="terrain" textValue="Terrain">
-              <WorldMapIcon aria-hidden size={16} />
+              <WorldMapIcon aria-hidden />
               <div style={titleStyle}>
                 <Label>Terrain</Label>
                 <Description>Elevation shaded relief</Description>
@@ -158,7 +158,7 @@ export const RichOptions: Story = {
           <ListBox.Section>
             <Header>Imagery</Header>
             <ListBox.Item id="satellite" textValue="Satellite">
-              <WorldIcon aria-hidden size={16} />
+              <WorldIcon aria-hidden />
               <div style={titleStyle}>
                 <Label>Satellite</Label>
                 <Description>Aerial imagery</Description>
@@ -205,7 +205,7 @@ export const CustomIndicator: Story = {
       <Select.Trigger>
         <Select.Value />
         <Select.Indicator>
-          <CaretUpDownIcon size={16} />
+          <CaretUpDownIcon />
         </Select.Indicator>
       </Select.Trigger>
       {stateOptions}
@@ -248,7 +248,7 @@ export const CustomValue: Story = {
             if (!map) return defaultChildren;
             return (
               <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <map.Icon aria-hidden size={16} />
+                <map.Icon aria-hidden />
                 {map.name}
               </span>
             );
@@ -260,7 +260,7 @@ export const CustomValue: Story = {
         <ListBox items={baseMaps}>
           {(map) => (
             <ListBox.Item id={map.id} textValue={map.name}>
-              <map.Icon aria-hidden size={16} />
+              <map.Icon aria-hidden />
               {map.name}
               <ListBox.ItemIndicator />
             </ListBox.Item>

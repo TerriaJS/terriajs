@@ -222,7 +222,7 @@ export const WithItemDescriptions: Story = {
       label: "Base map",
       list: maps.map(({ id, name, note, Icon }) => (
         <ListBox.Item key={id} id={id} textValue={name}>
-          <Icon aria-hidden size={16} />
+          <Icon aria-hidden />
           <div className="autocomplete-stories-option">
             <Label>{name}</Label>
             <Description>{note}</Description>

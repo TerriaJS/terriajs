@@ -119,7 +119,7 @@ const AccordionIndicator = forwardRef<HTMLSpanElement, AccordionIndicatorProps>(
       >
         {typeof children === "function"
           ? children({ isExpanded })
-          : (children ?? <ChevronDownIcon size={16} />)}
+          : (children ?? <ChevronDownIcon />)}
       </span>
     );
   }

@@ -11,7 +11,7 @@ import "../drop-zone.stories.css";
 // The stories' look: the design system leaves a drop zone's to its usage
 const addData = (props: DropZoneProps = {}): React.ReactElement => (
   <DropZone className="drop-zone-story" {...props}>
-    <FileUploadIcon aria-hidden size={24} />
+    <FileUploadIcon aria-hidden />
     <DropZone.Label>
       Drop files or a link here to add them to the map
     </DropZone.Label>

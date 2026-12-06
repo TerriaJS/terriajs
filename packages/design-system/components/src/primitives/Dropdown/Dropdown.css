@@ -31,10 +31,7 @@
     margin-inline-start: auto;
     color: var(--terria-ds-text-muted);
 
-    & > svg {
-      inline-size: var(--terria-ds-dimensions-icon-size-sm);
-      block-size: var(--terria-ds-dimensions-icon-size-sm);
-    }
+    --terria-ds-icon-size: var(--terria-ds-dimensions-icon-size-sm);
 
     /* Points the other way in right-to-left */
     &:dir(rtl) > svg {
@@ -50,9 +47,9 @@
 
     /* Titles in 20px lines, their descriptions in 14px ones */
     [data-tds="list-box-item"] {
-      --_dropdown-icon-size: var(--terria-ds-dimensions-icon-size-sm);
+      --terria-ds-icon-size: var(--terria-ds-dimensions-icon-size-sm);
       --_dropdown-icon-offset: calc(
-        (var(--terria-ds-line-height-body) - var(--_dropdown-icon-size)) / 2
+        (var(--terria-ds-line-height-body) - var(--terria-ds-icon-size)) / 2
       );
 
       line-height: var(--terria-ds-line-height-body);
@@ -61,10 +58,6 @@
          when hovered, so it's clear which item the submenu belongs to */
       &[data-open] {
         background-color: var(--terria-ds-neutral);
-      }
-
-      & > svg {
-        flex-shrink: 0;
       }
 
       /* Above a description, an icon lines up with the title, not the

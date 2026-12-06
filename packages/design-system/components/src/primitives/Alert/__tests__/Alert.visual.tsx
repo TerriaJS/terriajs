@@ -78,7 +78,7 @@ describe("Alert", () => {
     await render(
       <Alert status="accent">
         <Alert.Indicator>
-          <MapPinIcon size={16} />
+          <MapPinIcon />
         </Alert.Indicator>
         <Alert.Content>
           <Alert.Title>Location found</Alert.Title>

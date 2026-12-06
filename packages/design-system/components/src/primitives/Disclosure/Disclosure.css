@@ -27,6 +27,8 @@
   /* The plain trigger: a bare button (reset.css) the width of the heading,
      laying out an icon, title and indicator in a row, with the focus ring */
   [data-tds="disclosure-trigger"] {
+    --terria-ds-icon-size: var(--terria-ds-dimensions-icon-size-sm);
+
     display: flex;
     flex: 1;
     gap: var(--terria-ds-space-sm);
@@ -83,6 +85,7 @@
      Accordion item too */
   [data-tds="disclosure-indicator"] {
     --_disclosure-duration: var(--terria-ds-duration-250);
+    --terria-ds-icon-size: var(--terria-ds-dimensions-icon-size-sm);
 
     display: inline-flex;
     flex-shrink: 0;

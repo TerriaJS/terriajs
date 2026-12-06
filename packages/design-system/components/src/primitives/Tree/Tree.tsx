@@ -152,7 +152,7 @@ const TreeIndicator = forwardRef<HTMLButtonElement, TreeIndicatorProps>(
         )}
       >
         <span data-tds="tree-indicator-icon">
-          {children ?? <ChevronRightIcon size={16} />}
+          {children ?? <ChevronRightIcon />}
         </span>
       </AriaButton>
     );
@@ -172,7 +172,7 @@ const TreeDragHandle = forwardRef<HTMLButtonElement, TreeDragHandleProps>(
   ({ children, ...props }, ref) => {
     return (
       <AriaButton {...props} ref={ref} slot="drag" data-tds="tree-drag-handle">
-        {children ?? <GripVerticalIcon size={16} />}
+        {children ?? <GripVerticalIcon />}
       </AriaButton>
     );
   }

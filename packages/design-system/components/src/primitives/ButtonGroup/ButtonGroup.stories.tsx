@@ -83,15 +83,15 @@ export const IconToolbar: Story = {
   render: (args) => (
     <ButtonGroup {...args}>
       <Button isIconOnly aria-label="Draw a line">
-        <LineIcon size={16} />
+        <LineIcon />
       </Button>
       <ButtonGroup.Separator />
       <Button isIconOnly aria-label="Draw a polygon">
-        <PolygonIcon size={16} />
+        <PolygonIcon />
       </Button>
       <ButtonGroup.Separator />
       <Button isIconOnly aria-label="Draw a shape">
-        <ShapeIcon size={16} />
+        <ShapeIcon />
       </Button>
     </ButtonGroup>
   )
@@ -102,11 +102,11 @@ export const Vertical: Story = {
   render: (args) => (
     <ButtonGroup {...args}>
       <Button isIconOnly aria-label="Zoom in">
-        <PlusIcon size={16} />
+        <PlusIcon />
       </Button>
       <ButtonGroup.Separator />
       <Button isIconOnly aria-label="Zoom out">
-        <MinusIcon size={16} />
+        <MinusIcon />
       </Button>
     </ButtonGroup>
   )
@@ -137,12 +137,12 @@ export const WithPopover: Story = {
       <Button>Share</Button>
       <Popover>
         <Button isIconOnly aria-label="More tools">
-          <DotsIcon size={16} />
+          <DotsIcon />
         </Button>
         <Popover.Content>
           <Popover.Dialog aria-label="More tools">
             <Button size="sm">
-              <RulerMeasureIcon size={16} />
+              <RulerMeasureIcon />
               Measure
             </Button>
           </Popover.Dialog>

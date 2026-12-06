@@ -86,10 +86,7 @@
     block-size: var(--terria-ds-dimensions-icon-size-md);
     color: var(--_alert-fg);
 
-    & > svg {
-      inline-size: var(--terria-ds-dimensions-icon-size-sm);
-      block-size: var(--terria-ds-dimensions-icon-size-sm);
-    }
+    --terria-ds-icon-size: var(--terria-ds-dimensions-icon-size-sm);
   }
 
   [data-tds="alert-content"] {

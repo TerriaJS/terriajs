@@ -246,7 +246,7 @@ const AutocompleteClearButton = forwardRef<
         onClick?.(event);
       }}
     >
-      {children ?? <XIcon size={12} />}
+      {children ?? <XIcon />}
     </button>
   );
 });

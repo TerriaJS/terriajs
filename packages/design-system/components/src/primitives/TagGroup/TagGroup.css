@@ -30,6 +30,9 @@
     --_tag-line-height: var(--terria-ds-line-height-nano);
     --_tag-icon: var(--terria-ds-dimensions-spacing-3);
 
+    /* Its icons, its remove button's included, follow its size */
+    --terria-ds-icon-size: var(--_tag-icon);
+
     position: relative;
     display: inline-flex;
     gap: var(--terria-ds-space-xs);
@@ -58,9 +61,6 @@
     }
 
     & svg {
-      flex-shrink: 0;
-      inline-size: var(--_tag-icon);
-      block-size: var(--_tag-icon);
       pointer-events: none;
     }
 
@@ -142,11 +142,6 @@
         (var(--_tag-icon) - var(--terria-ds-dimensions-spacing-6)) / 2
       );
       content: "";
-    }
-
-    & > svg {
-      inline-size: 100%;
-      block-size: 100%;
     }
 
     /* A circle tinted from the tag's text, so it shows on any tag colour,

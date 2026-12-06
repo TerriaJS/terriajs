@@ -10,9 +10,9 @@ import { Tabs } from ".";
 import { figmaDesign } from "../../figma";
 
 const TABS = [
-  { id: "layers", label: "Layers", icon: <StackFrontIcon size={16} /> },
-  { id: "legend", label: "Legend", icon: <Category2Icon size={16} /> },
-  { id: "share", label: "Share", icon: <ShareIcon size={16} /> }
+  { id: "layers", label: "Layers", icon: <StackFrontIcon /> },
+  { id: "legend", label: "Legend", icon: <Category2Icon /> },
+  { id: "share", label: "Share", icon: <ShareIcon /> }
 ] as const;
 
 const meta = {

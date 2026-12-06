@@ -70,10 +70,9 @@
       justify-content: center;
     }
 
+    --terria-ds-icon-size: var(--terria-ds-dimensions-icon-size-sm);
+
     & svg:not([data-tds="button-loader"] svg) {
-      flex-shrink: 0;
-      inline-size: var(--terria-ds-dimensions-icon-size-sm);
-      block-size: var(--terria-ds-dimensions-icon-size-sm);
       pointer-events: none;
     }
 

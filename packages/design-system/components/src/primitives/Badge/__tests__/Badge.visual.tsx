@@ -51,7 +51,7 @@ describe("Badge", () => {
     await render(
       <Badge.Anchor>
         <Button variant="tertiary" isIconOnly aria-label="Layers">
-          <StackFrontIcon size={16} />
+          <StackFrontIcon />
         </Button>
         <Badge size="sm" color="danger" placement={placement}>
           5
@@ -65,7 +65,7 @@ describe("Badge", () => {
     await render(
       <Badge.Anchor>
         <Button variant="tertiary" isIconOnly aria-label="Layers">
-          <StackFrontIcon size={16} />
+          <StackFrontIcon />
         </Button>
         <Badge size="sm" color="danger" />
       </Badge.Anchor>

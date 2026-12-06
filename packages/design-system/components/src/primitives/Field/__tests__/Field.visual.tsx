@@ -33,7 +33,7 @@ describe("Field", () => {
       <TextField isRequired>
         <Label>
           Your name
-          <InfoCircleIcon aria-hidden size={12} />
+          <InfoCircleIcon aria-hidden size="xs" />
         </Label>
         <Input placeholder="John" />
       </TextField>

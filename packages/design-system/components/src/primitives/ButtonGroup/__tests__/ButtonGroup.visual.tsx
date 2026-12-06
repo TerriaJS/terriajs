@@ -86,15 +86,15 @@ describe("ButtonGroup", () => {
     await render(
       <ButtonGroup aria-label="Drawing tools" variant="secondary">
         <Button isIconOnly aria-label="Draw a line">
-          <LineIcon size={16} />
+          <LineIcon />
         </Button>
         <ButtonGroup.Separator />
         <Button isIconOnly aria-label="Draw a polygon">
-          <PolygonIcon size={16} />
+          <PolygonIcon />
         </Button>
         <ButtonGroup.Separator />
         <Button isIconOnly aria-label="Draw a shape">
-          <ShapeIcon size={16} />
+          <ShapeIcon />
         </Button>
       </ButtonGroup>
     );
@@ -107,11 +107,11 @@ describe("ButtonGroup", () => {
       await render(
         <ButtonGroup aria-label="Zoom" orientation="vertical" variant={variant}>
           <Button isIconOnly aria-label="Zoom in">
-            <PlusIcon size={16} />
+            <PlusIcon />
           </Button>
           <ButtonGroup.Separator />
           <Button isIconOnly aria-label="Zoom out">
-            <MinusIcon size={16} />
+            <MinusIcon />
           </Button>
         </ButtonGroup>
       );

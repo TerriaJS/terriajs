@@ -86,6 +86,8 @@
   }
 
   [data-tds="tree-item"] {
+    --terria-ds-icon-size: var(--terria-ds-dimensions-icon-size-sm);
+
     border-radius: var(--terria-ds-radius-lg);
     outline: none;
     -webkit-tap-highlight-color: transparent;

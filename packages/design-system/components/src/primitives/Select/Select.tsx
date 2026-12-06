@@ -175,7 +175,7 @@ const SelectClearButton = forwardRef<HTMLSpanElement, SelectClearButtonProps>(
           onClick?.(event);
         }}
       >
-        {children ?? <XIcon size={14} />}
+        {children ?? <XIcon />}
       </span>
     );
   }

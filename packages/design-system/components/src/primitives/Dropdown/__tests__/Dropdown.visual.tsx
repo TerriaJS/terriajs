@@ -63,21 +63,21 @@ const actions = (
         <Dropdown.Section>
           <Header>Actions</Header>
           <Dropdown.Item id="new" textValue="New file">
-            <SquarePlusIcon aria-hidden size={16} />
+            <SquarePlusIcon aria-hidden />
             <div className="dropdown-stories-text">
               <Label>New file</Label>
               <Description>Create a new file</Description>
             </div>
           </Dropdown.Item>
           <Dropdown.Item id="copy" textValue="Copy link">
-            <CopyIcon aria-hidden size={16} />
+            <CopyIcon aria-hidden />
             <div className="dropdown-stories-text">
               <Label>Copy link</Label>
               <Description>Copy the file link</Description>
             </div>
           </Dropdown.Item>
           <Dropdown.Item id="edit" textValue="Edit file">
-            <EditIcon aria-hidden size={16} />
+            <EditIcon aria-hidden />
             <div className="dropdown-stories-text">
               <Label>Edit file</Label>
               <Description>Make changes</Description>
@@ -88,7 +88,7 @@ const actions = (
         <Dropdown.Section>
           <Header>Danger zone</Header>
           <Dropdown.Item id="delete" textValue="Delete file" variant="danger">
-            <TrashIcon aria-hidden size={16} />
+            <TrashIcon aria-hidden />
             <div className="dropdown-stories-text">
               <Label>Delete file</Label>
               <Description>Move to trash</Description>
@@ -142,12 +142,12 @@ const share = (indicator?: ReactNode): React.ReactElement => (
     <Dropdown.Popover>
       <Dropdown.Menu>
         <Dropdown.Item id="copy" textValue="Copy link">
-          <LinkIcon aria-hidden size={16} />
+          <LinkIcon aria-hidden />
           Copy link
         </Dropdown.Item>
         <Dropdown.SubmenuTrigger>
           <Dropdown.Item id="other" textValue="Share to">
-            <ShareIcon aria-hidden size={16} />
+            <ShareIcon aria-hidden />
             Share to
             <Dropdown.SubmenuIndicator>{indicator}</Dropdown.SubmenuIndicator>
           </Dropdown.Item>
@@ -280,18 +280,18 @@ describe("Dropdown", () => {
         <Dropdown.Popover>
           <Dropdown.Menu>
             <Dropdown.Item id="new" textValue="New file">
-              <SquarePlusIcon aria-hidden size={16} />
+              <SquarePlusIcon aria-hidden />
               New file
               {shortcut("command")}
             </Dropdown.Item>
             <Dropdown.Item id="copy" textValue="Copy link">
-              <CopyIcon aria-hidden size={16} />
+              <CopyIcon aria-hidden />
               Copy link
               {shortcut("command", "shift")}
             </Dropdown.Item>
             <Separator />
             <Dropdown.Item id="delete" textValue="Delete file" variant="danger">
-              <TrashIcon aria-hidden size={16} />
+              <TrashIcon aria-hidden />
               Delete file
               {shortcut("command")}
             </Dropdown.Item>
@@ -314,7 +314,7 @@ describe("Dropdown", () => {
   });
 
   it("submenu with a custom indicator", async () => {
-    await render(share(<CircleChevronRightIcon size={16} />));
+    await render(share(<CircleChevronRightIcon />));
     await userEvent.click(page.getByRole("button", { name: "Share" }));
     await opened();
     await snap(viewport());
@@ -325,7 +325,7 @@ describe("Dropdown", () => {
       <div className="dropdown-visual-stage">
         <Dropdown>
           <Button variant="ghost" isIconOnly aria-label="More actions">
-            <DotsIcon size={16} />
+            <DotsIcon />
           </Button>
           <Dropdown.Popover placement="bottom end">
             <Dropdown.Menu>

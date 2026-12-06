@@ -191,7 +191,7 @@ describe("Select", () => {
           <Select.Trigger>
             <Select.Value />
             <Select.Indicator>
-              <CaretUpDownIcon size={16} />
+              <CaretUpDownIcon />
             </Select.Indicator>
           </Select.Trigger>
           <Select.Popover>
@@ -316,7 +316,7 @@ describe("Select", () => {
               <ListBox.Section>
                 <Header>Maps</Header>
                 <ListBox.Item id="osm" textValue="OpenStreetMap">
-                  <MapIcon aria-hidden size={16} />
+                  <MapIcon aria-hidden />
                   <div className="select-visual-text">
                     <Label>OpenStreetMap</Label>
                     <Description>Streets and places</Description>
@@ -324,7 +324,7 @@ describe("Select", () => {
                   <ListBox.ItemIndicator />
                 </ListBox.Item>
                 <ListBox.Item id="terrain" textValue="Terrain">
-                  <WorldMapIcon aria-hidden size={16} />
+                  <WorldMapIcon aria-hidden />
                   <div className="select-visual-text">
                     <Label>Terrain</Label>
                     <Description>Elevation shaded relief</Description>
@@ -336,7 +336,7 @@ describe("Select", () => {
               <ListBox.Section>
                 <Header>Imagery</Header>
                 <ListBox.Item id="satellite" textValue="Satellite">
-                  <WorldIcon aria-hidden size={16} />
+                  <WorldIcon aria-hidden />
                   <div className="select-visual-text">
                     <Label>Satellite</Label>
                     <Description>Aerial imagery</Description>

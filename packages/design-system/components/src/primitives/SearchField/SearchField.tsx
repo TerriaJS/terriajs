@@ -59,7 +59,7 @@ const SearchFieldSearchIcon = forwardRef<
 >(({ children, ...props }, ref) => {
   return (
     <span {...props} ref={ref} aria-hidden data-tds="search-field-icon">
-      {children ?? <SearchIcon size={16} />}
+      {children ?? <SearchIcon />}
     </span>
   );
 });

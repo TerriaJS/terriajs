@@ -154,7 +154,7 @@ const DropdownSubmenuIndicator = forwardRef<
       ref={ref}
       data-tds="dropdown-submenu-indicator"
     >
-      {children ?? <ChevronRightIcon size={16} />}
+      {children ?? <ChevronRightIcon />}
     </span>
   );
 });

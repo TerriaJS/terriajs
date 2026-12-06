@@ -99,11 +99,11 @@ describe("NumberField", () => {
         <Label>Zoom level</Label>
         <NumberField.Group>
           <NumberField.DecrementButton>
-            <ZoomOutIcon aria-hidden size={16} />
+            <ZoomOutIcon aria-hidden />
           </NumberField.DecrementButton>
           <NumberField.Input />
           <NumberField.IncrementButton>
-            <ZoomIcon aria-hidden size={16} />
+            <ZoomIcon aria-hidden />
           </NumberField.IncrementButton>
         </NumberField.Group>
       </NumberField>

@@ -102,7 +102,7 @@ export const CustomIndicator: Story = {
   render: (args) => (
     <Alert {...args}>
       <Alert.Indicator>
-        <MapPinIcon size={16} />
+        <MapPinIcon />
       </Alert.Indicator>
       <Alert.Content>
         <Alert.Title>Location found</Alert.Title>

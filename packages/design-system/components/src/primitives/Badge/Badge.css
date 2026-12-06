@@ -13,7 +13,7 @@
     --_badge-padding: var(--terria-ds-dimensions-spacing-1-5);
     --_badge-font-size: var(--terria-ds-text-size-nano);
     --_badge-line-height: var(--terria-ds-line-height-body);
-    --_badge-icon: var(--terria-ds-dimensions-icon-size-xs);
+    --terria-ds-icon-size: var(--terria-ds-dimensions-icon-size-xs);
 
     display: inline-flex;
     flex-shrink: 0;
@@ -31,12 +31,6 @@
     font-weight: var(--terria-ds-font-medium);
     line-height: var(--_badge-line-height);
     white-space: nowrap;
-
-    & > svg {
-      flex-shrink: 0;
-      inline-size: var(--_badge-icon);
-      block-size: var(--_badge-icon);
-    }
   }
 
   /* Sizes */
@@ -44,14 +38,14 @@
     --_badge-size: var(--terria-ds-dimensions-spacing-4);
     --_badge-padding: var(--terria-ds-dimensions-spacing-0-5);
     --_badge-line-height: 1.34;
-    --_badge-icon: var(--terria-ds-dimensions-spacing-2-5);
+    --terria-ds-icon-size: var(--terria-ds-dimensions-spacing-2-5);
   }
 
   [data-tds="badge"][data-tds-size="lg"] {
     --_badge-size: var(--terria-ds-dimensions-spacing-8);
     --_badge-font-size: var(--terria-ds-text-size-body);
     --_badge-line-height: var(--terria-ds-line-height-body-lg);
-    --_badge-icon: var(--terria-ds-dimensions-icon-size-sm);
+    --terria-ds-icon-size: var(--terria-ds-dimensions-icon-size-sm);
   }
 
   /* Primary: the colour's solid fill */

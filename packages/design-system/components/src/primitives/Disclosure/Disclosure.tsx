@@ -93,7 +93,7 @@ const DisclosureIndicator = forwardRef<
       data-expanded={dataAttr(isExpanded)}
       data-tds-static={dataAttr(isStatic)}
     >
-      {children ?? <ChevronDownIcon size={16} />}
+      {children ?? <ChevronDownIcon />}
     </span>
   );
 });

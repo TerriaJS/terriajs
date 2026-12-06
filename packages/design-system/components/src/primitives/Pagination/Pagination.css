@@ -141,12 +141,9 @@
 
   [data-tds="pagination-previous-icon"],
   [data-tds="pagination-next-icon"] {
-    display: inline-flex;
+    --terria-ds-icon-size: var(--terria-ds-dimensions-icon-size-sm);
 
-    & > svg {
-      inline-size: var(--terria-ds-dimensions-icon-size-sm);
-      block-size: var(--terria-ds-dimensions-icon-size-sm);
-    }
+    display: inline-flex;
 
     &:dir(rtl) {
       rotate: 180deg;
