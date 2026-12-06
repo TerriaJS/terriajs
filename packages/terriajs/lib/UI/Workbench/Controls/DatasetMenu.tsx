@@ -51,7 +51,7 @@ const DatasetMenu = observer(
                 id="compare"
                 onAction={() => compareDataset(terria, dataset)}
               >
-                <SplitIcon aria-hidden size={16} />
+                <SplitIcon aria-hidden />
                 {t(($) => $.workbench.splitItem)}
               </Dropdown.Item>
             )}
@@ -60,7 +60,7 @@ const DatasetMenu = observer(
               variant="danger"
               onAction={() => removeDataset(terria, dataset)}
             >
-              <TrashIcon aria-hidden size={16} />
+              <TrashIcon aria-hidden />
               {t(($) => $.workbench.removeFromMap)}
             </Dropdown.Item>
           </Dropdown.Menu>
