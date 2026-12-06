@@ -4,6 +4,7 @@ import "./css/layers.css";
 import "./css/reset.css";
 import "./css/tokens.css";
 import "./css/base.css";
+import "./css/icon.css";
 import "./css/typography.css";
 import "./css/layout/index.css";
 

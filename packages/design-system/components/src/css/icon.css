@@ -1,0 +1,21 @@
+/**
+ * Icon Styles
+ *
+ * An icon is as big as --terria-ds-icon-size says, or 24px. A component sets
+ * it for the icons in it, or in each of its slots, and an icon given a size
+ * sets its own.
+ */
+
+@layer terria-ds.components {
+  [data-tds="icon"] {
+    flex-shrink: 0;
+    inline-size: var(
+      --terria-ds-icon-size,
+      var(--terria-ds-dimensions-icon-size-lg)
+    );
+    block-size: var(
+      --terria-ds-icon-size,
+      var(--terria-ds-dimensions-icon-size-lg)
+    );
+  }
+}

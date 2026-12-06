@@ -66,6 +66,7 @@
     },
     "./tokens.css": "./dist/tokens.css",
     "./base.css": "./dist/base.css",
+    "./icon.css": "./dist/icon.css",
     "./layers.css": "./dist/layers.css",
     "./reset.css": "./dist/reset.css",
     "./typography.css": "./dist/typography.css",

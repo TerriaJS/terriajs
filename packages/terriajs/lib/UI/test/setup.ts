@@ -4,6 +4,7 @@ import "../layerOrder";
 import "@terria/design-system/tokens.css";
 import "@terria/design-system/reset.css";
 import "@terria/design-system/base.css";
+import "@terria/design-system/icon.css";
 import "@terria/design-system/typography.css";
 import "@terria/design-system/layout.css";
 import "@terria/design-system/fonts.css";
