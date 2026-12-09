@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, type RenderResult } from "vitest-browser-react";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { SortableList, type SortableListProps } from "..";
 import { Button } from "../../Button";
 import { Disclosure } from "../../Disclosure";
@@ -481,6 +481,44 @@ describe("SortableList", () => {
     );
 
     await expect.poll(() => onReorder.mock.calls.length).toBe(1);
+  });
+
+  it("drops a pointer's item where it moved to with the item indicator, though released over it", async () => {
+    const onReorder = vi.fn();
+    const screen = await renderList({ dropIndicator: "item", onReorder });
+
+    // Moved to the top, it's under the pointer as it's let go there
+    await userEvent.dragAndDrop(
+      screen.getByRole("row", { name: "Suburbs" }),
+      screen.getByRole("row", { name: "Roads" }),
+      { targetPosition: { x: 8, y: 2 }, steps: 20 }
+    );
+
+    await expect.poll(() => onReorder.mock.calls.length).toBe(1);
+    expect(onReorder.mock.calls[0]?.[0]).toMatchObject({
+      target: { key: "roads", dropPosition: "before" }
+    });
+  });
+
+  it("drops a pointer's item at the last place it moved to with the item indicator, though released outside the list", async () => {
+    const onReorder = vi.fn();
+    const screen = await renderList({ dropIndicator: "item", onReorder });
+    const list = screen.getByRole("grid").element().getBoundingClientRect();
+
+    // Down past the last row and on, out of the list
+    await userEvent.dragAndDrop(
+      screen.getByRole("row", { name: "Roads" }),
+      page.elementLocator(document.body),
+      {
+        targetPosition: { x: list.left + 8, y: list.bottom + 50 },
+        steps: 20
+      }
+    );
+
+    await expect.poll(() => onReorder.mock.calls.length).toBe(1);
+    expect(onReorder.mock.calls[0]?.[0]).toMatchObject({
+      target: { key: "suburbs", dropPosition: "after" }
+    });
   });
 
   it("puts the item back when the drag is cancelled with the item indicator", async () => {

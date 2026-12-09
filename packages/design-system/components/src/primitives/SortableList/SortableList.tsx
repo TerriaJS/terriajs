@@ -337,6 +337,78 @@ const SortableList = <T extends { id: Key }>({
     };
   }, []);
 
+  // Whether a pointer, rather than a key, started the drag going
+  const isPointerDragRef = useRef(false);
+
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const byPointer = (): void => {
+      isPointerDragRef.current = true;
+    };
+    const byKey = (): void => {
+      isPointerDragRef.current = false;
+    };
+
+    list.addEventListener("pointerdown", byPointer, true);
+    list.addEventListener("keydown", byKey, true);
+
+    return () => {
+      list.removeEventListener("pointerdown", byPointer, true);
+      list.removeEventListener("keydown", byKey, true);
+    };
+  }, []);
+
+  // With the item indicator, a pointer's item let go anywhere on the page
+  // lands where it was last shown. The page takes the drop, so the browser
+  // doesn't show it flying back as though cancelled
+  const droppedOutsideRef = useRef(false);
+
+  useEffect(() => {
+    if (!isDragging || dropIndicator !== "item" || !isPointerDragRef.current) {
+      return;
+    }
+    droppedOutsideRef.current = false;
+    const isOutside = (event: DragEvent): boolean =>
+      !(
+        event.target instanceof Node && listRef.current?.contains(event.target)
+      );
+    const over = (event: DragEvent): void => {
+      if (!isOutside(event)) return;
+      event.preventDefault();
+      if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
+    };
+    const dropped = (event: DragEvent): void => {
+      if (!isOutside(event)) return;
+      event.preventDefault();
+      droppedOutsideRef.current = true;
+    };
+
+    document.addEventListener("dragover", over);
+    document.addEventListener("drop", dropped);
+
+    return () => {
+      document.removeEventListener("dragover", over);
+      document.removeEventListener("drop", dropped);
+    };
+  }, [isDragging, dropIndicator]);
+
+  const drop = (event: DroppableCollectionReorderEvent): void => {
+    // With the item indicator, the item has been moved where it lands
+    // already, and React Aria's target is often next to it. Dropped before
+    // it could move, React Aria's target is where it lands
+    const target =
+      dropIndicator === "item" ? (movedTo ?? event.target) : event.target;
+    // Dropped next to itself, it's where it was. Several items dropped next
+    // to one of them stay where they are too, rather than gathering there
+    if (event.keys.has(target.key)) return;
+    // Nor is it moved where it'd be in the same order, as it would be
+    // dropped where it was picked up
+    const moved = moveItems(list, event.keys, target);
+    if (moved.every((item, at) => item.id === list[at]?.id)) return;
+    onReorder({ ...event, target });
+  };
+
   const { dragAndDropHooks } = useDragAndDrop<T>({
     // A type only this list uses: as text, a drop on a text field or another
     // app would paste the item's text there
@@ -345,29 +417,17 @@ const SortableList = <T extends { id: Key }>({
     // before it looks as just after it does: only one of the two is a place
     // to drop, so each arrow from the keyboard moves it a place, rather than
     // the first one way or the other leaving it where it was. The line
-    // indicator draws the two as lines either side of it
+    // indicator draws the two as lines either side of it. A pointer drops
+    // anywhere on the moved item, which lands where it was moved to
     getDropOperation: (target) =>
       dropIndicator === "item" &&
+      !isPointerDragRef.current &&
       target.type === "item" &&
       target.dropPosition === "before" &&
       draggedKeys.has(target.key)
         ? "cancel"
         : "move",
-    onReorder: (event) => {
-      // With the item indicator, the item has been moved where it lands
-      // already, and React Aria's target is often next to it. Dropped before
-      // it could move, React Aria's target is where it lands
-      const target =
-        dropIndicator === "item" ? (movedTo ?? event.target) : event.target;
-      // Dropped next to itself, it's where it was. Several items dropped next
-      // to one of them stay where they are too, rather than gathering there
-      if (event.keys.has(target.key)) return;
-      // Nor is it moved where it'd be in the same order, as it would be
-      // dropped where it was picked up
-      const moved = moveItems(list, event.keys, target);
-      if (moved.every((item, at) => item.id === list[at]?.id)) return;
-      onReorder({ ...event, target });
-    },
+    onReorder: drop,
     onDragStart: (event) => {
       setDraggedKeys(event.keys);
       const [key] = event.keys;
@@ -404,7 +464,11 @@ const SortableList = <T extends { id: Key }>({
         });
       }
     },
-    onDragEnd: () => {
+    onDragEnd: (event) => {
+      if (droppedOutsideRef.current && movedTo) {
+        drop({ keys: event.keys, dropOperation: "move", target: movedTo });
+      }
+      droppedOutsideRef.current = false;
       setDraggedKeys(new Set());
       setMovedTo(null);
       setAxisDrag(null);
