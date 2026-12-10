@@ -30,7 +30,6 @@ import { ButtonGroupContext } from "../ButtonGroup/ButtonGroupContext";
 import { CloseButton, type CloseButtonProps } from "../CloseButton";
 import { useDrawerDrag, type DrawerPlacement } from "./useDrawerDrag";
 import { dataAttr } from "../../utils/dataAttr";
-import "../Modal/Modal.css";
 import "./Drawer.css";
 
 type DrawerContextValue = {

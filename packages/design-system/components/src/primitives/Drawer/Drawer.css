@@ -1,24 +1,54 @@
 /**
  * Drawer Component Styles
  *
- * The backdrop, the dialog's surface and its header, body and footer are
- * Modal's (Modal.css). This places the dialog against an edge, slides it in
- * and out from there, and draws the handle and heading. Like the Modal's
- * sheet on phones, it floats 16px from the screen's edges, rounded all round.
+ * A panel against an edge of the screen: its backdrop, its surface and its
+ * handle, header, body and footer, sliding in and out from that edge. It floats 16px from the screen's edges, rounded
+ * all round. Its styles are its own, not the Modal's.
+ *
+ * The body is 8px below the header and the footer 20px below the body, as
+ * the design has them. Its padding, size and shape are set on
+ * Drawer.Content, the design's unless its class sets them otherwise:
+ * --_drawer-padding-inline (24px), at its sides; --_drawer-padding-block
+ * (24px), at its top and bottom; --_drawer-width, at the left or right
+ * (320px, 384px on screens 768px wide or more);
+ * --_drawer-max-height, at the top or bottom (85% of the screen);
+ * --_drawer-inset (16px), its gap to the edges; --_drawer-radius (16px), its
+ * corners. With no inset and no radius it sits flush against its edge.
+ * What's in it reads them too: content reaches its sides with a negative
+ * margin of --_drawer-padding-inline.
  */
 
 @layer terria-ds.components {
-  /* The page behind fades in step with the slide: the same timing, so
-     neither finishes first. In, it eases out to a stop; out, it eases in
-     and away */
+  /* Over the page, as tall as the visual viewport React Aria tracks, so the
+     drawer stays in view above an on-screen keyboard. The page behind fades
+     in step with the slide: the same timing, so neither finishes first. In,
+     it eases out to a stop; out, it eases in and away */
   [data-tds="drawer-backdrop"] {
     --_drawer-enter: var(--terria-ds-duration-250)
       var(--terria-ds-ease-out-fluid);
     --_drawer-exit: var(--terria-ds-duration-200)
       var(--terria-ds-ease-out-fluid);
 
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* stylelint-disable-next-line custom-property-pattern -- The value is defined by react-aria */
+    block-size: var(--visual-viewport-height, 100dvb);
+    background-color: var(--terria-ds-backdrop);
+
+    &[data-tds-variant="blur"] {
+      backdrop-filter: var(--terria-ds-backdrop-blur);
+    }
+
+    /* The page stays in view, but still can't be used while it's open */
+    &[data-tds-variant="transparent"] {
+      background-color: transparent;
+    }
+
     &[data-entering] {
-      animation: terria-ds-modal-fade var(--_drawer-enter);
+      animation: terria-ds-drawer-fade-in var(--_drawer-enter);
     }
 
     &[data-exiting] {
@@ -30,6 +60,12 @@
       &[data-exiting] {
         animation: none;
       }
+    }
+  }
+
+  @keyframes terria-ds-drawer-fade-in {
+    from {
+      opacity: 0;
     }
   }
 
@@ -47,6 +83,18 @@
   [data-tds="drawer-content"] {
     --_drawer-inset: var(--terria-ds-dimensions-spacing-4);
     --_drawer-from: 0 100%;
+
+    /* The drawer's padding, spacing and size, for its class to change */
+    --_drawer-padding-inline: var(--terria-ds-dimensions-spacing-6);
+    --_drawer-padding-block: var(--terria-ds-dimensions-spacing-6);
+    --_drawer-width: var(--terria-ds-dimensions-spacing-80);
+    --_drawer-max-height: calc(85dvb - 2 * var(--_drawer-inset));
+    --_drawer-radius: var(--terria-ds-radius-lg);
+
+    @media (width >= 768px) {
+      /* --terria-ds-dimensions-screens-sm */
+      --_drawer-width: var(--terria-ds-dimensions-spacing-96);
+    }
 
     position: fixed;
     display: flex;
@@ -117,27 +165,47 @@
     }
   }
 
+  /* The drawer itself: its header, body and footer in a column, spaced by
+     the gaps below rather than evenly */
   [data-tds="drawer-dialog"] {
-    --_dialog-bg: var(--terria-ds-surface-overlay);
-    --_modal-radius: var(--terria-ds-radius-lg);
-
+    pointer-events: auto;
+    position: relative;
+    display: flex;
     flex: 1 1 auto;
+    flex-direction: column;
+    box-sizing: border-box;
+    min-block-size: 0;
+    padding-block: var(--_drawer-padding-block);
+    padding-inline: var(--_drawer-padding-inline);
+    border-radius: var(--_drawer-radius);
+    outline: none;
+    background-color: var(--terria-ds-surface-overlay);
+    box-shadow: var(--terria-ds-shadow-overlay);
+    backdrop-filter: var(--terria-ds-backdrop-blur);
 
-    /* Across the screen above or below, as tall as it needs up to 85% */
-    &:is([data-tds-placement="bottom"], [data-tds-placement="top"]) {
-      max-block-size: calc(85dvb - 2 * var(--_drawer-inset));
+    /* Buttons in it don't blur again */
+    --terria-ds-button-backdrop: none;
+    color: var(--terria-ds-text-foreground);
+    font-size: var(--terria-ds-text-size-body);
+    line-height: var(--terria-ds-line-height-body);
+
+    /* The close button sits in the corner, over the header's end padding */
+    & > [data-tds="close-button"] {
+      position: absolute;
+      inset-block-start: var(--terria-ds-dimensions-spacing-4);
+      inset-inline-end: var(--terria-ds-dimensions-spacing-4);
     }
 
-    /* Beside the page, full height, 320px wide, 384px on wider screens */
+    /* Across the screen above or below, as tall as it needs up to its most */
+    &:is([data-tds-placement="bottom"], [data-tds-placement="top"]) {
+      max-block-size: var(--_drawer-max-height);
+    }
+
+    /* Beside the page, full height, at its width */
     &:is([data-tds-placement="left"], [data-tds-placement="right"]) {
       flex: none;
-      inline-size: var(--terria-ds-dimensions-spacing-80);
+      inline-size: var(--_drawer-width);
       max-inline-size: calc(85vi - 2 * var(--_drawer-inset));
-
-      @media (width >= 768px) {
-        /* --terria-ds-dimensions-screens-sm */
-        inline-size: var(--terria-ds-dimensions-spacing-96);
-      }
     }
 
     /* Dragging it starts from the handle, header or footer; touch there
@@ -147,14 +215,67 @@
     }
   }
 
-  /* The body scrolls vertically; touch there scrolls it, not the drawer */
+  /* Its title and what it's for, clear of the close button */
+  [data-tds="drawer-header"] {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    gap: var(--terria-ds-dimensions-spacing-3);
+    align-items: flex-start;
+    padding-inline-end: var(--terria-ds-dimensions-spacing-6);
+  }
+
+  /* Fills the room left and scrolls vertically, with room around its edges,
+     inside its scrolling, for the focus ring of what fills it, taken back
+     by its margin. Touch there scrolls it, not the drawer */
   [data-tds="drawer-body"] {
+    --_body-ring-room: calc(
+      var(--terria-ds-focus-ring-width) + var(--terria-ds-focus-ring-offset)
+    );
+
+    flex: 1 1 auto;
+    min-block-size: 0;
+    margin: calc(-1 * var(--_body-ring-room));
+    padding: var(--_body-ring-room);
+    overflow: auto;
+    color: var(--terria-ds-text-muted);
+    line-height: var(--terria-ds-line-height-body-lg);
     touch-action: pan-y;
 
     /* Scrolling past its end doesn't scroll the page. Without support the
        page just scrolls, as before */
     /* eslint-disable-next-line css/use-baseline */
     overscroll-behavior: contain;
+
+    /* 8px below the header */
+    [data-tds="drawer-header"] + & {
+      margin-block-start: calc(
+        var(--terria-ds-dimensions-spacing-2) - var(--_body-ring-room)
+      );
+    }
+  }
+
+  /* Its actions at the end, 20px below what's above. On phones, full width
+     and stacked, the main action on top */
+  [data-tds="drawer-footer"] {
+    display: flex;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    gap: var(--terria-ds-dimensions-spacing-2);
+    align-items: center;
+    justify-content: flex-end;
+    margin-block-start: var(--terria-ds-dimensions-spacing-5);
+
+    @media (width < 768px) {
+      /* --terria-ds-dimensions-screens-sm */
+      flex-direction: column-reverse;
+      align-items: stretch;
+
+      /* Buttons size to their label, so stretching alone doesn't widen them */
+      & > [data-tds="button"] {
+        inline-size: 100%;
+      }
+    }
   }
 
   [data-tds="drawer-heading"] {
