@@ -209,6 +209,14 @@
     }
   }
 
+  /* A thumb's tooltip only reads out its value, so nothing in it takes the
+     pointer. React Aria can draw its arrow at the thumb's centre, under the
+     pointer, before placing it, as the visual tests catch: taking the
+     pointer there ends the thumb's hover and closes the tooltip */
+  [data-tds="tooltip"][data-tds-thumb-tooltip] {
+    pointer-events: none;
+  }
+
   [data-tds="slider"][data-orientation="horizontal"] {
     --_slider-bar-box: 100% var(--_slider-bar);
 
