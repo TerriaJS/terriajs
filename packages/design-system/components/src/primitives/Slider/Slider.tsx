@@ -384,7 +384,11 @@ const ThumbTooltip = ({
         shouldSkipAnimation: false
       }}
     >
-      <TooltipContent triggerRef={triggerRef} showArrow>
+      <TooltipContent
+        triggerRef={triggerRef}
+        showArrow
+        data-tds-thumb-tooltip=""
+      >
         <TooltipArrow />
         {children}
       </TooltipContent>
