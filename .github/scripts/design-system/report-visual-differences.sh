@@ -11,7 +11,8 @@
 # Takes from the environment: GH_TOKEN, REPO, PR, RUN_ID, RUN_URL, SHA, BASE,
 # OUTCOME (the comparison step's: success or failure) and VISUAL_SCREENSHOTS,
 # whose __report__ folder holds the combined images, and under __new__ the
-# screenshots of components the base branch doesn't have
+# screenshots of components the base branch doesn't have; and, if there is
+# one, VISUAL_RESULTS, the comparison's Vitest results as JSON
 set -euo pipefail
 
 # It names folders on the storage branch
@@ -35,6 +36,37 @@ if [ -d "$report" ]; then
   done < <(cd "$report" && find . -name '*.png' | sed 's|^\./||' | sort)
 fi
 count=${#images[@]}
+
+# The tests that failed with an error rather than a screenshot that differs,
+# and the test files that failed to load: each a list item naming it, with
+# its error's first line
+errors=()
+if [ -f "${VISUAL_RESULTS:-}" ]; then
+  while IFS= read -r error; do
+    errors+=("$error")
+  done < <(jq -r '
+    def line: gsub("\u001b\\[[0-9;]*m"; "") | split("\n")[0] | gsub("[^ ]*/src/"; "src/") | .[0:300] | gsub("`"; "'"'"'");
+    .testResults[]
+    | (.name | sub("^.*/src/"; "src/")) as $file
+    | (if (.message // "") != "" then "- `\($file)`: `\(.message | line)`" else empty end),
+      (.assertionResults[]
+        | select(.status == "failed")
+        | (.failureMessages[0] // "") as $message
+        | select($message | test("toMatchScreenshot") | not)
+        | "- `\($file)` › \(.fullName): `\($message | line)`")
+  ' "$VISUAL_RESULTS")
+fi
+errored=${#errors[@]}
+
+failed_with_errors() {
+  [ "$errored" -gt 0 ] || return 0
+  echo
+  echo "### Failed with an error"
+  echo
+  echo "These failed before a screenshot was compared, running \`$BASE\`'s components:"
+  echo
+  printf '%s\n' "${errors[@]}"
+}
 
 # Replaces the PR's images on the storage branch with this run's. Done afresh
 # from the branch's latest commit, so a push that lost a race to another PR's
@@ -122,6 +154,9 @@ new_components() {
   printf '\n</details>\n'
 }
 
+also_failed=""
+[ "$errored" -eq 0 ] || also_failed=", $errored failed with an error"
+
 if [ "$count" -gt 0 ] || [ "${#added[@]}" -gt 0 ]; then
   for attempt in 1 2 3; do
     (store) && break
@@ -130,14 +165,15 @@ if [ "$count" -gt 0 ] || [ "${#added[@]}" -gt 0 ]; then
   {
     echo "$marker"
     if [ "$count" -gt 0 ]; then
-      echo "## Visual tests: $count differences"
+      echo "## Visual tests: $count differences$also_failed"
       echo
       echo "$SHA compared with \`$BASE\`, each as before ← diff → after. [The run]($RUN_URL)"
     else
-      echo "## Visual tests: no differences"
+      echo "## Visual tests: no differences$also_failed"
       echo
       echo "$SHA compared with \`$BASE\`. [The run]($RUN_URL)"
     fi
+    failed_with_errors
     shown=0
     for image in "${images[@]}"; do
       [ "$shown" -lt "$limit" ] || break
@@ -160,6 +196,14 @@ elif [ "$OUTCOME" = "success" ]; then
   # shellcheck disable=SC2016 # The backticks are Markdown
   printf '%s\n## Visual tests: no differences\n\n%s compared with `%s`. [The run](%s)\n' \
     "$marker" "$SHA" "$BASE" "$RUN_URL" > "$body"
+elif [ "$errored" -gt 0 ]; then
+  {
+    echo "$marker"
+    echo "## Visual tests: $errored failed with an error"
+    echo
+    echo "$SHA compared with \`$BASE\`: no screenshot differs. [The run]($RUN_URL)"
+    failed_with_errors
+  } > "$body"
 else
   # shellcheck disable=SC2016 # The backticks are Markdown
   printf '%s\n## Visual tests: failed without screenshots to compare\n\n%s compared with `%s`: an error before any screenshot was compared. [The run](%s)\n' \
