@@ -1,21 +1,17 @@
 /**
  * Modal Component Styles
  *
- * The layout here is shared with AlertDialog, Drawer and FloatingPanel: each
- * rule matches their parts too. What differs between them (the surface and body line
- * height) is set per component through --_dialog-* properties, at the end of
- * this file, in AlertDialog.css and in Drawer.css.
+ * The layout here is shared with AlertDialog and FloatingPanel: each rule
+ * matches their parts too. What differs between them (the surface and body
+ * line height) is set per component through --_dialog-* properties, at the
+ * end of this file and in AlertDialog.css.
  *
  * The container carries the gap to the viewport's edge as padding, so the
  * dialog inside it can simply fill it.
  */
 
 @layer terria-ds.components {
-  :is(
-    [data-tds="modal-backdrop"],
-    [data-tds="alert-dialog-backdrop"],
-    [data-tds="drawer-backdrop"]
-  ) {
+  :is([data-tds="modal-backdrop"], [data-tds="alert-dialog-backdrop"]) {
     position: fixed;
     inset: 0;
     display: flex;
@@ -206,7 +202,6 @@
   :is(
     [data-tds="modal-dialog"],
     [data-tds="alert-dialog-dialog"],
-    [data-tds="drawer-dialog"],
     [data-tds="floating-panel"]
   ) {
     pointer-events: auto;
@@ -247,11 +242,7 @@
     }
   }
 
-  :is(
-    [data-tds="modal-header"],
-    [data-tds="alert-dialog-header"],
-    [data-tds="drawer-header"]
-  ) {
+  :is([data-tds="modal-header"], [data-tds="alert-dialog-header"]) {
     display: flex;
     flex-direction: column;
     flex-shrink: 0;
@@ -293,11 +284,7 @@
   /* Scrolls when the content is taller than the screen, keeping the header
      and footer in view. The header's gap to the body is 8px, not the
      dialog's 20px */
-  :is(
-    [data-tds="modal-body"],
-    [data-tds="alert-dialog-body"],
-    [data-tds="drawer-body"]
-  ) {
+  :is([data-tds="modal-body"], [data-tds="alert-dialog-body"]) {
     /* Room around its edges, inside its scrolling, for the focus ring of
        what fills it, taken back by its margin so that's where it was */
     --_body-ring-room: calc(
@@ -312,12 +299,7 @@
     overflow: auto;
     color: var(--terria-ds-text-muted);
 
-    :is(
-        [data-tds="modal-header"],
-        [data-tds="alert-dialog-header"],
-        [data-tds="drawer-header"]
-      )
-      + & {
+    :is([data-tds="modal-header"], [data-tds="alert-dialog-header"]) + & {
       margin-block-start: calc(
         var(--terria-ds-dimensions-spacing-2) -
           var(--terria-ds-dimensions-spacing-5) - var(--_body-ring-room)
@@ -332,11 +314,7 @@
     }
   }
 
-  :is(
-    [data-tds="modal-footer"],
-    [data-tds="alert-dialog-footer"],
-    [data-tds="drawer-footer"]
-  ) {
+  :is([data-tds="modal-footer"], [data-tds="alert-dialog-footer"]) {
     display: flex;
     flex-shrink: 0;
     flex-wrap: wrap;
