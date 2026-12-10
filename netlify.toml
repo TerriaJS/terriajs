@@ -6,6 +6,10 @@ base = "packages/terriajs"
 # so terriajs' workspace dependencies are built first (as in ci.yml).
 command = "pnpm exec turbo run build --filter=\"terriajs^...\" && pnpm gulp docs"
 publish = "wwwroot/doc"
+# Netlify's default only diffs `base`, but the docs also depend on sibling
+# workspace packages (design system), the lockfile and this file. Runs from
+# `base`, so `..` is packages/. Exit 1 = changed = build; exit 0 = skip.
+ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- .. ../../pnpm-lock.yaml ../../netlify.toml ../../package.json ../../pnpm-workspace.yaml ../../turbo.json"
 [build.environment]
 NODE_VERSION = "24"
 NODE_OPTIONS = "--max_old_space_size=4096"
