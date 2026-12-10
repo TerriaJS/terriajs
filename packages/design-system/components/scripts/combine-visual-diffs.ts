@@ -2,8 +2,16 @@
 // comment the screenshot bot writes: before (the base branch's render) | diff
 // | after (the reference, the change's own render). Reads the failures
 // Vitest wrote to $VISUAL_SCREENSHOTS/__diffs__ and writes one image each to
-// $VISUAL_SCREENSHOTS/__report__, keeping the test file folders
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+// $VISUAL_SCREENSHOTS/__report__, keeping the test file folders. Vitest makes
+// __diffs__ only for a screenshot that differs, so a run that failed some
+// other way, as a test that errors before its screenshot, has none
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  writeFileSync
+} from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { PNG } from "pngjs";
 
@@ -32,7 +40,11 @@ const sideBySide = (images: PNG[]): PNG => {
 };
 
 let count = 0;
-for (const entry of readdirSync(diffs, { recursive: true })) {
+const entries = existsSync(diffs)
+  ? readdirSync(diffs, { recursive: true })
+  : [];
+
+for (const entry of entries) {
   const name = String(entry);
   if (!name.endsWith("-diff.png")) continue;
   const base = join(diffs, name.slice(0, -"-diff.png".length));

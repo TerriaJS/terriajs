@@ -88,8 +88,12 @@ jobs:
           scope: "@terriajs"
           cache: pnpm
 
-      - name: Set where the screenshots go
-        run: echo "VISUAL_SCREENSHOTS=$RUNNER_TEMP/visual" >> "$GITHUB_ENV"
+      # The results say which tests failed with an error rather than a
+      # screenshot that differs, for the report to name them
+      - name: Set where the screenshots and the results go
+        run: |
+          echo "VISUAL_SCREENSHOTS=$RUNNER_TEMP/visual" >> "$GITHUB_ENV"
+          echo "VISUAL_RESULTS=$RUNNER_TEMP/visual-results.json" >> "$GITHUB_ENV"
 
       - run: pnpm install --frozen-lockfile --filter . --filter "@terria/design-system*..."
 
@@ -137,7 +141,9 @@ jobs:
         id: compare
         continue-on-error: true
         working-directory: ${{ runner.temp }}/base
-        run: pnpm --filter @terria/design-system exec vitest run -c vitest.visual.config.ts
+        run: >-
+          pnpm --filter @terria/design-system exec vitest run -c vitest.visual.config.ts
+          --reporter=default --reporter=json --outputFile.json="$VISUAL_RESULTS"
 
       - name: Put each difference's before, diff and after side by side
         if: steps.compare.outcome == 'failure'
