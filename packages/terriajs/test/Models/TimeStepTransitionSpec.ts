@@ -1,4 +1,5 @@
 import { autorun, computed, observable, runInAction } from "mobx";
+import Rectangle from "terriajs-cesium/Source/Core/Rectangle";
 import ImageryProvider from "terriajs-cesium/Source/Scene/ImageryProvider";
 import {
   tileFinished,
@@ -229,6 +230,36 @@ describe("TimeStepTransition", function () {
 
     setStep(parts(c), "2022");
     expect(shown().map((p) => p.provider)).toEqual([c, b]);
+  });
+
+  it("clips the previous time step too when the clipping changes during a transition", function () {
+    const a = provider();
+    const b = provider();
+    runInAction(() => current.set(parts(a)));
+    transition.start();
+    setStep(parts(b), "2021");
+
+    const clip = Rectangle.fromDegrees(110, -40, 130, -10);
+    runInAction(() =>
+      current.set(
+        new ImageryParts({
+          imageryProvider: b,
+          alpha: 0.8,
+          show: true,
+          clippingRectangle: clip
+        })
+      )
+    );
+
+    expect(
+      transition.mapItems().map((p) => ({
+        provider: p.imageryProvider,
+        clippingRectangle: p.clippingRectangle
+      }))
+    ).toEqual([
+      { provider: b, clippingRectangle: clip },
+      { provider: a, clippingRectangle: clip }
+    ]);
   });
 
   it("shows the previous time step straight away when stepping back to it before the new one loads", function () {

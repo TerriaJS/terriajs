@@ -153,7 +153,10 @@ export default class TimeStepTransition {
     ) {
       this.current.show = incoming.show;
       this.current.clippingRectangle = incoming.clippingRectangle;
-      if (this.stale) this.stale.show = incoming.show;
+      if (this.stale) {
+        this.stale.show = incoming.show;
+        this.stale.clippingRectangle = incoming.clippingRectangle;
+      }
       this.applyAlpha();
       return;
     }
