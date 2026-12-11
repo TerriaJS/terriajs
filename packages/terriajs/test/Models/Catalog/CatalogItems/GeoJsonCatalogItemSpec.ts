@@ -1310,6 +1310,71 @@ describe("GeoJsonCatalogItemSpec", () => {
         expect(parts[0].alpha).toBe(geojson.opacity);
       });
     });
+
+    it("filters the current frame at its time step, like a pre-rendered one", async function () {
+      const square = (x: number) => ({
+        type: "Polygon",
+        coordinates: [
+          [
+            [x, 0],
+            [x + 1, 0],
+            [x + 1, 1],
+            [x, 1],
+            [x, 0]
+          ]
+        ]
+      });
+      updateModelFromJson(geojson, CommonStrata.definition, {
+        geoJsonData: {
+          type: "FeatureCollection",
+          features: [
+            {
+              type: "Feature",
+              properties: {
+                id: "a",
+                start: "2020-01-01T00:00:00Z",
+                end: "2020-01-01T03:00:00Z"
+              },
+              geometry: square(0)
+            },
+            {
+              type: "Feature",
+              properties: {
+                id: "b",
+                start: "2020-01-02T00:00:00Z",
+                end: "2020-01-03T00:00:00Z"
+              },
+              geometry: square(2)
+            }
+          ]
+        },
+        // Paused partway through the first time step (the nearest to it), after its feature has
+        // ended. A frame pre-rendered for this time step is filtered at its start, so shows it.
+        currentTime: "2020-01-01T06:00:00Z",
+        defaultStyle: {
+          time: { timeColumn: "start", endTimeColumn: "end", idColumns: ["id"] }
+        }
+      });
+      const observeMapItems = reaction(
+        () => [geojson.mapItems],
+        () => {}
+      );
+      (await geojson.loadMapItems()).throwIfError();
+
+      const provider = geojson.mapItems.filter(ImageryParts.is)[0]
+        .imageryProvider as ProtomapsImageryProvider;
+      const shows = (id: number) =>
+        provider.paintRules[0].filter!(0, {
+          props: { [FEATURE_ID_PROP]: id },
+          geomType: GeomType.Polygon,
+          numVertices: 0,
+          geom: [],
+          bbox: { minX: 0, minY: 0, maxX: 0, maxY: 0 }
+        });
+      expect(shows(0)).toBeTruthy();
+      expect(shows(1)).toBeFalsy();
+      observeMapItems();
+    });
   });
 
   describe("Support geojson through apis", () => {

@@ -840,10 +840,15 @@ function GeoJsonMixin<T extends AbstractConstructor<BaseType>>(Base: T) {
       }
     );
 
+    /**
+     * `time` filters time-varying features. It defaults to the current time step, the time
+     * providers are keyed by, so a provider built for the current time step filters like one
+     * pre-rendered for it (a feature ending partway through the step is shown in both).
+     */
     @action
     private createProtomapsImageryProvider(
       geoJson: FeatureCollectionWithCrs,
-      time: JulianDate | undefined = this.currentTimeAsJulianDate
+      time: JulianDate | undefined = this.currentDiscreteJulianDate
     ) {
       // Don't need protomaps unless we have lines and polygons to show
       // Points are handled by this.createPoints()
