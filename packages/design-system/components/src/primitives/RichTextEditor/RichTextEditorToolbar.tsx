@@ -1,6 +1,6 @@
 import { HighlightIcon, TextColorIcon } from "@terria/design-system-icons";
 import type { ChainedCommands, Editor } from "@tiptap/react";
-import { useState, type ReactElement, type ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import {
   Group as AriaGroup,
   type GroupProps as AriaGroupProps
@@ -16,6 +16,7 @@ import { ToggleButton } from "../ToggleButton";
 import { Toolbar, type ToolbarProps } from "../Toolbar";
 import { TooltipPrimitive } from "../Tooltip";
 import {
+  useEditingPopover,
   useRichTextEditor,
   useRichTextEditorState
 } from "./RichTextEditorContext";
@@ -296,7 +297,7 @@ const ColorPopover = ({
 }: ColorPopoverProps): ReactElement => {
   const { editor, isDisabled, isReadOnly } = useRichTextEditor();
   const canColor = useRichTextEditorState(canFormatText);
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useEditingPopover();
   const pick = (run: (chain: ChainedCommands) => ChainedCommands): void => {
     run(editor.chain().focus()).run();
     setIsOpen(false);

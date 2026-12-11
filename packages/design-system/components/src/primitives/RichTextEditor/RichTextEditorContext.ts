@@ -1,6 +1,6 @@
 import type { Editor } from "@tiptap/react";
 import { useEditorState } from "@tiptap/react";
-import { createContext, useContext } from "react";
+import { createContext, useContext, useState } from "react";
 import type { VideoProvider } from "./videoEmbed";
 
 type RichTextEditorContextValue = {
@@ -41,5 +41,23 @@ const useRichTextEditorState = <T>(
   });
 };
 
-export { RichTextEditorContext, useRichTextEditor, useRichTextEditorState };
+/**
+ * Whether a control's popover is open: it closes as the editor is disabled
+ * or made read-only, and stays closed after
+ */
+const useEditingPopover = (): [boolean, (isOpen: boolean) => void] => {
+  const { isDisabled, isReadOnly } = useRichTextEditor();
+  const [isOpen, setIsOpen] = useState(false);
+  const isEditable = !isDisabled && !isReadOnly;
+  if (isOpen && !isEditable) setIsOpen(false);
+
+  return [isOpen && isEditable, setIsOpen];
+};
+
+export {
+  RichTextEditorContext,
+  useEditingPopover,
+  useRichTextEditor,
+  useRichTextEditorState
+};
 export type { RichTextEditorContextValue };
