@@ -9,7 +9,8 @@ import {
   observable,
   reaction,
   runInAction,
-  toJS
+  toJS,
+  untracked
 } from "mobx";
 import { computedFn, fromPromise, IPromiseBasedObservable } from "mobx-utils";
 import ionCreditLogo from "terriajs-cesium/Source/Assets/Images/ion-credit.png";
@@ -882,6 +883,12 @@ export default class Cesium extends GlobeOrMap {
       this.notifyRepaintRequired();
     });
 
+    // Apart from syncImagery, as a cross-fade changes alpha every frame
+    const disposeImageryAlphaReaction = autorun(() => {
+      this.syncImageryAlpha();
+      this.notifyRepaintRequired();
+    });
+
     const disposePrimitivesSyncReaction = autorun(() => {
       this.syncPrimitives();
       this.notifyRepaintRequired();
@@ -890,6 +897,7 @@ export default class Cesium extends GlobeOrMap {
     return () => {
       disposeDataSourcesSyncReaction();
       disposeImagerySyncReaction();
+      disposeImageryAlphaReaction();
       disposePrimitivesSyncReaction();
     };
   }
@@ -964,6 +972,29 @@ export default class Cesium extends GlobeOrMap {
 
     // Finally add imagery layers to the global scene.
     syncImageryCollection(this.scene.imageryLayers, topImageryLayers, true);
+  }
+
+  /**
+   * Sets each imagery layer's alpha. `syncImagery` reads alpha untracked, so a change of
+   * alpha (every frame of a cross-fade) doesn't re-run the whole imagery sync.
+   */
+  private syncImageryAlpha() {
+    this._allMappables.forEach(({ mapItem, item }) => {
+      if (
+        !ImageryParts.is(mapItem) ||
+        mapItem.imageryProvider === undefined ||
+        item === this.terriaViewer.baseMap
+      ) {
+        return;
+      }
+      const ip = mapItem.imageryProvider;
+      const layer = this._createImageryLayer(
+        ip,
+        mapItem.clippingRectangle,
+        this._imageryLayerGenerations.get(ip) ?? 0
+      );
+      if (!layer.isDestroyed()) layer.alpha = mapItem.alpha;
+    });
   }
 
   /**
@@ -2002,7 +2033,9 @@ export default class Cesium extends GlobeOrMap {
     }
 
     // Basemaps are always drawn solid; the ground is made see-through by globe translucency
-    layer.alpha = item === this.terriaViewer.baseMap ? 1 : parts.alpha;
+    // Untracked: syncImageryAlpha keeps alpha up to date without re-running the whole sync
+    layer.alpha =
+      item === this.terriaViewer.baseMap ? 1 : untracked(() => parts.alpha);
     layer.show = parts.show;
     return layer;
   }

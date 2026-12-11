@@ -3,9 +3,12 @@ import { action, computed, observable, runInAction, when } from "mobx";
 import Cartesian3 from "terriajs-cesium/Source/Core/Cartesian3";
 import CesiumMath from "terriajs-cesium/Source/Core/Math";
 import Rectangle from "terriajs-cesium/Source/Core/Rectangle";
+import UrlTemplateImageryProvider from "terriajs-cesium/Source/Scene/UrlTemplateImageryProvider";
 import runLater from "../../lib/Core/runLater";
 import ImageryProviderLeafletTileLayer from "../../lib/Map/Leaflet/ImageryProviderLeafletTileLayer";
-import MappableMixin from "../../lib/ModelMixins/MappableMixin";
+import MappableMixin, {
+  ImageryParts
+} from "../../lib/ModelMixins/MappableMixin";
 import CameraView from "../../lib/Models/CameraView";
 import UrlTemplateImageryCatalogItem from "../../lib/Models/Catalog/CatalogItems/UrlTemplateImageryCatalogItem";
 import { createTerriaConfig } from "../../lib/Models/Config/TerriaConfig";
@@ -362,6 +365,42 @@ describe("Leaflet Model", function () {
 
       expect(layerOpacity(baseMap)).toBe(1);
       expect(layerOpacity(overlay)).toBe(0.5);
+    });
+
+    it("updates a layer's opacity without syncing all the imagery again", function () {
+      // A cross-fade changes the alpha of an item's ImageryParts every frame (this item's
+      // own mapItems are plain objects, so give it ImageryParts like a cross-fading item's)
+      const overlay = makeItem("test-overlay", 0.5);
+      const parts = new ImageryParts({
+        imageryProvider: new UrlTemplateImageryProvider({
+          url: L.Util.emptyImageUrl
+        }),
+        alpha: 0.5
+      });
+      Object.defineProperty(overlay, "mapItems", { get: () => [parts] });
+      runInAction(() => viewerItems.set([overlay]));
+
+      const opacity = () => {
+        let result: number | undefined;
+        leaflet.map.eachLayer((layer) => {
+          if (
+            layer instanceof ImageryProviderLeafletTileLayer &&
+            layer.imageryProvider === parts.imageryProvider
+          ) {
+            result = layer.options.opacity;
+          }
+        });
+        return result;
+      };
+      expect(opacity()).toBe(0.5);
+
+      // The imagery sync goes through every map layer, to remove the ones it no longer has
+      const eachLayer = spyOn(leaflet.map, "eachLayer").and.callThrough();
+      runInAction(() => {
+        parts.alpha = 0.3;
+      });
+      expect(eachLayer).not.toHaveBeenCalled();
+      expect(opacity()).toBe(0.3);
     });
   });
 });

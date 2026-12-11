@@ -7,7 +7,8 @@ import {
   makeObservable,
   observable,
   reaction,
-  runInAction
+  runInAction,
+  untracked
 } from "mobx";
 import { computedFn } from "mobx-utils";
 import Cartesian2 from "terriajs-cesium/Source/Core/Cartesian2";
@@ -455,8 +456,11 @@ export default class Leaflet extends GlobeOrMap {
       let zIndex = 100; // Start at an arbitrary value
       allImagery.reverse().forEach(({ item, parts, layer }) => {
         if (layer && parts.show) {
+          // Untracked: the reaction below keeps opacity up to date without re-running this
           layer.setOpacity(
-            item === this.terriaViewer.baseMap ? 1 : parts.alpha
+            item === this.terriaViewer.baseMap
+              ? 1
+              : untracked(() => parts.alpha)
           );
           layer.setZIndex(zIndex);
           zIndex++;
@@ -470,9 +474,25 @@ export default class Leaflet extends GlobeOrMap {
       });
     });
 
+    // Sets each imagery layer's opacity apart from the sync above, as a cross-fade changes
+    // alpha every frame
+    const imageryOpacityReactionDisposer = autorun(() => {
+      this.availableCatalogItems.filter(isDefined).forEach((item) => {
+        if (item === this.terriaViewer.baseMap) return;
+        item.mapItems.filter(ImageryParts.is).forEach((parts) => {
+          if (parts.imageryProvider === undefined || !parts.show) return;
+          this._createImageryLayer(
+            parts.imageryProvider,
+            parts.clippingRectangle
+          ).setOpacity(parts.alpha);
+        });
+      });
+    });
+
     return () => {
       dataSourcesReactionDisposer();
       imageryReactionDisposer();
+      imageryOpacityReactionDisposer();
     };
   }
 
