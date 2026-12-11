@@ -2,8 +2,7 @@
 # Posts a visual tests run's outcome on its PR, in one comment it keeps up to
 # date: each difference's before | diff | after image, and each new
 # component's screenshots, stored on a branch so the comment can show them.
-# With neither it only updates a comment the PR already has, so a clean run
-# doesn't notify anyone.
+# A clean run says so too, so whoever asked for the run sees it finished.
 #
 # With STAGE=running, as a run starts, it marks a comment the PR already has as
 # running again, and collapses its results as the previous ones.
@@ -192,7 +191,6 @@ if [ "$count" -gt 0 ] || [ "${#added[@]}" -gt 0 ]; then
     new_components "$shown"
   } > "$body"
 elif [ "$OUTCOME" = "success" ]; then
-  [ -n "$existing" ] || exit 0
   # shellcheck disable=SC2016 # The backticks are Markdown
   printf '%s\n## Visual tests: no differences\n\n%s compared with `%s`. [The run](%s)\n' \
     "$marker" "$SHA" "$BASE" "$RUN_URL" > "$body"
