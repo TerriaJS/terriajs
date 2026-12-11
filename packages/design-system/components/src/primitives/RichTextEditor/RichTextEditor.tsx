@@ -165,7 +165,7 @@ const RichTextEditorRoot = ({
   "aria-labelledby": labelledBy,
   "aria-describedby": describedBy,
   children
-}: RichTextEditorProps): ReactElement => {
+}: RichTextEditorProps): ReactElement | null => {
   const strings = useLocalizedStrings();
   const label =
     ariaLabel ??
@@ -190,6 +190,8 @@ const RichTextEditorRoot = ({
     onValueChangeRef.current = onValueChange;
   }, [onValueChange]);
 
+  // Not made yet in Next.js's first render, nor ever on a server, whatever
+  // Tiptap's types say
   const editor = useEditor({
     ...editorOptions,
     extensions: [
@@ -225,24 +227,30 @@ const RichTextEditorRoot = ({
     onUpdate: ({ editor: updated }) => {
       onValueChangeRef.current?.(updated.getJSON(), detailsOf(updated));
     }
-  });
+  }) as Editor | null;
 
   useEffect(() => {
+    if (!editor) return;
+
     editor.setOptions({ editorProps: { attributes } });
     editor.setEditable(!isDisabled && !isReadOnly, false);
   }, [editor, attributes, isDisabled, isReadOnly]);
 
   // A controlled value replaces what's there, unless it's what's there
   useEffect(() => {
-    if (value && !sameContent(value, editor.getJSON())) {
+    if (editor && value && !sameContent(value, editor.getJSON())) {
       editor.commands.setContent(value, { emitUpdate: false });
     }
   }, [editor, value]);
 
   const context = useMemo(
-    () => ({ editor, isDisabled, isReadOnly, maxLength, videoProviders }),
+    () =>
+      editor && { editor, isDisabled, isReadOnly, maxLength, videoProviders },
     [editor, isDisabled, isReadOnly, maxLength, videoProviders]
   );
+
+  // Its parts need the editor, so it shows once it's made
+  if (!context) return null;
 
   return (
     <RichTextEditorContext.Provider value={context}>

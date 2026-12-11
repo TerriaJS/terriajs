@@ -1969,6 +1969,23 @@ describe("RichTextEditor", () => {
     expect(owned).toHaveLength(5);
   });
 
+  it("renders once its editor is made, as in Next.js, which makes it after the first render", async () => {
+    // What Tiptap does in Next.js, and on a server, where it's never made
+    const madeAfterFirstRender = { immediatelyRender: false, autofocus: false };
+    await render(
+      <Form
+        defaultValue="<p>Harbour</p>"
+        editorOptions={madeAfterFirstRender}
+      />
+    );
+
+    await textbox().getByText("Harbour").click();
+    await userEvent.keyboard("{End}s");
+
+    await expect.poll(html).toBe("<p>Harbours</p>");
+    await expect.element(page.getByText("8 characters")).toBeVisible();
+  });
+
   it("clears everything in it", async () => {
     await render(<Form defaultValue="<p>Harbour</p><p>Bridge</p>" />);
 
