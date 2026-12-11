@@ -1,4 +1,5 @@
 import L from "leaflet";
+import Cartesian2 from "terriajs-cesium/Source/Core/Cartesian2";
 import Cartesian3 from "terriajs-cesium/Source/Core/Cartesian3";
 import Color from "terriajs-cesium/Source/Core/Color";
 import JulianDate from "terriajs-cesium/Source/Core/JulianDate";
@@ -86,8 +87,8 @@ describe("LeafletVisualizer", function () {
       );
     }
 
-    /** Alpha of the billboard canvas at an offset (CSS pixels) from the billboard's position */
-    function alphaAt(dx: number, dy: number) {
+    /** RGBA of the billboard canvas at an offset (CSS pixels) from the billboard's position */
+    function pixelAt(dx: number, dy: number) {
       const c = canvas()!;
       const rect = c.getBoundingClientRect();
       const containerRect = container.getBoundingClientRect();
@@ -100,7 +101,11 @@ describe("LeafletVisualizer", function () {
         (c.height / rect.height);
       return c
         .getContext("2d")!
-        .getImageData(Math.floor(x), Math.floor(y), 1, 1).data[3];
+        .getImageData(Math.floor(x), Math.floor(y), 1, 1).data;
+    }
+
+    function alphaAt(dx: number, dy: number) {
+      return pixelAt(dx, dy)[3];
     }
 
     /** A Leaflet mouse event at an offset (CSS pixels) from the billboard's position */
@@ -192,6 +197,69 @@ describe("LeafletVisualizer", function () {
       expect(container.style.getPropertyPriority("cursor")).toBe("important");
       map.fire("mousemove", mouseEventAt(40, 0, "mousemove"));
       expect(container.style.getPropertyValue("cursor")).toBe("");
+    });
+
+    it("keeps the pointer cursor while another layer's icon is under the mouse", async function () {
+      // Another layer's icon, 10 pixels to the right, overlapping this one
+      const other = new CustomDataSource();
+      other.entities.add(
+        new Entity({
+          position: Cartesian3.fromDegrees(0, 0) as any,
+          billboard: new BillboardGraphics({
+            image,
+            width: 24,
+            height: 24,
+            pixelOffset: new Cartesian2(10, 0) as any
+          })
+        })
+      );
+      const otherVisualizer = new LeafletVisualizer().visualizersCallback(
+        scene,
+        undefined,
+        other
+      )[0];
+      update();
+      otherVisualizer.update(JulianDate.now());
+      await drawn();
+      const cursor = () => container.style.getPropertyValue("cursor");
+      map.fire("mousemove", mouseEventAt(0, 0, "mousemove"));
+      expect(cursor()).toBe("pointer");
+      // Off this layer's icon, still on the other's
+      map.fire("mousemove", mouseEventAt(18, 0, "mousemove"));
+      expect(cursor()).toBe("pointer");
+      map.fire("mousemove", mouseEventAt(40, 0, "mousemove"));
+      expect(cursor()).toBe("");
+      otherVisualizer.destroy();
+    });
+
+    it("draws a billboard moved south over the billboards north of it", async function () {
+      const white = document.createElement("canvas");
+      white.width = 1;
+      white.height = 1;
+      const ctx = white.getContext("2d")!;
+      ctx.fillStyle = "white";
+      ctx.fillRect(0, 0, 1, 1);
+      entity.billboard!.image = white.toDataURL() as any;
+      entity.billboard!.color = Color.RED as any;
+      // A blue icon a few pixels north, overlapping the red one
+      const blue = dataSource.entities.add(
+        new Entity({
+          position: Cartesian3.fromDegrees(0, 1) as any,
+          billboard: new BillboardGraphics({
+            image: white.toDataURL(),
+            color: Color.BLUE,
+            width: 24,
+            height: 24
+          })
+        })
+      );
+      update();
+      await drawn();
+      expect(Array.from(pixelAt(0, 0))).toEqual([255, 0, 0, 255]);
+      blue.position = Cartesian3.fromDegrees(0, -1) as any;
+      update();
+      await drawn();
+      expect(Array.from(pixelAt(0, 0))).toEqual([0, 0, 255, 255]);
     });
 
     it("includes billboards in getLatLngBounds", async function () {

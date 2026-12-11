@@ -3,6 +3,7 @@ import Color from "terriajs-cesium/Source/Core/Color";
 import {
   BillboardImageCache,
   BillboardItem,
+  getSprite,
   leafletZoomEasing,
   RELEASED_IMAGES_MS
 } from "../../../lib/Map/Leaflet/LeafletBillboardCanvas";
@@ -60,10 +61,33 @@ describe("LeafletBillboardCanvas", function () {
 
     it("hit-tests the icon rectangle", function () {
       const i = item();
+      i.cacheLayout();
       expect(i.contains(100, 100, 100, 100)).toBe(true);
       expect(i.contains(100, 100, 104, 109)).toBe(true);
       expect(i.contains(100, 100, 106, 100)).toBe(false);
       expect(i.contains(100, 100, 100, 111)).toBe(false);
+    });
+  });
+
+  describe("getSprite", function () {
+    function canvas(width: number, height: number) {
+      const result = document.createElement("canvas");
+      result.width = width;
+      result.height = height;
+      return result;
+    }
+
+    it("uses a canvas that's already the drawn size as it is", function () {
+      const image = canvas(20, 10);
+      expect(getSprite(image, 10, 5, 2)).toBe(image);
+    });
+
+    it("renders an image at the drawn size once", function () {
+      const image = canvas(20, 10);
+      const sprite = getSprite(image, 20, 10, 2);
+      expect(sprite).not.toBe(image);
+      expect([sprite.width, sprite.height]).toEqual([40, 20]);
+      expect(getSprite(image, 20, 10, 2)).toBe(sprite);
     });
   });
 

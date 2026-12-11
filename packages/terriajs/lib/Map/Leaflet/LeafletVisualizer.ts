@@ -505,8 +505,7 @@ class LeafletGeomVisualizer {
       item = details.layer = new BillboardItem<Entity>(entity, latlng);
       billboards.setItem(entity.id, item);
     } else if (!item.latlng.equals(latlng)) {
-      item.latlng = latlng;
-      changed = true;
+      billboards.moveItem(item, latlng);
     }
 
     // Reload the image only when it, or its tint, changes

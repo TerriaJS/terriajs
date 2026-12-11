@@ -13,6 +13,9 @@ const PADDING = 0.2;
 /** Size (device pixels) of the cells used to skip identical icons drawn on top of each other */
 const DEDUPE_CELL = 2;
 
+/** Size (CSS pixels) of the cells used to find the icons under the mouse */
+const HIT_CELL = 64;
+
 /** Duration of Leaflet's zoom animation (leaflet.css: `transform 0.25s cubic-bezier(0, 0, 0.25, 1)`) */
 export const ZOOM_ANIMATION_MS = 250;
 
@@ -94,15 +97,12 @@ export class BillboardItem<T = unknown> {
     );
   }
 
-  /** Whether canvas point (px, py) is inside the icon (rotation ignored) */
+  /** Whether canvas point (px, py) is inside the icon (rotation ignored), as of the last cacheLayout */
   contains(x: number, y: number, px: number, py: number) {
-    const left = x - this.anchorX;
-    const top = y - this.anchorY;
+    const left = x - this.ax;
+    const top = y - this.ay;
     return (
-      px >= left &&
-      px <= left + this.drawWidth &&
-      py >= top &&
-      py <= top + this.drawHeight
+      px >= left && px <= left + this.dw && py >= top && py <= top + this.dh
     );
   }
 }
@@ -121,7 +121,11 @@ export class BillboardCanvasLayer<T = unknown> extends L.Layer {
   private _cssWidth = 0;
   private _cssHeight = 0;
   private _dpr = 1;
-  /** Items in draw order (by screen y, so lower icons overlap higher ones, as DOM markers did) */
+  /**
+   * Items in draw order: by latitude, north first, so lower icons overlap higher ones, as DOM
+   * markers did. Screen y follows latitude at every zoom, so it's sorted only when items are
+   * added, removed or moved, not on every zoom frame of a flyTo or pinch zoom.
+   */
   private _order: BillboardItem<T>[] = [];
   private _orderDirty = true;
   private _redrawFrame: number | undefined;
@@ -130,6 +134,9 @@ export class BillboardCanvasLayer<T = unknown> extends L.Layer {
   /** Positions while animating a zoom: [x0, y0, x1, y1, ...] for _order */
   private _animPos: Float64Array | undefined;
   private _hovering = false;
+  /** Items overlapping each HIT_CELL, in draw order; built on the first hit test after a full draw */
+  private _hitCells: BillboardItem<T>[][] | undefined;
+  private _hitCellsWide = 0;
   /** Which sprites have been drawn at which device pixels in the current frame */
   private readonly _drawn = new DrawnPixels();
   /** Bumped whenever items change, so _reset knows when it can skip */
@@ -150,6 +157,13 @@ export class BillboardCanvasLayer<T = unknown> extends L.Layer {
       this._items.set(id, item);
       this._orderDirty = true;
     }
+    this.redraw();
+  }
+
+  /** Moves an item to a new position */
+  moveItem(item: BillboardItem<T>, latlng: L.LatLng) {
+    if (latlng.lat !== item.latlng.lat) this._orderDirty = true;
+    item.latlng = latlng;
     this.redraw();
   }
 
@@ -202,7 +216,7 @@ export class BillboardCanvasLayer<T = unknown> extends L.Layer {
     this._canvas?.remove();
     this._canvas = undefined;
     this._ctx = null;
-    if (this._hovering) setPointerCursor(map, false);
+    if (this._hovering) setHovering(map, this, false);
     this._hovering = false;
     return this;
   }
@@ -271,9 +285,13 @@ export class BillboardCanvasLayer<T = unknown> extends L.Layer {
       item.y = p.y - origin.y;
       item.cacheLayout();
     }
-    // Sort by screen y: the order only changes with positions or the item set
-    this._order = [...this._items.values()].sort((a, b) => a.y - b.y);
-    this._orderDirty = false;
+    this._hitCells = undefined;
+    if (this._orderDirty) {
+      this._order = [...this._items.values()].sort(
+        (a, b) => b.latlng.lat - a.latlng.lat
+      );
+      this._orderDirty = false;
+    }
     this._draw();
   }
 
@@ -392,10 +410,42 @@ export class BillboardCanvasLayer<T = unknown> extends L.Layer {
     if (this._animating || !e.layerPoint) return;
     const px = e.layerPoint.x - this._origin.x;
     const py = e.layerPoint.y - this._origin.y;
-    for (let i = this._order.length - 1; i >= 0; i--) {
-      const item = this._order[i];
-      if (item.image && item.contains(item.x, item.y, px, py)) return item;
+    const cells = this._getHitCells();
+    const cx = Math.floor(px / HIT_CELL);
+    const cy = Math.floor(py / HIT_CELL);
+    if (cx < 0 || cy < 0 || cx >= this._hitCellsWide) return;
+    const items = cells[cy * this._hitCellsWide + cx];
+    if (!items) return;
+    for (let i = items.length - 1; i >= 0; i--) {
+      const item = items[i];
+      if (item.contains(item.x, item.y, px, py)) return item;
     }
+  }
+
+  /**
+   * Hit-testing every icon on every mousemove took about 8 ms with 150,000 icons: index the
+   * drawn icons by the cells they overlap, so a hit test only checks the icons near the mouse.
+   */
+  private _getHitCells(): BillboardItem<T>[][] {
+    if (this._hitCells) return this._hitCells;
+    const wide = (this._hitCellsWide = Math.ceil(this._cssWidth / HIT_CELL));
+    const high = Math.ceil(this._cssHeight / HIT_CELL);
+    const cells: BillboardItem<T>[][] = (this._hitCells = []);
+    for (const item of this._order) {
+      if (!item.image) continue;
+      const left = item.x - item.ax;
+      const top = item.y - item.ay;
+      const x0 = Math.max(0, Math.floor(left / HIT_CELL));
+      const x1 = Math.min(wide - 1, Math.floor((left + item.dw) / HIT_CELL));
+      const y0 = Math.max(0, Math.floor(top / HIT_CELL));
+      const y1 = Math.min(high - 1, Math.floor((top + item.dh) / HIT_CELL));
+      for (let y = y0; y <= y1; y++) {
+        for (let x = x0; x <= x1; x++) {
+          (cells[y * wide + x] ??= []).push(item);
+        }
+      }
+    }
+    return cells;
   }
 
   private _onClick(e: L.LeafletMouseEvent) {
@@ -412,7 +462,7 @@ export class BillboardCanvasLayer<T = unknown> extends L.Layer {
     const hovering = this._hit(e) !== undefined;
     if (hovering !== this._hovering && this._map) {
       this._hovering = hovering;
-      setPointerCursor(this._map, hovering);
+      setHovering(this._map, this, hovering);
     }
   }
 }
@@ -460,6 +510,21 @@ class DrawnPixels {
   }
 }
 
+/** Billboard layers with the mouse over one of their icons, by map */
+const hoveringLayers = new WeakMap<L.Map, Set<object>>();
+
+/** Records whether a layer is hovering, and shows the pointer while any layer on the map is */
+function setHovering(map: L.Map, layer: object, hovering: boolean) {
+  let layers = hoveringLayers.get(map);
+  if (!layers) {
+    layers = new Set();
+    hoveringLayers.set(map, layers);
+  }
+  if (hovering) layers.add(layer);
+  else layers.delete(layer);
+  setPointerCursor(map, layers.size > 0);
+}
+
 /**
  * Show or clear the pointer cursor over the map. Set inline as important: Terria's stylesheet has
  * `.leaflet-container { cursor: auto !important }`, and Leaflet's .leaflet-grab would win over
@@ -474,20 +539,30 @@ function setPointerCursor(map: L.Map, on: boolean) {
 /** Images pre-rendered at each size they're drawn at, by source image */
 const sprites = new WeakMap<object, Map<string, HTMLCanvasElement>>();
 
-/** The image rendered at width x height CSS pixels for this device pixel ratio, created once */
-function getSprite(
+/**
+ * The image rendered at width x height CSS pixels for this device pixel ratio, created once. A
+ * canvas already that size (a label, or a tinted image) is used as it is.
+ */
+export function getSprite(
   image: CanvasImageSource,
   width: number,
   height: number,
   dpr: number
 ): HTMLCanvasElement {
+  const pw = Math.max(1, Math.round(width * dpr));
+  const ph = Math.max(1, Math.round(height * dpr));
+  if (
+    image instanceof HTMLCanvasElement &&
+    image.width === pw &&
+    image.height === ph
+  ) {
+    return image;
+  }
   let bySize = sprites.get(image);
   if (!bySize) {
     bySize = new Map();
     sprites.set(image, bySize);
   }
-  const pw = Math.max(1, Math.round(width * dpr));
-  const ph = Math.max(1, Math.round(height * dpr));
   const key = `${pw}x${ph}`;
   let sprite = bySize.get(key);
   if (!sprite) {
