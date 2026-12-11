@@ -260,9 +260,11 @@ export default class TimeStepTransition {
     return () => cancelAnimationFrame(frame);
   }
 
+  // `stale` stays opaque under `current`: fading both would let the map show through
+  // mid-fade (two layers at 0.5 cover only 75%), dimming full-screen rasters.
   private applyAlpha() {
     if (this.current) this.current.alpha = this.targetAlpha * this.progress;
-    if (this.stale) this.stale.alpha = this.targetAlpha * (1 - this.progress);
+    if (this.stale) this.stale.alpha = this.targetAlpha;
   }
 
   private cancel() {

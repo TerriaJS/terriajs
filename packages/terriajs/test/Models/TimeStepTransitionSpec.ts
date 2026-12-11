@@ -100,6 +100,24 @@ describe("TimeStepTransition", function () {
     expect(shown()).toEqual([{ provider: b, alpha: 0.8 }]);
   });
 
+  it("keeps the previous provider opaque while the new one fades in over it", async function () {
+    settings = { ...settings, duration: 1000 };
+    const a = provider();
+    const b = provider();
+    runInAction(() => current.set(parts(a)));
+    transition.start();
+
+    setStep(parts(b), "2021");
+    loadTiles(b);
+    await wait(SETTLE_AND_FADE_MS);
+
+    const [incoming, previous] = shown();
+    expect(incoming.provider).toBe(b);
+    expect(incoming.alpha).toBeGreaterThan(0);
+    expect(incoming.alpha).toBeLessThan(0.8);
+    expect(previous).toEqual({ provider: a, alpha: 0.8 });
+  });
+
   it("reads computed settings inside an action once the tiles have loaded", async function () {
     // Like the crossFade traits, whose values are computeds
     settings = observable({
