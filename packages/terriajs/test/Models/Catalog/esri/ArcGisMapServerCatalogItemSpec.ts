@@ -1,5 +1,5 @@
 import i18next from "i18next";
-import { configure, runInAction } from "mobx";
+import { configure, runInAction, when } from "mobx";
 import { http, HttpResponse } from "msw";
 import WebMercatorTilingScheme from "terriajs-cesium/Source/Core/WebMercatorTilingScheme";
 import ArcGisMapServerImageryProvider from "terriajs-cesium/Source/Scene/ArcGisMapServerImageryProvider";
@@ -936,6 +936,36 @@ describe("ArcGisMapServerCatalogItem", function () {
       const imageryProvider = item.mapItems[0]
         .imageryProvider as ArcGisMapServerImageryProvider;
       expect(imageryProvider.parameters.time).toBe(defaultCurrentTime);
+    });
+
+    it("pre-loads the next time step while the timeline is playing", async function () {
+      const terria = new Terria({ baseUrl: "./" });
+      runInAction(() => {
+        item = new ArcGisMapServerCatalogItem("test", terria);
+        item.setTrait(
+          CommonStrata.definition,
+          "url",
+          "http://example.com/cadastre_history/MapServer"
+        );
+      });
+      await item.loadMapItems();
+
+      const [current, next] = item.discreteTimes!.slice(1, 3);
+      runInAction(() => {
+        item.setTrait(CommonStrata.user, "currentTime", current.time);
+        item.setTrait(CommonStrata.user, "isPaused", false);
+        terria.timelineStack.addToTop(item);
+      });
+      await when(() => item.mapItems.length === 2, { timeout: 5000 });
+
+      const [currentProvider, nextProvider] = item.mapItems.map(
+        (mapItem) => mapItem.imageryProvider as ArcGisMapServerImageryProvider
+      );
+      expect(currentProvider.parameters.time).toBe(
+        new Date(current.time).getTime()
+      );
+      expect(nextProvider.parameters.time).toBe(new Date(next.time).getTime());
+      expect(nextProvider).not.toBe(currentProvider);
     });
 
     it("can load a layer, querying time without window if timeWindowUnit is invalid", async function () {
