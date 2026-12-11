@@ -160,6 +160,23 @@ export default class TimeStepTransition {
 
     this.cancel();
 
+    // Back to the time step that is still on screen as the stale one (eg stepping back, then
+    // forward again before the new one has loaded): show it straight away, and let it be picked
+    if (
+      incoming?.imageryProvider &&
+      incoming.imageryProvider === this.stale?.imageryProvider
+    ) {
+      restorePickFeatures(incoming.imageryProvider);
+      this.current = this.stale;
+      this.current.show = incoming.show;
+      this.current.clippingRectangle = incoming.clippingRectangle;
+      this.stale = undefined;
+      this.currentLoaded = true;
+      this.progress = 1;
+      this.applyAlpha();
+      return;
+    }
+
     // Show it straight away if cross-fading is disabled, nothing is on screen yet, or the time
     // step hasn't changed - unless we are waiting for a provider for a new time step
     const waitingForProvider = !!this.stale && !this.current;
@@ -260,9 +277,24 @@ function copyParts(parts: ImageryParts) {
   });
 }
 
+/** Providers whose picking a transition turned off, so it can turn it back on */
+const pickingDisabled = new WeakSet<ImageryProvider>();
+
 /** Only the current layer should return features when the map is clicked */
 function disablePickFeatures(provider: ImageryProvider | undefined) {
-  if (provider && "enablePickFeatures" in provider) {
-    (provider as { enablePickFeatures: boolean }).enablePickFeatures = false;
+  if (
+    provider &&
+    "enablePickFeatures" in provider &&
+    provider.enablePickFeatures
+  ) {
+    provider.enablePickFeatures = false;
+    pickingDisabled.add(provider);
+  }
+}
+
+/** Turn picking back on for a provider that is shown as the current layer again */
+function restorePickFeatures(provider: ImageryProvider) {
+  if ("enablePickFeatures" in provider && pickingDisabled.delete(provider)) {
+    provider.enablePickFeatures = true;
   }
 }

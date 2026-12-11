@@ -231,6 +231,22 @@ describe("TimeStepTransition", function () {
     expect(shown().map((p) => p.provider)).toEqual([c, b]);
   });
 
+  it("shows the previous time step straight away when stepping back to it before the new one loads", function () {
+    const a = provider();
+    const b = provider();
+    runInAction(() => current.set(parts(b)));
+    transition.start();
+
+    // Step back to A, then forward to B again before A has loaded. B is still on screen,
+    // and its provider is reused (eg kept alive as the pre-rendered next time step).
+    setStep(parts(a), "2019");
+    expect(b.enablePickFeatures).toBe(false);
+    setStep(parts(b), "2020");
+
+    expect(shown()).toEqual([{ provider: b, alpha: 0.8 }]);
+    expect(b.enablePickFeatures).toBe(true);
+  });
+
   it("doesn't keep the previous time step past the timeout while the time keeps changing", async function () {
     settings = { ...settings, timeout: 300 };
     const a = provider();
