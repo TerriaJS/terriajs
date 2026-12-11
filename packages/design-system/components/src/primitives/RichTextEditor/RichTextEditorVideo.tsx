@@ -11,6 +11,7 @@ import { Popover } from "../Popover";
 import { ToggleButton } from "../ToggleButton";
 import { Toolbar } from "../Toolbar";
 import {
+  useEditingPopover,
   useRichTextEditor,
   useRichTextEditorState
 } from "./RichTextEditorContext";
@@ -129,7 +130,7 @@ const RichTextEditorVideo = ({
 }: RichTextEditorVideoProps): ReactElement => {
   const { editor, isDisabled, isReadOnly } = useRichTextEditor();
   const strings = useLocalizedStrings();
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useEditingPopover();
   const isVideo = useRichTextEditorState((current) =>
     current.isActive("videoEmbed")
   );

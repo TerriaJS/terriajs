@@ -19,6 +19,7 @@ import { Separator } from "../Separator";
 import { ToggleButton } from "../ToggleButton";
 import { Toolbar } from "../Toolbar";
 import {
+  useEditingPopover,
   useRichTextEditor,
   useRichTextEditorState
 } from "./RichTextEditorContext";
@@ -171,7 +172,7 @@ const RichTextEditorLink = ({
 }: RichTextEditorLinkProps): ReactElement => {
   const { editor, isDisabled, isReadOnly } = useRichTextEditor();
   const strings = useLocalizedStrings();
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useEditingPopover();
   const canLink = useRichTextEditorState(canFormatText);
   const isLink = useRichTextEditorState((current) => current.isActive("link"));
   const name = ariaLabel ?? strings.format("richTextEditor.link");

@@ -28,6 +28,7 @@ import {
 } from "react-aria-components/Group";
 import { useLocalizedStrings } from "../../i18n/useLocalizedStrings";
 import { CaptionedImage } from "./captionedImage";
+import { EditsWhenEditable, FROM_VALUE } from "./editsWhenEditable";
 import { isEmpty } from "./isEmpty";
 import { isLinkable } from "./linkAddress";
 import { LinkFollowsText } from "./linkFollowsText";
@@ -201,6 +202,7 @@ const RichTextEditorRoot = ({
       StarterKit.configure({
         link: { openOnClick: false, isAllowedUri: (url) => isLinkable(url) }
       }),
+      EditsWhenEditable,
       LinkFollowsText,
       LinkOpensOnModifierClick,
       // Text is one or the other: either turns the other off
@@ -239,7 +241,11 @@ const RichTextEditorRoot = ({
   // A controlled value replaces what's there, unless it's what's there
   useEffect(() => {
     if (editor && value && !sameContent(value, editor.getJSON())) {
-      editor.commands.setContent(value, { emitUpdate: false });
+      editor
+        .chain()
+        .setMeta(FROM_VALUE, true)
+        .setContent(value, { emitUpdate: false })
+        .run();
     }
   }, [editor, value]);
 

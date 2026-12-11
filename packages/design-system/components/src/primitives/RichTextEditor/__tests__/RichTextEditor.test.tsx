@@ -1986,6 +1986,36 @@ describe("RichTextEditor", () => {
     await expect.element(page.getByText("8 characters")).toBeVisible();
   });
 
+  describe("made read-only with a control open", () => {
+    it("closes its colors", async () => {
+      const { rerender } = await render(<Form defaultValue="<p>Harbour</p>" />);
+
+      await textbox().click();
+      await userEvent.keyboard(selectAll);
+      await button("Text color").click();
+      await expect
+        .element(page.getByRole("dialog", { name: "Text color" }))
+        .toBeVisible();
+      await rerender(<Form defaultValue="<p>Harbour</p>" isReadOnly />);
+
+      await expect
+        .element(page.getByRole("dialog", { name: "Text color" }))
+        .not.toBeInTheDocument();
+    });
+
+    it("changes nothing from a menu still open", async () => {
+      const { rerender } = await render(<Form defaultValue="<p>Harbour</p>" />);
+
+      await textbox().getByText("Harbour").click();
+      await button("Alignment").click();
+      await rerender(<Form defaultValue="<p>Harbour</p>" isReadOnly />);
+      await page.getByRole("menuitemradio", { name: "Align center" }).click();
+
+      await expect.element(textbox().getByText("Harbour")).toBeVisible();
+      expect(html()).not.toContain("text-align");
+    });
+  });
+
   it("clears everything in it", async () => {
     await render(<Form defaultValue="<p>Harbour</p><p>Bridge</p>" />);
 

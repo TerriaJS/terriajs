@@ -11,7 +11,7 @@ import {
 } from "@terria/design-system-icons";
 import type { ChainedCommands, Editor } from "@tiptap/react";
 import { BubbleMenu } from "@tiptap/react/menus";
-import { useState, type ReactElement, type ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import type { LocalizedStringKey } from "../../i18n/strings";
 import { useLocalizedStrings } from "../../i18n/useLocalizedStrings";
 import { Button } from "../Button";
@@ -21,6 +21,7 @@ import { ToggleButton } from "../ToggleButton";
 import { Toolbar } from "../Toolbar";
 import { Kbd, type KbdKey } from "../Kbd";
 import {
+  useEditingPopover,
   useRichTextEditor,
   useRichTextEditorState
 } from "./RichTextEditorContext";
@@ -53,7 +54,7 @@ const RichTextEditorTable = ({
       current.can().insertTable({ rows: 3, cols: 3, withHeaderRow: true })
   );
   const name = ariaLabel ?? strings.format("richTextEditor.table");
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useEditingPopover();
 
   return (
     <Popover isOpen={isOpen} onOpenChange={setIsOpen}>

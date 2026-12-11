@@ -14,6 +14,7 @@ import { Popover } from "../Popover";
 import { ToggleButton } from "../ToggleButton";
 import { Toolbar } from "../Toolbar";
 import {
+  useEditingPopover,
   useRichTextEditor,
   useRichTextEditorState
 } from "./RichTextEditorContext";
@@ -125,7 +126,7 @@ const RichTextEditorImage = ({
 }: RichTextEditorImageProps): ReactElement => {
   const { editor, isDisabled, isReadOnly } = useRichTextEditor();
   const strings = useLocalizedStrings();
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useEditingPopover();
   const isImage = useRichTextEditorState((current) =>
     current.isActive("image")
   );
