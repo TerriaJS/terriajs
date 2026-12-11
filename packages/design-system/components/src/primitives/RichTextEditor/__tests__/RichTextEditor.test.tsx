@@ -157,6 +157,20 @@ describe("RichTextEditor", () => {
     ).not.toBeNull();
   });
 
+  it("shows a placeholder it's given later", async () => {
+    const { rerender } = await render(<Editor placeholder="Tell the story" />);
+
+    await rerender(<Editor placeholder="Describe the walk" />);
+
+    await expect
+      .poll(() =>
+        textbox()
+          .element()
+          .querySelector("[data-placeholder='Describe the walk']")
+      )
+      .not.toBeNull();
+  });
+
   it("gives back its JSON with its HTML, text and counts as it's edited", async () => {
     const onValueChange =
       vi.fn<NonNullable<RichTextEditorProps["onValueChange"]>>();

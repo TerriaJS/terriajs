@@ -69,7 +69,8 @@ type RichTextEditorProps = {
   ) => void;
   /** Shown while it's empty */
   placeholder?: string;
-  /** The most characters it takes */
+  /** The most characters it takes. Read once, as it's made: to change
+   * it, remake the editor, as with a new key */
   maxLength?: number;
   isDisabled?: boolean;
   /** Focusable and readable, but not editable */
@@ -156,7 +157,7 @@ const RichTextEditorRoot = ({
   defaultValue,
   onValueChange,
   placeholder,
-  maxLength,
+  maxLength: givenMaxLength,
   isDisabled = false,
   isReadOnly = false,
   videoProviders: givenVideoProviders = VIDEO_PROVIDERS,
@@ -183,10 +184,13 @@ const RichTextEditorRoot = ({
       }),
     [label, labelledBy, describedBy, placeholder, isDisabled, isReadOnly]
   );
-  // As the editor was made with them, for its video form too
+  // As the editor was made with them, for its video form and count too
   const [videoProviders] = useState(givenVideoProviders);
+  const [maxLength] = useState(givenMaxLength);
   // The latest handler, as the editor keeps the one it was made with
   const onValueChangeRef = useRef(onValueChange);
+  // Its placeholder, as the editor draws it
+  const placeholderRef = useRef(placeholder);
   useEffect(() => {
     onValueChangeRef.current = onValueChange;
   }, [onValueChange]);
@@ -219,7 +223,10 @@ const RichTextEditorRoot = ({
       }),
       VideoEmbed.configure({ providers: videoProviders }),
       TextAlign.configure({ types: ["heading", "paragraph"] }),
-      Placeholder.configure({ placeholder: placeholder ?? "" }),
+      // eslint-disable-next-line react-hooks/refs -- Tiptap calls it as it draws the placeholder, for the one it has now
+      Placeholder.configure({
+        placeholder: () => placeholderRef.current ?? ""
+      }),
       CharacterCount.configure({ limit: maxLength ?? null }),
       ...extensions
     ],
@@ -237,6 +244,14 @@ const RichTextEditorRoot = ({
     editor.setOptions({ editorProps: { attributes } });
     editor.setEditable(!isDisabled && !isReadOnly, false);
   }, [editor, attributes, isDisabled, isReadOnly]);
+
+  // The placeholder is redrawn as it changes
+  useEffect(() => {
+    if (!editor || placeholderRef.current === placeholder) return;
+
+    placeholderRef.current = placeholder;
+    editor.view.dispatch(editor.state.tr);
+  }, [editor, placeholder]);
 
   // A controlled value replaces what's there, unless it's what's there
   useEffect(() => {
