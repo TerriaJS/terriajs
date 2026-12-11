@@ -16,24 +16,6 @@ const DEDUPE_CELL = 2;
 /** Size (CSS pixels) of the cells used to find the icons under the mouse */
 const HIT_CELL = 64;
 
-/** Duration of Leaflet's zoom animation (leaflet.css: `transform 0.25s cubic-bezier(0, 0, 0.25, 1)`) */
-export const ZOOM_ANIMATION_MS = 250;
-
-/** Progress (0 to 1) along Leaflet's zoom easing, cubic-bezier(0, 0, 0.25, 1), at time fraction t */
-export function leafletZoomEasing(t: number): number {
-  // Control points P1 = (0, 0), P2 = (0.25, 1): solve x(u) = t by bisection, return y(u)
-  const x = (u: number) => 0.75 * (1 - u) * u * u + u * u * u;
-  const y = (u: number) => 3 * (1 - u) * u * u + u * u * u;
-  let lo = 0;
-  let hi = 1;
-  for (let i = 0; i < 20; i++) {
-    const mid = (lo + hi) / 2;
-    if (x(mid) < t) lo = mid;
-    else hi = mid;
-  }
-  return y((lo + hi) / 2);
-}
-
 /** One billboard on the canvas. Fields mirror the Cesium BillboardGraphics values used to draw it. */
 export class BillboardItem<T = unknown> {
   image: CanvasImageSource | undefined;
@@ -129,10 +111,6 @@ export class BillboardCanvasLayer<T = unknown> extends L.Layer {
   private _order: BillboardItem<T>[] = [];
   private _orderDirty = true;
   private _redrawFrame: number | undefined;
-  private _animFrame: number | undefined;
-  private _animating = false;
-  /** Positions while animating a zoom: [x0, y0, x1, y1, ...] for _order */
-  private _animPos: Float64Array | undefined;
   private _hovering = false;
   /** Items overlapping each HIT_CELL, in draw order; built on the first hit test after a full draw */
   private _hitCells: BillboardItem<T>[][] | undefined;
@@ -184,9 +162,7 @@ export class BillboardCanvasLayer<T = unknown> extends L.Layer {
   /** Redraws on the next animation frame (coalesced) */
   redraw() {
     this._version++;
-    if (!this._map || this._redrawFrame !== undefined || this._animating) {
-      return;
-    }
+    if (!this._map || this._redrawFrame !== undefined) return;
     this._redrawFrame = requestAnimationFrame(() => {
       this._redrawFrame = undefined;
       this._reset();
@@ -194,9 +170,10 @@ export class BillboardCanvasLayer<T = unknown> extends L.Layer {
   }
 
   onAdd(_map: L.Map) {
+    // leaflet-zoom-animated: Leaflet's stylesheet animates its transform in step with the tiles
     const canvas = (this._canvas = L.DomUtil.create(
       "canvas",
-      "leaflet-terria-billboards"
+      "leaflet-terria-billboards leaflet-zoom-animated"
     ) as HTMLCanvasElement);
     canvas.style.position = "absolute";
     canvas.style.zIndex = String(this._zIndex);
@@ -209,7 +186,6 @@ export class BillboardCanvasLayer<T = unknown> extends L.Layer {
   }
 
   onRemove(map: L.Map) {
-    this._stopAnimation();
     if (this._redrawFrame !== undefined)
       cancelAnimationFrame(this._redrawFrame);
     this._redrawFrame = undefined;
@@ -242,7 +218,8 @@ export class BillboardCanvasLayer<T = unknown> extends L.Layer {
     const map = this._map;
     const canvas = this._canvas;
     if (!map || !canvas || !this._ctx) return;
-    this._stopAnimation();
+    // Leave the canvas's zoom transform alone until the zoom animation ends
+    if (isAnimatingZoom(map)) return;
 
     const size = map.getSize();
     const dpr = window.devicePixelRatio || 1;
@@ -295,8 +272,8 @@ export class BillboardCanvasLayer<T = unknown> extends L.Layer {
     this._draw();
   }
 
-  /** Draws every billboard, at its last full-draw position or, while animating, at `positions` */
-  private _draw(positions?: Float64Array) {
+  /** Draws every billboard at its position from the last full draw */
+  private _draw() {
     const ctx = this._ctx;
     if (!ctx) return;
     const dpr = this._dpr;
@@ -315,12 +292,10 @@ export class BillboardCanvasLayer<T = unknown> extends L.Layer {
     for (let i = 0; i < order.length; i++) {
       const item = order[i];
       if (!item.image) continue;
-      const x = positions ? positions[2 * i] : item.x;
-      const y = positions ? positions[2 * i + 1] : item.y;
       const dw = item.dw;
       const dh = item.dh;
-      const left = x - item.ax;
-      const top = y - item.ay;
+      const left = item.x - item.ax;
+      const top = item.y - item.ay;
       // Skip icons entirely outside the canvas
       if (left > w || top > h || left + dw < 0 || top + dh < 0) continue;
       const sprite = getSprite(item.image, dw, dh, dpr);
@@ -357,57 +332,27 @@ export class BillboardCanvasLayer<T = unknown> extends L.Layer {
   }
 
   /**
-   * Animate a zoom by moving each icon from its current position to its position at the
-   * new zoom, with Leaflet's timing, keeping icon sizes constant (as DOM markers did).
+   * Animate a zoom by scaling the canvas with a CSS transform, as Leaflet does for tiles and its
+   * own vector renderers: the browser runs it in the same transition as the tiles, so icons stay
+   * on their positions however slow the page is. Icons scale with the map until the zoom ends
+   * and they're drawn again at their size.
    */
   private _animateZoom(e: L.ZoomAnimEvent) {
     const map = this._map as any;
-    if (!map || !this._ctx) return;
-    if (this._orderDirty) this._reset();
-
-    const order = this._order;
-    const from = this._animPos ?? new Float64Array(order.length * 2);
-    if (!this._animPos) {
-      for (let i = 0; i < order.length; i++) {
-        from[2 * i] = order[i].x;
-        from[2 * i + 1] = order[i].y;
-      }
-    }
-    // The canvas stays where it is during the animation; targets are in its coordinates
-    const to = new Float64Array(order.length * 2);
-    for (let i = 0; i < order.length; i++) {
-      const p = map._latLngToNewLayerPoint(order[i].latlng, e.zoom, e.center);
-      to[2 * i] = p.x - this._origin.x;
-      to[2 * i + 1] = p.y - this._origin.y;
-    }
-
-    this._stopAnimation();
-    this._animating = true;
-    const pos = (this._animPos = new Float64Array(order.length * 2));
-    const start = performance.now();
-    const step = (now: number) => {
-      const t = Math.min(1, (now - start) / ZOOM_ANIMATION_MS);
-      const k = leafletZoomEasing(t);
-      for (let i = 0; i < pos.length; i++) {
-        pos[i] = from[i] + (to[i] - from[i]) * k;
-      }
-      this._draw(pos);
-      // Hold the final frame until Leaflet's zoom event resets the view
-      this._animFrame = t < 1 ? requestAnimationFrame(step) : undefined;
-    };
-    step(start);
-  }
-
-  private _stopAnimation() {
-    if (this._animFrame !== undefined) cancelAnimationFrame(this._animFrame);
-    this._animFrame = undefined;
-    this._animating = false;
-    this._animPos = undefined;
+    if (!map || !this._canvas) return;
+    const offset = map._latLngToNewLayerPoint(
+      map.layerPointToLatLng(this._origin),
+      e.zoom,
+      e.center
+    );
+    L.DomUtil.setTransform(this._canvas, offset, map.getZoomScale(e.zoom));
+    // Always draw again when the zoom ends, which also replaces the transform
+    this._lastResetKey = "";
   }
 
   /** Topmost billboard under a map mouse event, if any */
   private _hit(e: L.LeafletMouseEvent): BillboardItem<T> | undefined {
-    if (this._animating || !e.layerPoint) return;
+    if (!this._map || isAnimatingZoom(this._map) || !e.layerPoint) return;
     const px = e.layerPoint.x - this._origin.x;
     const py = e.layerPoint.y - this._origin.y;
     const cells = this._getHitCells();
@@ -508,6 +453,11 @@ class DrawnPixels {
     bits[word] |= mask;
     return false;
   }
+}
+
+/** Whether Leaflet is running a zoom animation (it has no public API for this) */
+function isAnimatingZoom(map: L.Map): boolean {
+  return !!(map as any)._animatingZoom;
 }
 
 /** Billboard layers with the mouse over one of their icons, by map */

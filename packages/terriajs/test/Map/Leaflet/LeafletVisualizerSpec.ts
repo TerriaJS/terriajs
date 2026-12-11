@@ -262,6 +262,20 @@ describe("LeafletVisualizer", function () {
       expect(Array.from(pixelAt(0, 0))).toEqual([0, 0, 255, 255]);
     });
 
+    it("scales the canvas with the map while zooming, then draws icons at their size", async function () {
+      update();
+      await drawn();
+      map.setZoom(map.getZoom() + 1);
+      // Leaflet starts the zoom animation on the next frame
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      expect(canvas()!.style.transform).toContain("scale(2)");
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      await drawn();
+      expect(canvas()!.style.transform).not.toContain("scale");
+      expect(alphaAt(10, 0)).toBeGreaterThan(0);
+      expect(alphaAt(14, 0)).toBe(0);
+    });
+
     it("includes billboards in getLatLngBounds", async function () {
       update();
       await drawn();

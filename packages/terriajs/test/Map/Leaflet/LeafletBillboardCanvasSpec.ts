@@ -4,29 +4,10 @@ import {
   BillboardImageCache,
   BillboardItem,
   getSprite,
-  leafletZoomEasing,
   RELEASED_IMAGES_MS
 } from "../../../lib/Map/Leaflet/LeafletBillboardCanvas";
 
 describe("LeafletBillboardCanvas", function () {
-  describe("leafletZoomEasing", function () {
-    it("runs from 0 to 1", function () {
-      expect(leafletZoomEasing(0)).toBeCloseTo(0, 5);
-      expect(leafletZoomEasing(1)).toBeCloseTo(1, 5);
-    });
-
-    it("eases out like Leaflet's cubic-bezier(0, 0, 0.25, 1)", function () {
-      let previous = 0;
-      for (let t = 0.05; t <= 1; t += 0.05) {
-        const k = leafletZoomEasing(t);
-        expect(k).toBeGreaterThanOrEqual(previous);
-        previous = k;
-      }
-      // Ease-out: well past halfway at the midpoint
-      expect(leafletZoomEasing(0.5)).toBeGreaterThan(0.8);
-    });
-  });
-
   describe("BillboardItem", function () {
     function item() {
       const result = new BillboardItem({}, L.latLng(0, 0));
