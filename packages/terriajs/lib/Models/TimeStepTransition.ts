@@ -114,6 +114,19 @@ export default class TimeStepTransition {
     const parts = this.active
       ? filterOutUndefined([this.current, this.stale])
       : filterOutUndefined([currentParts]);
+    // The item's parts can already be for a provider `update` hasn't taken on yet: a map's
+    // imagery sync can run before the reaction that calls `update`. Keep that provider in, or
+    // the map would remove (and destroy) its layer - eg the pre-rendered next time step's, as
+    // it becomes the current one. `update` replaces it in the same batch, before a render.
+    if (
+      this.active &&
+      currentParts?.imageryProvider &&
+      !parts.some(
+        (part) => part.imageryProvider === currentParts.imageryProvider
+      )
+    ) {
+      parts.unshift(currentParts);
+    }
     // The next time step can be the stale one, eg after stepping backwards while playing
     if (
       next &&

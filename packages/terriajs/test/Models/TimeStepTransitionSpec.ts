@@ -275,4 +275,47 @@ describe("TimeStepTransition", function () {
     transition.start();
     expect(shown()).toEqual([{ provider: b, alpha: 0.8 }]);
   });
+
+  it("keeps the pre-rendered next time step in mapItems when it becomes the current one", function () {
+    // Like an item's mapItems, with the map's imagery sync (an autorun over them, which a map
+    // creates before the transition starts) - a provider missing from any run of the sync
+    // would have its layer removed and destroyed
+    const next = observable.box<ImageryParts | undefined>(undefined, {
+      deep: false
+    });
+    const item = observable({
+      get mapItems() {
+        return itemTransition.mapItems(next.get());
+      }
+    });
+    const itemTransition = TimeStepTransition.whileMapItemsObserved(item, {
+      current: () => current.get(),
+      time: () => time,
+      settings: () => settings
+    });
+    const a = provider();
+    const b = provider();
+    const c = provider();
+    runInAction(() => {
+      current.set(parts(a));
+      next.set(parts(b));
+    });
+
+    const synced: (ImageryProvider | undefined)[][] = [];
+    const disposeSync = autorun(() =>
+      synced.push(item.mapItems.map((p) => p.imageryProvider))
+    );
+    synced.length = 0;
+
+    // The next time step becomes the current one, and the one after it is pre-rendered
+    runInAction(() => {
+      time = "2021";
+      current.set(parts(b));
+      next.set(parts(c));
+    });
+
+    expect(synced.length).toBeGreaterThan(0);
+    expect(synced.filter((providers) => !providers.includes(b))).toEqual([]);
+    disposeSync();
+  });
 });
