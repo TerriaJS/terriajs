@@ -16,9 +16,9 @@ import EntityCollection from "terriajs-cesium/Source/DataSources/EntityCollectio
 import PolylineDashMaterialProperty from "terriajs-cesium/Source/DataSources/PolylineDashMaterialProperty";
 import PolylineGlowMaterialProperty from "terriajs-cesium/Source/DataSources/PolylineGlowMaterialProperty";
 import Property from "terriajs-cesium/Source/DataSources/Property";
+import LabelStyle from "terriajs-cesium/Source/Scene/LabelStyle";
 import isDefined from "../../Core/isDefined";
 import { convertCesiumDashNumberToDashArray } from "../../Models/Catalog/Esri/esriStyleToTableStyle";
-import LabelStyle from "terriajs-cesium/Source/Scene/LabelStyle";
 import {
   BillboardCanvasLayer,
   BillboardImageCache,
@@ -129,6 +129,8 @@ class LeafletGeomVisualizer {
    */
   private _dynamicEntities: Entity[] | undefined;
   private _stackOrder = 0;
+  /** Labels are rendered at this device pixel ratio */
+  private _devicePixelRatio = window.devicePixelRatio || 1;
 
   constructor(
     readonly leafletScene: LeafletScene,
@@ -236,6 +238,17 @@ class LeafletGeomVisualizer {
    */
   public update(time: JulianDate): boolean {
     const entityHash = this._entityHash;
+
+    // After a browser zoom or a move to another screen, update every entity once, so static
+    // labels are rendered again at the new ratio instead of being stretched
+    const devicePixelRatio = window.devicePixelRatio || 1;
+    if (devicePixelRatio !== this._devicePixelRatio) {
+      this._devicePixelRatio = devicePixelRatio;
+      for (const id in entityHash) {
+        entityHash[id].staticEntity = false;
+      }
+      this._dynamicEntities = undefined;
+    }
 
     const bounds = this.leafletScene.map.getBounds();
     let applyLocalisedAntiMeridianFix = false;
@@ -658,8 +671,7 @@ class LeafletGeomVisualizer {
       item.isLabel = true;
       billboards.setItem(labelItemId(entity), item);
     } else if (!item.latlng.equals(latlng)) {
-      item.latlng = latlng;
-      changed = true;
+      billboards.moveItem(item, latlng);
     }
 
     const dpr = window.devicePixelRatio || 1;

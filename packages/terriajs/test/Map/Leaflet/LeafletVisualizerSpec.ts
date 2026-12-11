@@ -431,16 +431,31 @@ describe("LeafletVisualizer", function () {
       expect(extent.height).toBe(unpadded.height + 10);
     });
 
-    it("sizes fonts in any unit on high-density screens", async function () {
-      const devicePixelRatio = Object.getOwnPropertyDescriptor(
+    /** Runs `run` with the window's device pixel ratio set to `ratio` */
+    async function withDevicePixelRatio(
+      ratio: number,
+      run: () => Promise<void>
+    ) {
+      const original = Object.getOwnPropertyDescriptor(
         window,
         "devicePixelRatio"
       );
       Object.defineProperty(window, "devicePixelRatio", {
         configurable: true,
-        value: 2
+        value: ratio
       });
       try {
+        await run();
+      } finally {
+        delete (window as any).devicePixelRatio;
+        if (original) {
+          Object.defineProperty(window, "devicePixelRatio", original);
+        }
+      }
+    }
+
+    it("sizes fonts in any unit on high-density screens", async function () {
+      await withDevicePixelRatio(2, async () => {
         const entity = addLabel(
           new LabelGraphics({
             text,
@@ -455,12 +470,28 @@ describe("LeafletVisualizer", function () {
         entity.label!.font = "15pt sans-serif" as any;
         await show();
         expect(drawnExtent()).toEqual(inPixels);
-      } finally {
-        delete (window as any).devicePixelRatio;
-        if (devicePixelRatio) {
-          Object.defineProperty(window, "devicePixelRatio", devicePixelRatio);
+      });
+    });
+
+    it("renders static labels again when the device pixel ratio changes", async function () {
+      const entity = addLabel(
+        new LabelGraphics({ text, font, fillColor: Color.WHITE })
+      );
+      await show();
+      update();
+      const getText = spyOn(
+        entity.label!.text as any,
+        "getValue"
+      ).and.callThrough();
+      const pixelsWide = canvas()!.width;
+      await withDevicePixelRatio(
+        2 * (window.devicePixelRatio || 1),
+        async () => {
+          await show();
+          expect(getText).toHaveBeenCalled();
+          expect(canvas()!.width).toBe(2 * pixelsWide);
         }
-      }
+      );
     });
 
     it("draws the outline when the label style includes it", async function () {
