@@ -28,6 +28,7 @@ import filterOutUndefined from "../Core/filterOutUndefined";
 import isDefined from "../Core/isDefined";
 import LatLonHeight from "../Core/LatLonHeight";
 import runLater from "../Core/runLater";
+import { trackLeafletTiles } from "../Map/ImageryProvider/ImageryTileActivity";
 import ProtomapsImageryProvider from "../Map/ImageryProvider/ProtomapsImageryProvider";
 import ImageryProviderLeafletGridLayer, {
   isImageryProviderGridLayer as supportsImageryProviderGridLayer
@@ -115,20 +116,24 @@ export default class Leaflet extends GlobeOrMap {
     // - Grid layer will use the ImageryProvider in the more traditional way - calling `requestImage` to draw the image on to a canvas
     // - Tile layer will pass tile URLs to leaflet objects - which is a bit more "Leaflety" than Grid layer
     // Tile layer is preferred. Grid layer mainly exists for custom Imagery Providers which aren't just a tile of image URLs
+    let layer: GridLayer;
     if (supportsImageryProviderGridLayer(ip)) {
-      return new ImageryProviderLeafletGridLayer(this, ip, layerOptions);
+      layer = new ImageryProviderLeafletGridLayer(this, ip, layerOptions);
     } else if (
       this.terria.configParameters.nextExperimentalFeatures
         ?.loadLeafletTilesWithResource
     ) {
-      return new ImageryProviderLeafletResourceTileLayer(
+      layer = new ImageryProviderLeafletResourceTileLayer(
         this,
         ip,
         layerOptions
       );
     } else {
-      return new ImageryProviderLeafletTileLayer(this, ip, layerOptions);
+      layer = new ImageryProviderLeafletTileLayer(this, ip, layerOptions);
     }
+    // Report tile loading, so items can tell when a provider's tiles have loaded
+    trackLeafletTiles(layer, ip);
+    return layer;
   });
 
   private _makeImageryLayerFromParts(
