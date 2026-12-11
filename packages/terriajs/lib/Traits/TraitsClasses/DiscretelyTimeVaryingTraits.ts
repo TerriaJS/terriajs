@@ -46,7 +46,7 @@ export default class DiscretelyTimeVaryingTraits extends mixTraits(
     type: CrossFadeTraits,
     name: "Cross-fade",
     description:
-      "Cross-fade between time steps. When the time changes, the previous time step stays on screen until the new one has loaded, then they fade. Applies to WMS, WMTS, ArcGIS MapServer and ArcGIS ImageServer layers."
+      "Cross-fade between time steps. When the time changes, the previous time step stays on screen until the new one has loaded, then they fade. Applies to WMS, WMTS, ArcGIS MapServer and ArcGIS ImageServer layers, and to GeoJSON and ArcGIS FeatureServer layers drawn as vector tiles (except tiled FeatureServer layers)."
   })
   crossFade?: CrossFadeTraits;
 }
