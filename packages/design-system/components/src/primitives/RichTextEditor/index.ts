@@ -76,6 +76,8 @@ export {
   canStyleBlocks,
   selectedNodeName
 } from "./selectionState";
+export { RichTextContent } from "./RichTextContent";
+export type { RichTextContentProps } from "./RichTextContent";
 export { isEmbeddable, VIDEO_PROVIDERS, vimeo, youTube } from "./videoEmbed";
 export type { VideoProvider } from "./videoEmbed";
 export type { RichTextEditorContextValue } from "./RichTextEditorContext";
