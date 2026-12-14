@@ -988,6 +988,9 @@ importers:
       autoprefixer:
         specifier: catalog:runtime
         version: 10.4.21(postcss@8.5.31)
+      dompurify:
+        specifier: catalog:runtime
+        version: 3.4.16
       eslint:
         specifier: catalog:lint
         version: 10.15.0(jiti@2.7.0)(supports-color@8.1.1)
