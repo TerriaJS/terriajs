@@ -7,23 +7,25 @@ import { addBaseMaps, BASE_MAP_IMAGE, baseMap } from "../../test/baseMaps";
 import { createTerria } from "../../test/terria";
 import {
   baseMapChoices,
-  baseMapNote,
   currentBaseMapName,
   groundTransparency,
-  hasTerrain,
   is3d,
   isLowSpecQuality,
+  setDisplaySettingsOpen,
+  setGroundTransparency
+} from "../displaySettings.model";
+import {
+  baseMapNote,
+  hasTerrain,
   mapViewMode,
   selectBaseMap,
   selectMapViewMode,
-  setDisplaySettingsOpen,
-  setGroundTransparency,
   setMapQuality,
   setShowUnderground,
   setTerrainSide,
   setUseNativeResolution,
   terrainSide
-} from "../displaySettings.model";
+} from "../../../ViewModels/MapSettings";
 
 describe("display settings model", () => {
   // Choices are saved for the map's next start, in local storage

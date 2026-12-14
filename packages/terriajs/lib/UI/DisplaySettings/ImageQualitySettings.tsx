@@ -11,10 +11,12 @@ import { useViewState } from "../../ReactViewModels/ViewStateContext";
 import {
   is3d,
   isLowSpecQuality,
-  mapQualityDescription,
+  mapQualityDescription
+} from "./displaySettings.model";
+import {
   setMapQuality,
   setUseNativeResolution
-} from "./displaySettings.model";
+} from "../../ViewModels/MapSettings";
 
 type ImageQualitySettingsProps = {
   className?: string;

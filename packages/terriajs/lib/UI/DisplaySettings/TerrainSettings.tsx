@@ -9,7 +9,7 @@ import {
   setTerrainSide,
   terrainSide,
   type TerrainSide
-} from "./displaySettings.model";
+} from "../../ViewModels/MapSettings";
 
 type TerrainSettingsProps = {
   className?: string;

@@ -1,25 +1,29 @@
 import { keyFromSelector } from "i18next";
-import { runInAction } from "mobx";
 import { observer } from "mobx-react";
 import { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "styled-components";
-import SplitDirection from "terriajs-cesium/Source/Scene/SplitDirection";
 import Terria from "../../Models/Terria";
-import ViewerMode from "../../Models/ViewerMode";
 import Box from "../../Styled/Box";
 import { RawButton } from "../../Styled/Button";
 import Checkbox from "../../Styled/Checkbox/Checkbox";
 import { Spacing } from "../../Styled/Spacing";
 import { TextSpan } from "../../Styled/Text";
+import {
+  hasTerrain,
+  setShowUnderground,
+  setTerrainSide,
+  terrainSide,
+  type TerrainSide as TerrainSideChoice
+} from "../../ViewModels/MapSettings";
 
 const sides = {
   left: keyFromSelector(($) => $.settingPanel.terrain.left),
   both: keyFromSelector(($) => $.settingPanel.terrain.both),
   right: keyFromSelector(($) => $.settingPanel.terrain.right)
-} as const;
+};
 
-type sides = (typeof sides)[keyof typeof sides];
+const TERRAIN_SIDES: readonly TerrainSideChoice[] = ["left", "both", "right"];
 
 interface ITerrainSideProps {
   terria: Terria;
@@ -34,57 +38,24 @@ const TerrainSide: FC<ITerrainSideProps> = observer(
     const theme = useTheme();
     const { terria } = props;
 
-    const showTerrainOnSide = (side: string, event: any) => {
+    const showTerrainOnSide = (side: TerrainSideChoice, event: any) => {
       if (event) {
         event.stopPropagation();
       }
-      runInAction(() => {
-        switch (side) {
-          case sides.left:
-            terria.terrainSplitDirection = SplitDirection.LEFT;
-            terria.showSplitter = true;
-            break;
-          case sides.right:
-            terria.terrainSplitDirection = SplitDirection.RIGHT;
-            terria.showSplitter = true;
-            break;
-          case sides.both:
-            terria.terrainSplitDirection = SplitDirection.NONE;
-            break;
-        }
-
-        terria.currentViewer.notifyRepaintRequired();
-      });
+      setTerrainSide(terria, side);
     };
 
     const toggleShowUnderground = (event: any) => {
       event.stopPropagation();
-      runInAction(() => {
-        terria.depthTestAgainstTerrainEnabled =
-          !terria.depthTestAgainstTerrainEnabled;
-      });
-      terria.currentViewer.notifyRepaintRequired();
+      setShowUnderground(terria, terria.depthTestAgainstTerrainEnabled);
     };
 
-    const isCesiumWithTerrain =
-      terria.mainViewer.viewerMode === ViewerMode.Cesium &&
-      terria.mainViewer.viewerOptions.useTerrain &&
-      (terria.currentViewer as any)?.scene?.globe;
+    const isCesiumWithTerrain = hasTerrain(terria);
 
     const showUnderground =
-      !!isCesiumWithTerrain && !terria.depthTestAgainstTerrainEnabled;
+      isCesiumWithTerrain && !terria.depthTestAgainstTerrainEnabled;
 
-    let currentSide: sides = sides.both;
-    if (isCesiumWithTerrain) {
-      switch (terria.terrainSplitDirection) {
-        case SplitDirection.LEFT:
-          currentSide = sides.left;
-          break;
-        case SplitDirection.RIGHT:
-          currentSide = sides.right;
-          break;
-      }
-    }
+    const currentSide = terrainSide(terria);
 
     if (!isCesiumWithTerrain) return null;
 
@@ -97,7 +68,7 @@ const TerrainSide: FC<ITerrainSideProps> = observer(
             ${props.spaced && `gap: 6px;`}
           `}
         >
-          {Object.values(sides).map((side) => (
+          {TERRAIN_SIDES.map((side) => (
             <RawButton
               key={side}
               onClick={(evt: any) => showTerrainOnSide(side, evt)}
@@ -124,7 +95,7 @@ const TerrainSide: FC<ITerrainSideProps> = observer(
               {...props.buttonProps}
             >
               <TextSpan textLight small>
-                {t(side)}
+                {t(sides[side])}
               </TextSpan>
             </RawButton>
           ))}
