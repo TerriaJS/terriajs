@@ -9,11 +9,8 @@ import { observer } from "mobx-react";
 import { useId, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { useViewState } from "../../ReactViewModels/ViewStateContext";
-import {
-  baseMapChoices,
-  baseMapNote,
-  selectBaseMap
-} from "./displaySettings.model";
+import { baseMapChoices } from "./displaySettings.model";
+import { baseMapNote, selectBaseMap } from "../../ViewModels/MapSettings";
 import "./BaseMapSwitcher.css";
 
 type BaseMapSwitcherProps = {

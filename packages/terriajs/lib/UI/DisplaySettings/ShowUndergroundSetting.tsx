@@ -4,7 +4,7 @@ import { observer } from "mobx-react";
 import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { useViewState } from "../../ReactViewModels/ViewStateContext";
-import { hasTerrain, setShowUnderground } from "./displaySettings.model";
+import { hasTerrain, setShowUnderground } from "../../ViewModels/MapSettings";
 
 type ShowUndergroundSettingProps = {
   className?: string;

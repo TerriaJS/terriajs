@@ -22,6 +22,7 @@ describe("SettingPanel", function () {
       notifyRepaintRequired: () => {}
     });
     spyOnProperty(terria, "currentViewer", "get").and.returnValue(cesium);
+    spyOnProperty(terria, "cesium", "get").and.returnValue(cesium);
   });
 
   function showUndergroundCheckbox() {

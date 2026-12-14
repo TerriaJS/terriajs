@@ -9,7 +9,7 @@ import { createTerria } from "../../test/terria";
 import {
   setMapQuality,
   setUseNativeResolution
-} from "../displaySettings.model";
+} from "../../../ViewModels/MapSettings";
 import { ImageQualitySettings } from "../ImageQualitySettings";
 
 const in3d = (terria: Terria) => setViewerMode("3dsmooth", terria.mainViewer);

@@ -5,7 +5,7 @@ import { useId, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { isViewerMode } from "../../Models/ViewerMode";
 import { useViewState } from "../../ReactViewModels/ViewStateContext";
-import { mapViewMode, selectMapViewMode } from "./displaySettings.model";
+import { mapViewMode, selectMapViewMode } from "../../ViewModels/MapSettings";
 
 type MapViewModeSwitcherProps = {
   className?: string;
