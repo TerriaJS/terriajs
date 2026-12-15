@@ -375,6 +375,26 @@ describe("Tree", () => {
       .toBeVisible();
   });
 
+  it("opens with the right arrow a group whose children aren't there until it opens", async () => {
+    const screen = await render(
+      <Tree aria-label="Catalog">
+        <Tree.Item id="boundaries" textValue="Boundaries" hasChildItems>
+          <Tree.ItemContent>
+            <Tree.Indicator />
+            <Tree.ItemLabel>Boundaries</Tree.ItemLabel>
+          </Tree.ItemContent>
+        </Tree.Item>
+      </Tree>
+    );
+    const group = screen.getByRole("row", { name: "Boundaries" });
+    await expect.element(group).toHaveAttribute("aria-expanded", "false");
+
+    await userEvent.tab();
+    await userEvent.keyboard("{ArrowRight}");
+
+    await expect.element(group).toHaveAttribute("aria-expanded", "true");
+  });
+
   it("scrolls through all its rows when virtualized", async () => {
     const datasets = Array.from({ length: 50 }, (_, index) => ({
       id: `dataset-${String(index)}`,
