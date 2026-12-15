@@ -25,6 +25,7 @@ type ButtonProps = {
   isIconOnly?: boolean;
   fullWidth?: boolean;
   pendingLabel?: string;
+  "aria-keyshortcuts"?: string;
 } & AriaButtonProps;
 
 const Button = forwardRef<HTMLButtonElement, ButtonProps>(
@@ -37,6 +38,8 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       isIconOnly,
       pendingLabel,
       children,
+      "aria-keyshortcuts": keyShortcuts,
+      render,
       ...props
     },
     ref
@@ -51,6 +54,19 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       <AriaButton
         ref={ref}
         {...props}
+        // React Aria leaves aria-keyshortcuts off its button, so it goes on
+        // the element it renders
+        render={(domProps, renderProps) => {
+          const withShortcuts = {
+            ...domProps,
+            "aria-keyshortcuts": keyShortcuts
+          };
+          return render ? (
+            render(withShortcuts, renderProps)
+          ) : (
+            <button {...withShortcuts} />
+          );
+        }}
         isDisabled={isDisabledProp ?? group?.isDisabled}
         data-tds="button"
         data-tds-variant={variant}

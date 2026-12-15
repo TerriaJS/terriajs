@@ -48,6 +48,16 @@ describe("Button", () => {
       .toHaveAttribute("data-tds-full-width");
   });
 
+  it("tells assistive technology its keyboard shortcut", async () => {
+    const screen = await render(
+      <Button aria-keyshortcuts="Meta+K">Explore data</Button>
+    );
+
+    await expect
+      .element(screen.getByRole("button", { name: "Explore data" }))
+      .toHaveAttribute("aria-keyshortcuts", "Meta+K");
+  });
+
   it("calls onPress when pressed", async () => {
     const onPress = vi.fn();
     const screen = await render(<Button onPress={onPress}>Save</Button>);
