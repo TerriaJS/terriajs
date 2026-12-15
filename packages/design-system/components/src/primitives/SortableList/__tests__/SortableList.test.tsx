@@ -6,6 +6,7 @@ import { Button } from "../../Button";
 import { Disclosure } from "../../Disclosure";
 import { Popover } from "../../Popover";
 import { Slider } from "../../Slider";
+import { Switch } from "../../Switch";
 
 type Layer = { id: string; name: string };
 
@@ -985,6 +986,32 @@ describe("SortableList", () => {
       await expect
         .element(screen.getByRole("row", { name: "Roads" }))
         .toHaveAttribute("data-dragging");
+    });
+
+    it("leaves a handle's own controls to the pointer, and drags from them", async () => {
+      const screen = await render(
+        <SortableList
+          aria-label="Layers"
+          items={LAYERS}
+          getItemText={(layer) => layer.name}
+          onReorder={vi.fn()}
+          dragFrom="handle"
+        >
+          {(layer) => (
+            <SortableList.DragHandle>
+              <Switch>{layer.name}</Switch>
+            </SortableList.DragHandle>
+          )}
+        </SortableList>
+      );
+      const label = screen.getByText("Roads");
+
+      await userEvent.click(label, { timeout: 2000 });
+
+      await expect
+        .element(screen.getByRole("switch", { name: "Roads" }))
+        .toBeChecked();
+      expect(dragFrom(label.element())).toBe(true);
     });
   });
 });
