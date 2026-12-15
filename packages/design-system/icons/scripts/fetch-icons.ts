@@ -15,14 +15,6 @@ import {
 const FILE_KEY = "dsDXz50atuBer9WlJXaflS";
 const ICONS_PAGE = "2217:823";
 const OUT = new URL("../svg/", import.meta.url);
-// Icons left out until they're fixed in Figma, by component node id
-const SKIPPED = new Map([
-  // The terria-icons/check frame holds a circled check, which clashes with
-  // the plain check icon. It belongs with circle-chevron-*, as circle-check
-  ["12423:34257", "check (regular): a circled check, to rename circle-check"],
-  ["12423:34256", "check (filled): a circled check, to rename circle-check"]
-]);
-
 // Ids per image request, and downloads at a time
 const BATCH = 100;
 const DOWNLOADS = 10;
@@ -110,9 +102,7 @@ const main = async (): Promise<void> => {
     );
   }
 
-  const icons = findIcons(await fetchPage(token)).filter(
-    (icon) => !SKIPPED.has(icon.id)
-  );
+  const icons = findIcons(await fetchPage(token));
   if (icons.length === 0) throw new Error("No icons found on the Icons page");
   const urls = await fetchExportUrls(token, icons);
 
@@ -161,9 +151,6 @@ const main = async (): Promise<void> => {
   const filled = resolved.filter((file) =>
     file.path.startsWith("filled/")
   ).length;
-  for (const [id, reason] of SKIPPED) {
-    console.warn(`Skipped ${id}: ${reason}`);
-  }
   process.stdout.write(
     `Wrote ${String(resolved.length)} icons to svg/ (${String(resolved.length - filled)} regular, ${String(filled)} filled)\n`
   );
