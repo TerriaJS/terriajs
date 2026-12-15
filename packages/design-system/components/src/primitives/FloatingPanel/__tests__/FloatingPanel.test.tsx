@@ -23,9 +23,9 @@ const FeatureInfo = ({
       </Button>
       <Button>Zoom in</Button>
       <FloatingPanel isOpen={isOpen} onOpenChange={setIsOpen}>
-        <FloatingPanel.CloseTrigger />
         <FloatingPanel.Header>
           <FloatingPanel.Heading>Feature information</FloatingPanel.Heading>
+          <FloatingPanel.CloseTrigger />
         </FloatingPanel.Header>
         <FloatingPanel.Body>Population: 5,312,000</FloatingPanel.Body>
       </FloatingPanel>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { DownloadOffIcon, TrashIcon } from "@terria/design-system-icons";
+import { TrashIcon } from "@terria/design-system-icons";
 import type { ReactNode } from "react";
 import { UNSAFE_PortalProvider } from "react-aria/PortalProvider";
 import { animationsEnded, hover, snap, viewport } from "../../../visual";
@@ -73,7 +73,6 @@ const removeLayer = ({
         <AlertDialog.Backdrop variant={backdrop}>
           <AlertDialog.Container size={size} placement={placement}>
             <AlertDialog.Dialog>
-              <AlertDialog.CloseTrigger />
               <AlertDialog.Header>
                 <AlertDialog.Icon>
                   <TrashIcon />
@@ -81,7 +80,9 @@ const removeLayer = ({
                 <AlertDialog.Heading>
                   Remove “Flood extent 2022”?
                 </AlertDialog.Heading>
+                <AlertDialog.CloseTrigger />
               </AlertDialog.Header>
+              <AlertDialog.Divider />
               <AlertDialog.Body>
                 The layer and its styling will be removed from the map. You can
                 add it again from the catalogue.
@@ -147,42 +148,6 @@ describe("AlertDialog", () => {
   it.each(PLACEMENTS)("placed %s", async (placement) => {
     await render(removeLayer({ placement }));
     await open();
-    await snap(viewport());
-  });
-
-  it("centered header", async () => {
-    await render(
-      inContainer({
-        children: (
-          <AlertDialog>
-            <Button>Go offline</Button>
-            <AlertDialog.Backdrop>
-              <AlertDialog.Container>
-                <AlertDialog.Dialog>
-                  <AlertDialog.Header align="center">
-                    <AlertDialog.Icon>
-                      <DownloadOffIcon />
-                    </AlertDialog.Icon>
-                    <AlertDialog.Heading>Work offline?</AlertDialog.Heading>
-                  </AlertDialog.Header>
-                  <AlertDialog.Body>
-                    Layers that need a connection will stop updating until you
-                    are back online.
-                  </AlertDialog.Body>
-                  <AlertDialog.Footer>
-                    <Button slot="close" variant="tertiary">
-                      Stay online
-                    </Button>
-                    <Button slot="close">Go offline</Button>
-                  </AlertDialog.Footer>
-                </AlertDialog.Dialog>
-              </AlertDialog.Container>
-            </AlertDialog.Backdrop>
-          </AlertDialog>
-        )
-      })
-    );
-    await open("Go offline");
     await snap(viewport());
   });
 });

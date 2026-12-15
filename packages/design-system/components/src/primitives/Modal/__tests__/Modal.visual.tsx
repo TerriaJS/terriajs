@@ -74,13 +74,14 @@ const addData = ({
     <Modal.Backdrop variant={backdrop}>
       <Modal.Container {...props}>
         <Modal.Dialog>
-          <Modal.CloseTrigger />
           <Modal.Header>
             <Modal.Icon>
               <StackFrontIcon />
             </Modal.Icon>
             <Modal.Heading>Add data to the map</Modal.Heading>
+            <Modal.CloseTrigger />
           </Modal.Header>
+          <Modal.Divider />
           <Modal.Body>{body}</Modal.Body>
           <Modal.Footer>
             <Button slot="close" variant="tertiary">
@@ -166,7 +167,7 @@ describe("Modal", () => {
     await snap(viewport());
   });
 
-  it("centered header", async () => {
+  it("long title", async () => {
     await render(
       inContainer({
         children: (
@@ -175,12 +176,16 @@ describe("Modal", () => {
             <Modal.Backdrop isDismissable={false}>
               <Modal.Container>
                 <Modal.Dialog role="alertdialog">
-                  <Modal.Header align="center">
+                  <Modal.Header>
                     <Modal.Icon>
                       <TrashIcon />
                     </Modal.Icon>
-                    <Modal.Heading>Remove “Flood extent 2022”?</Modal.Heading>
+                    <Modal.Heading>
+                      Remove “Flood extent 2022 — Hawkesbury-Nepean catchment,
+                      1% annual exceedance probability, modelled”?
+                    </Modal.Heading>
                   </Modal.Header>
+                  <Modal.Divider />
                   <Modal.Body>
                     The layer and its styling will be removed from the map.
                   </Modal.Body>
@@ -217,6 +222,7 @@ describe("Modal", () => {
                   <Modal.Header>
                     <Modal.Heading>Add data to the map</Modal.Heading>
                   </Modal.Header>
+                  <Modal.Divider />
                   <Modal.Body>
                     Browse the catalogue, or upload a file from your computer.
                   </Modal.Body>

@@ -16,6 +16,7 @@ import {
 } from "react-aria-components/Modal";
 import { ButtonGroupContext } from "../ButtonGroup/ButtonGroupContext";
 import { CloseButton, type CloseButtonProps } from "../CloseButton";
+import { Separator, type SeparatorProps } from "../Separator";
 import "./Modal.css";
 
 type ModalProps = AriaDialogTriggerProps;
@@ -104,17 +105,10 @@ const ModalCloseTrigger = (
 
 ModalCloseTrigger.displayName = "Modal.CloseTrigger";
 
-type ModalHeaderAlign = "start" | "center";
+type ModalHeaderProps = ComponentPropsWithoutRef<"div">;
 
-type ModalHeaderProps = ComponentPropsWithoutRef<"div"> & {
-  align?: ModalHeaderAlign;
-};
-
-const ModalHeader = ({
-  align = "start",
-  ...props
-}: ModalHeaderProps): React.ReactElement => {
-  return <div {...props} data-tds="modal-header" data-tds-align={align} />;
+const ModalHeader = (props: ModalHeaderProps): React.ReactElement => {
+  return <div {...props} data-tds="modal-header" />;
 };
 
 ModalHeader.displayName = "Modal.Header";
@@ -134,6 +128,13 @@ const ModalHeading = (props: ModalHeadingProps): React.ReactElement => {
 };
 
 ModalHeading.displayName = "Modal.Heading";
+
+type ModalDividerProps = SeparatorProps;
+const ModalDivider = (props: ModalDividerProps): React.ReactElement => {
+  return <Separator variant="secondary" {...props} />;
+};
+
+ModalDivider.displayName = "Modal.Divider";
 
 type ModalBodyProps = ComponentPropsWithoutRef<"div">;
 
@@ -160,6 +161,7 @@ export {
   ModalHeader,
   ModalIcon,
   ModalHeading,
+  ModalDivider,
   ModalBody,
   ModalFooter
 };
@@ -173,10 +175,10 @@ export type {
   ModalContainerProps,
   ModalDialogProps,
   ModalCloseTriggerProps,
-  ModalHeaderAlign,
   ModalHeaderProps,
   ModalIconProps,
   ModalHeadingProps,
+  ModalDividerProps,
   ModalBodyProps,
   ModalFooterProps
 };

@@ -209,15 +209,22 @@
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
-    gap: var(--terria-ds-dimensions-spacing-5);
     box-sizing: border-box;
     min-block-size: 0;
 
-    /* Its padding, for what's in it to reach its edges, as a body that
-       scrolls to its border does with a negative margin of it */
-    --_dialog-padding: var(--terria-ds-dimensions-spacing-6);
+    /* What reaches its edges keeps to its rounded corners */
+    overflow: hidden;
 
-    padding: var(--_dialog-padding);
+    /* Its parts' padding: each pads itself, and what's in the body can
+       reach the dialog's edges with a negative margin of it */
+    --_dialog-padding: var(--terria-ds-dimensions-spacing-4);
+
+    /* What a focus ring needs around what it's on, so a body that scrolls
+       doesn't cut it off */
+    --_body-ring-room: calc(
+      var(--terria-ds-focus-ring-width) + var(--terria-ds-focus-ring-offset)
+    );
+
     border-radius: var(--_modal-radius);
     outline: none;
     background-color: var(--_dialog-bg);
@@ -233,77 +240,95 @@
     [data-tds-scroll="outside"] > & {
       flex-shrink: 0;
     }
-
-    /* The close button sits in the corner, over the header's end padding */
-    & > [data-tds="close-button"] {
-      position: absolute;
-      inset-block-start: var(--terria-ds-dimensions-spacing-4);
-      inset-inline-end: var(--terria-ds-dimensions-spacing-4);
-    }
   }
 
+  /* A divider is the header's rule: flush with the parts either side */
+  :is(
+      [data-tds="modal-dialog"],
+      [data-tds="alert-dialog-dialog"],
+      [data-tds="floating-panel"]
+    )
+    > [data-tds="separator"][data-orientation] {
+    margin-block: 0;
+  }
+
+  /* A bar across the top: icon, title and close button in a row; a
+     Modal.Divider rules it off from the body. Its line height is the close
+     button's 24px, so the icon and close button stay on the title's first
+     line as it wraps */
   :is([data-tds="modal-header"], [data-tds="alert-dialog-header"]) {
     display: flex;
-    flex-direction: column;
     flex-shrink: 0;
     gap: var(--terria-ds-dimensions-spacing-3);
     align-items: flex-start;
+    padding: var(--_dialog-padding);
 
-    /* Keeps the title clear of the close button */
-    padding-inline-end: var(--terria-ds-dimensions-spacing-6);
+    /* The title's, so 1lh and 1cap in the icon are the title's */
+    font-size: var(--terria-ds-text-size-body-lg);
+    line-height: var(--terria-ds-line-height-body-lg);
 
-    &[data-tds-align="center"] {
-      align-items: center;
-      padding-inline: var(--terria-ds-dimensions-spacing-6);
-      text-align: center;
+    & > [data-tds="close-button"] {
+      flex-shrink: 0;
+      margin-inline-start: auto;
     }
   }
 
-  /* A 40px circle holding a 16px icon */
+  /* A 20px icon, centred on the title's first line. Optical: its start
+     gives back the 3 of 24 units the icon set draws in from its edges, so
+     the padding is to what is drawn, as it is for the title's capitals; its
+     end gives back the half of it wider than a capital, so the gap is too */
   :is([data-tds="modal-icon"], [data-tds="alert-dialog-icon"]) {
+    --_icon-size: var(--terria-ds-dimensions-icon-size-md);
+
     display: flex;
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    inline-size: var(--terria-ds-dimensions-spacing-10);
-    block-size: var(--terria-ds-dimensions-spacing-10);
-    border-radius: var(--terria-ds-radius-full);
-    background-color: var(--terria-ds-neutral);
-    color: var(--terria-ds-text-foreground);
+    inline-size: var(--_icon-size);
+    block-size: var(--_icon-size);
+    margin-block: calc((1lh - var(--_icon-size)) / 2);
+    margin-inline: calc(var(--_icon-size) * -3 / 24)
+      calc((1cap - var(--_icon-size)) / 2);
+    color: var(--terria-ds-text-muted);
 
-    --terria-ds-icon-size: var(--terria-ds-dimensions-icon-size-sm);
+    --terria-ds-icon-size: var(--terria-ds-dimensions-icon-size-md);
   }
 
+  /* Wraps to two lines at most; the dialog's name is still the whole title */
   :is([data-tds="modal-heading"], [data-tds="alert-dialog-heading"]) {
+    display: -webkit-box;
+    overflow: hidden;
+    flex: 1 1 auto;
+    min-inline-size: 0;
     margin: 0;
     font-size: var(--terria-ds-text-size-body-lg);
     font-weight: var(--terria-ds-font-medium);
     line-height: var(--terria-ds-line-height-body-lg);
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    /* eslint-disable-next-line css/use-baseline */
+    line-clamp: 2;
   }
 
   /* Scrolls when the content is taller than the screen, keeping the header
-     and footer in view. The header's gap to the body is 8px, not the
-     dialog's 20px */
+     and footer in view. No padding at the bottom: the footer's is the gap,
+     and doesn't scroll, so what scrolls is cut off short of its buttons.
+     Only room for the focus ring of what fills it, given back by its
+     margin. Last, with no footer, it pads the bottom itself */
   :is([data-tds="modal-body"], [data-tds="alert-dialog-body"]) {
-    /* Room around its edges, inside its scrolling, for the focus ring of
-       what fills it, taken back by its margin so that's where it was */
-    --_body-ring-room: calc(
-      var(--terria-ds-focus-ring-width) + var(--terria-ds-focus-ring-offset)
-    );
-
     line-height: var(--terria-ds-line-height-body-lg);
     flex: 1 1 auto;
     min-block-size: 0;
-    margin: calc(-1 * var(--_body-ring-room));
-    padding: var(--_body-ring-room);
+    margin-block-end: calc(-1 * var(--_body-ring-room));
+    padding: var(--_dialog-padding) var(--_dialog-padding)
+      var(--_body-ring-room);
     overflow: auto;
     color: var(--terria-ds-text-muted);
 
-    :is([data-tds="modal-header"], [data-tds="alert-dialog-header"]) + & {
-      margin-block-start: calc(
-        var(--terria-ds-dimensions-spacing-2) -
-          var(--terria-ds-dimensions-spacing-5) - var(--_body-ring-room)
-      );
+    &:last-child {
+      margin-block-end: 0;
+      padding-block-end: var(--_dialog-padding);
     }
 
     [data-tds-scroll="outside"]
@@ -321,6 +346,7 @@
     gap: var(--terria-ds-dimensions-spacing-2);
     align-items: center;
     justify-content: flex-end;
+    padding: var(--_dialog-padding);
 
     /* Phones: full-width buttons, stacked with the main action on top */
     @media (width < 768px) {

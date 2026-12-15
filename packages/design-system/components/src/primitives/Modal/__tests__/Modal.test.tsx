@@ -30,9 +30,9 @@ const RemoveLayer = ({
     >
       <Modal.Container size={size} placement={placement} scroll={scroll}>
         <Modal.Dialog>
-          <Modal.CloseTrigger />
           <Modal.Header>
             <Modal.Heading>Remove layer?</Modal.Heading>
+            <Modal.CloseTrigger />
           </Modal.Header>
           <Modal.Body>It will be removed from the map.</Modal.Body>
           <Modal.Footer>
@@ -71,19 +71,21 @@ describe("Modal", () => {
     expect(page.getByRole("contentinfo").elements()).toHaveLength(0);
   });
 
-  it("is padded by --_dialog-padding, which what's in it can use to reach its edges", async () => {
+  it("pads its body by --_dialog-padding, which what's in it can use to reach the dialog's edges", async () => {
     await render(
       <Modal defaultOpen>
         <Modal.Backdrop>
           <Modal.Container>
             <Modal.Dialog>
               <Modal.Heading>Capture scene</Modal.Heading>
-              <div
-                data-testid="edge-to-edge"
-                style={{
-                  marginInline: "calc(-1 * var(--_dialog-padding))"
-                }}
-              />
+              <Modal.Body>
+                <div
+                  data-testid="edge-to-edge"
+                  style={{
+                    marginInline: "calc(-1 * var(--_dialog-padding))"
+                  }}
+                />
+              </Modal.Body>
             </Modal.Dialog>
           </Modal.Container>
         </Modal.Backdrop>
@@ -94,7 +96,10 @@ describe("Modal", () => {
     const dialog = edge.element().closest('[data-tds="modal-dialog"]');
     if (!dialog) throw new Error("No dialog");
 
-    expect(getComputedStyle(dialog).paddingInlineStart).toBe("24px");
+    const body = edge.element().closest('[data-tds="modal-body"]');
+    if (!body) throw new Error("No body");
+
+    expect(getComputedStyle(body).paddingInlineStart).toBe("16px");
     // Once it has scaled in
     const sides = (): number[] => {
       const outer = dialog.getBoundingClientRect();
@@ -133,9 +138,11 @@ describe("Modal", () => {
     const body = button.element().closest('[data-tds="modal-body"]');
     if (!body) throw new Error("No body");
 
-    // Once it has scaled in: a 2px ring 2px out from the button fits inside
-    // the body, which clips what it scrolls, on every side; the button still
-    // lines up with the heading, 8px under it and 20px above the footer
+    // Once it has scaled in: the body's padding, inside what it scrolls,
+    // leaves room for a focus ring on every side; the button still lines up
+    // with the heading, 16px under the header and 16px above the
+    // footer, and what scrolls is cut off 12px above the footer's buttons,
+    // not against them
     const layout = (): number[] => {
       const scrolling = body.getBoundingClientRect();
       const inner = button.element().getBoundingClientRect();
@@ -147,10 +154,42 @@ describe("Modal", () => {
         scrolling.bottom - inner.bottom,
         inner.left - title.left,
         inner.top - title.bottom,
-        done.element().getBoundingClientRect().top - inner.bottom
+        done.element().getBoundingClientRect().top - inner.bottom,
+        done.element().getBoundingClientRect().top - scrolling.bottom
       ].map(Math.round);
     };
-    await expect.poll(layout).toEqual([4, 4, 4, 4, 0, 8, 20]);
+    await expect.poll(layout).toEqual([16, 16, 16, 4, 0, 32, 16, 12]);
+  });
+
+  it("ends 16px below its body when it has no footer", async () => {
+    await render(
+      <Modal defaultOpen>
+        <Modal.Backdrop>
+          <Modal.Container>
+            <Modal.Dialog>
+              <Modal.Header>
+                <Modal.Heading>Capture scene</Modal.Heading>
+              </Modal.Header>
+              <Modal.Body>
+                <Button fullWidth>Capture</Button>
+              </Modal.Body>
+            </Modal.Dialog>
+          </Modal.Container>
+        </Modal.Backdrop>
+      </Modal>
+    );
+    const button = page.getByRole("button", { name: "Capture" });
+    await expect.element(button).toBeVisible();
+    const dialog = button.element().closest('[data-tds="modal-dialog"]');
+    if (!dialog) throw new Error("No dialog");
+
+    // Once it has scaled in
+    const below = (): number =>
+      Math.round(
+        dialog.getBoundingClientRect().bottom -
+          button.element().getBoundingClientRect().bottom
+      );
+    await expect.poll(below).toBe(16);
   });
 
   it("is modal: the rest of the page is inert while it's open", async () => {
