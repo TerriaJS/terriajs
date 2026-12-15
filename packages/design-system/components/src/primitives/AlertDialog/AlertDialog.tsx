@@ -16,6 +16,7 @@ import {
 } from "react-aria-components/Modal";
 import { ButtonGroupContext } from "../ButtonGroup/ButtonGroupContext";
 import { CloseButton, type CloseButtonProps } from "../CloseButton";
+import { Separator, type SeparatorProps } from "../Separator";
 // The layout is shared with Modal and lives in its stylesheet
 import "../Modal/Modal.css";
 import "./AlertDialog.css";
@@ -111,19 +112,12 @@ const AlertDialogCloseTrigger = (
 
 AlertDialogCloseTrigger.displayName = "AlertDialog.CloseTrigger";
 
-type AlertDialogHeaderAlign = "start" | "center";
+type AlertDialogHeaderProps = ComponentPropsWithoutRef<"div">;
 
-type AlertDialogHeaderProps = ComponentPropsWithoutRef<"div"> & {
-  align?: AlertDialogHeaderAlign;
-};
-
-const AlertDialogHeader = ({
-  align = "start",
-  ...props
-}: AlertDialogHeaderProps): React.ReactElement => {
-  return (
-    <div {...props} data-tds="alert-dialog-header" data-tds-align={align} />
-  );
+const AlertDialogHeader = (
+  props: AlertDialogHeaderProps
+): React.ReactElement => {
+  return <div {...props} data-tds="alert-dialog-header" />;
 };
 
 AlertDialogHeader.displayName = "AlertDialog.Header";
@@ -149,6 +143,15 @@ const AlertDialogHeading = (
 };
 
 AlertDialogHeading.displayName = "AlertDialog.Heading";
+
+type AlertDialogDividerProps = SeparatorProps;
+const AlertDialogDivider = (
+  props: AlertDialogDividerProps
+): React.ReactElement => {
+  return <Separator variant="secondary" {...props} />;
+};
+
+AlertDialogDivider.displayName = "AlertDialog.Divider";
 
 type AlertDialogBodyProps = ComponentPropsWithoutRef<"div">;
 
@@ -177,6 +180,7 @@ export {
   AlertDialogHeader,
   AlertDialogIcon,
   AlertDialogHeading,
+  AlertDialogDivider,
   AlertDialogBody,
   AlertDialogFooter
 };
@@ -190,10 +194,10 @@ export type {
   AlertDialogContainerProps,
   AlertDialogDialogProps,
   AlertDialogCloseTriggerProps,
-  AlertDialogHeaderAlign,
   AlertDialogHeaderProps,
   AlertDialogIconProps,
   AlertDialogHeadingProps,
+  AlertDialogDividerProps,
   AlertDialogBodyProps,
   AlertDialogFooterProps
 };

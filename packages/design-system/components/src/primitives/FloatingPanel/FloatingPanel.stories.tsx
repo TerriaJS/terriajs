@@ -67,10 +67,11 @@ export const Default: Story = {
           </Button>
         </div>
         <FloatingPanel {...args} isOpen={isOpen} onOpenChange={setIsOpen}>
-          <FloatingPanel.CloseTrigger />
           <FloatingPanel.Header>
             <FloatingPanel.Heading>Sydney</FloatingPanel.Heading>
+            <FloatingPanel.CloseTrigger />
           </FloatingPanel.Header>
+          <FloatingPanel.Divider />
           <FloatingPanel.Body>
             Population 5,312,000. Area 12,368 km².
           </FloatingPanel.Body>
@@ -85,10 +86,11 @@ export const Stacked: Story = {
   render: (args) => (
     <Map>
       <FloatingPanel {...args} defaultOpen placement="top-start">
-        <FloatingPanel.CloseTrigger />
         <FloatingPanel.Header>
           <FloatingPanel.Heading>Sydney</FloatingPanel.Heading>
+          <FloatingPanel.CloseTrigger />
         </FloatingPanel.Header>
+        <FloatingPanel.Divider />
         <FloatingPanel.Body>Population 5,312,000.</FloatingPanel.Body>
       </FloatingPanel>
       <FloatingPanel
@@ -97,10 +99,11 @@ export const Stacked: Story = {
         placement="top-start"
         style={{ translate: "120px 80px" }}
       >
-        <FloatingPanel.CloseTrigger />
         <FloatingPanel.Header>
           <FloatingPanel.Heading>Parramatta</FloatingPanel.Heading>
+          <FloatingPanel.CloseTrigger />
         </FloatingPanel.Header>
+        <FloatingPanel.Divider />
         <FloatingPanel.Body>Population 30,211.</FloatingPanel.Body>
       </FloatingPanel>
     </Map>
@@ -143,13 +146,14 @@ const DraggablePanel = (
       {...props}
       style={{ translate: `${String(offset.x)}px ${String(offset.y)}px` }}
     >
-      <FloatingPanel.CloseTrigger />
       <FloatingPanel.Header
         {...handleProps}
         style={{ cursor: "move", touchAction: "none" }}
       >
         <FloatingPanel.Heading>Sydney</FloatingPanel.Heading>
+        <FloatingPanel.CloseTrigger />
       </FloatingPanel.Header>
+      <FloatingPanel.Divider />
       <FloatingPanel.Body>
         Drag the title: the panel stops at the edges of the map.
       </FloatingPanel.Body>

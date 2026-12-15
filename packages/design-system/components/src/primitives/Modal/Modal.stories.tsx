@@ -57,13 +57,14 @@ export const Default: Story = {
       <Modal.Backdrop>
         <Modal.Container {...args}>
           <Modal.Dialog>
-            <Modal.CloseTrigger />
             <Modal.Header>
               <Modal.Icon>
                 <StackFrontIcon />
               </Modal.Icon>
               <Modal.Heading>Add data to the map</Modal.Heading>
+              <Modal.CloseTrigger />
             </Modal.Header>
+            <Modal.Divider />
             <Modal.Body>
               Browse the catalogue, or upload a file from your computer.
             </Modal.Body>
@@ -89,10 +90,11 @@ export const Sizes: Story = {
           <Modal.Backdrop>
             <Modal.Container size={size}>
               <Modal.Dialog>
-                <Modal.CloseTrigger />
                 <Modal.Header>
                   <Modal.Heading>Size {size}</Modal.Heading>
+                  <Modal.CloseTrigger />
                 </Modal.Header>
+                <Modal.Divider />
                 <Modal.Body>
                   <p>
                     {size === "cover" ? (
@@ -145,10 +147,11 @@ export const Placements: Story = {
           <Modal.Backdrop>
             <Modal.Container placement={placement}>
               <Modal.Dialog>
-                <Modal.CloseTrigger />
                 <Modal.Header>
                   <Modal.Heading>Placement: {placement}</Modal.Heading>
+                  <Modal.CloseTrigger />
                 </Modal.Header>
+                <Modal.Divider />
                 <Modal.Body>
                   This modal uses the {placement} placement option. Try
                   different placements to see how the modal positions itself on
@@ -207,10 +210,11 @@ export const Backdrops: Story = {
             <Modal.Backdrop variant={variant}>
               <Modal.Container {...args}>
                 <Modal.Dialog>
-                  <Modal.CloseTrigger />
                   <Modal.Header>
                     <Modal.Heading>Backdrop {variant}</Modal.Heading>
+                    <Modal.CloseTrigger />
                   </Modal.Header>
+                  <Modal.Divider />
                   <Modal.Body>
                     Lorem ipsum dolor sit amet consectetur. Ultrices nunc
                     commodo dictumst fermentum.
@@ -251,10 +255,11 @@ export const DismissBehavior: Story = {
           >
             <Modal.Container {...args}>
               <Modal.Dialog>
-                <Modal.CloseTrigger />
                 <Modal.Header>
                   <Modal.Heading>{label}</Modal.Heading>
+                  <Modal.CloseTrigger />
                 </Modal.Header>
+                <Modal.Divider />
                 <Modal.Body>
                   Pressing outside {isDismissable ? "closes" : "doesn’t close"}{" "}
                   this modal, and Escape {noEscape ? "doesn’t" : "does"}.
@@ -285,6 +290,7 @@ const SaveView = (): React.ReactElement => {
                 <Modal.Header>
                   <Modal.Heading>Save this view?</Modal.Heading>
                 </Modal.Header>
+                <Modal.Divider />
                 <Modal.Body>
                   Closes once the save finishes, a second from now.
                 </Modal.Body>
@@ -329,10 +335,11 @@ const ControlledSettings = (): React.ReactElement => {
         <Modal.Backdrop>
           <Modal.Container>
             <Modal.Dialog>
-              <Modal.CloseTrigger />
               <Modal.Header>
                 <Modal.Heading>Settings</Modal.Heading>
+                <Modal.CloseTrigger />
               </Modal.Header>
+              <Modal.Divider />
               <Modal.Body>Opened and closed by the parent’s state.</Modal.Body>
               <Modal.Footer>
                 <Button
@@ -361,6 +368,7 @@ const CloseSlot = (): React.ReactElement => {
             <Modal.Header>
               <Modal.Heading>Close with a slot</Modal.Heading>
             </Modal.Header>
+            <Modal.Divider />
             <Modal.Body>
               Any button with slot=&quot;close&quot; closes the modal it’s in.
             </Modal.Body>
@@ -428,10 +436,11 @@ const MapPanel = (): React.ReactElement => {
           <Modal.Backdrop style={{ position: "absolute", blockSize: "100%" }}>
             <Modal.Container>
               <Modal.Dialog>
-                <Modal.CloseTrigger />
                 <Modal.Header>
                   <Modal.Heading>Layer settings</Modal.Heading>
+                  <Modal.CloseTrigger />
                 </Modal.Header>
+                <Modal.Divider />
                 <Modal.Body>
                   This modal renders inside the map panel, not at the end of the
                   page.
@@ -500,7 +509,6 @@ const DraggableDialog = ({
     <Modal.Dialog
       style={{ translate: `${String(offset.x)}px ${String(offset.y)}px` }}
     >
-      <Modal.CloseTrigger />
       <Modal.Header
         {...handleProps}
         style={{ cursor: "move", touchAction: "none" }}
@@ -508,7 +516,9 @@ const DraggableDialog = ({
         <Modal.Heading>
           {isContained ? "Contained" : "Not contained"}
         </Modal.Heading>
+        <Modal.CloseTrigger />
       </Modal.Header>
+      <Modal.Divider />
       <Modal.Body>
         {isContained
           ? "Drag the title: the window stops at the edges of the screen."
@@ -550,21 +560,25 @@ export const Draggable: Story = {
   )
 };
 
-/** A confirmation: centred, and only the buttons close it. */
-export const CenteredHeader: Story = {
+/** A long title wraps to two lines, then is cut short; its icon and close button stay on the first line. */
+export const LongTitle: Story = {
   render: (args) => (
     <Modal>
       <Button variant="danger">Remove layer</Button>
       <Modal.Backdrop isDismissable={false}>
         <Modal.Container {...args}>
           <Modal.Dialog role="alertdialog">
-            <Modal.Header align="center">
+            <Modal.Header>
               <Modal.Icon>
                 <TrashIcon />
               </Modal.Icon>
-              <Modal.Heading>Remove “Flood extent 2022”?</Modal.Heading>
+              <Modal.Heading>
+                Remove “Flood extent 2022 — Hawkesbury-Nepean catchment, 1%
+                annual exceedance probability, modelled”?
+              </Modal.Heading>
             </Modal.Header>
-            <Modal.Body style={{ textAlign: "center" }}>
+            <Modal.Divider />
+            <Modal.Body>
               The layer and its styling will be removed from the map.
             </Modal.Body>
             <Modal.Footer>
@@ -590,10 +604,11 @@ export const ScrollInside: Story = {
       <Modal.Backdrop>
         <Modal.Container {...args}>
           <Modal.Dialog>
-            <Modal.CloseTrigger />
             <Modal.Header>
               <Modal.Heading>Layer details</Modal.Heading>
+              <Modal.CloseTrigger />
             </Modal.Header>
+            <Modal.Divider />
             <Modal.Body>
               {Array.from({ length: 40 }, (_, index) => (
                 <p key={index}>

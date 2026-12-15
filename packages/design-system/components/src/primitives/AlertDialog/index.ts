@@ -7,6 +7,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogHeading,
+  AlertDialogDivider,
   AlertDialogIcon,
   AlertDialogRoot
 } from "./AlertDialog";
@@ -21,6 +22,7 @@ export const AlertDialog = Object.assign(AlertDialogRoot, {
   Header: AlertDialogHeader,
   Icon: AlertDialogIcon,
   Heading: AlertDialogHeading,
+  Divider: AlertDialogDivider,
   Body: AlertDialogBody,
   Footer: AlertDialogFooter
 });
@@ -34,6 +36,7 @@ export {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogHeading,
+  AlertDialogDivider,
   AlertDialogIcon,
   AlertDialogRoot
 };
@@ -45,12 +48,12 @@ export type {
   AlertDialogContainerProps,
   AlertDialogDialogProps,
   AlertDialogFooterProps,
-  AlertDialogHeaderAlign,
   AlertDialogHeaderProps,
   AlertDialogHeadingProps,
   AlertDialogIconProps,
   AlertDialogPlacement,
   AlertDialogProps,
+  AlertDialogDividerProps,
   AlertDialogScroll,
   AlertDialogSize
 } from "./AlertDialog";

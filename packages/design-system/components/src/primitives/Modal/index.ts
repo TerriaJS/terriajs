@@ -7,6 +7,7 @@ import {
   ModalFooter,
   ModalHeader,
   ModalHeading,
+  ModalDivider,
   ModalIcon,
   ModalRoot
 } from "./Modal";
@@ -21,6 +22,7 @@ export const Modal = Object.assign(ModalRoot, {
   Header: ModalHeader,
   Icon: ModalIcon,
   Heading: ModalHeading,
+  Divider: ModalDivider,
   Body: ModalBody,
   Footer: ModalFooter
 });
@@ -31,6 +33,7 @@ export {
   ModalCloseTrigger,
   ModalContainer,
   ModalDialog,
+  ModalDivider,
   ModalFooter,
   ModalHeader,
   ModalHeading,
@@ -44,8 +47,8 @@ export type {
   ModalCloseTriggerProps,
   ModalContainerProps,
   ModalDialogProps,
+  ModalDividerProps,
   ModalFooterProps,
-  ModalHeaderAlign,
   ModalHeaderProps,
   ModalHeadingProps,
   ModalIconProps,

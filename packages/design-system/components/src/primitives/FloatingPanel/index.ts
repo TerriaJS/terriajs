@@ -1,6 +1,7 @@
 import {
   ModalBody,
   ModalCloseTrigger,
+  ModalDivider,
   ModalFooter,
   ModalHeader,
   ModalHeading,
@@ -15,6 +16,7 @@ export const FloatingPanel = Object.assign(FloatingPanelRoot, {
   Header: ModalHeader,
   Icon: ModalIcon,
   Heading: ModalHeading,
+  Divider: ModalDivider,
   Body: ModalBody,
   Footer: ModalFooter
 });

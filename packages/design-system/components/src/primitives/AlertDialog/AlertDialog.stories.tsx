@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { DownloadOffIcon, TrashIcon } from "@terria/design-system-icons";
+import { TrashIcon } from "@terria/design-system-icons";
 import { Button } from "../Button";
 import {
   AlertDialog,
@@ -41,7 +41,6 @@ export const Default: Story = {
       <AlertDialog.Backdrop>
         <AlertDialog.Container {...args}>
           <AlertDialog.Dialog>
-            <AlertDialog.CloseTrigger />
             <AlertDialog.Header>
               <AlertDialog.Icon>
                 <TrashIcon />
@@ -49,7 +48,9 @@ export const Default: Story = {
               <AlertDialog.Heading>
                 Remove “Flood extent 2022”?
               </AlertDialog.Heading>
+              <AlertDialog.CloseTrigger />
             </AlertDialog.Header>
+            <AlertDialog.Divider />
             <AlertDialog.Body>
               The layer and its styling will be removed from the map. You can
               add it again from the catalogue.
@@ -78,10 +79,11 @@ export const Sizes: Story = {
           <AlertDialog.Backdrop>
             <AlertDialog.Container size={size}>
               <AlertDialog.Dialog>
-                <AlertDialog.CloseTrigger />
                 <AlertDialog.Header>
                   <AlertDialog.Heading>Size {size}</AlertDialog.Heading>
+                  <AlertDialog.CloseTrigger />
                 </AlertDialog.Header>
+                <AlertDialog.Divider />
                 <AlertDialog.Body>
                   Lorem ipsum dolor sit amet consectetur. Ultrices nunc commodo
                   dictumst fermentum.
@@ -102,40 +104,6 @@ export const Sizes: Story = {
 };
 
 /**
- * A centred header, without a close button: one of the two actions has to be
- * chosen (or Escape pressed).
- */
-export const CenteredHeader: Story = {
-  render: (args) => (
-    <AlertDialog>
-      <Button>Go offline</Button>
-      <AlertDialog.Backdrop>
-        <AlertDialog.Container {...args}>
-          <AlertDialog.Dialog>
-            <AlertDialog.Header align="center">
-              <AlertDialog.Icon>
-                <DownloadOffIcon />
-              </AlertDialog.Icon>
-              <AlertDialog.Heading>Work offline?</AlertDialog.Heading>
-            </AlertDialog.Header>
-            <AlertDialog.Body style={{ textAlign: "center" }}>
-              Layers that need a connection will stop updating until you are
-              back online.
-            </AlertDialog.Body>
-            <AlertDialog.Footer>
-              <Button slot="close" variant="tertiary">
-                Stay online
-              </Button>
-              <Button slot="close">Go offline</Button>
-            </AlertDialog.Footer>
-          </AlertDialog.Dialog>
-        </AlertDialog.Container>
-      </AlertDialog.Backdrop>
-    </AlertDialog>
-  )
-};
-
-/**
  * For a low-stakes question, `isDismissable` lets pressing outside cancel it,
  * as it does for a Modal.
  */
@@ -146,10 +114,11 @@ export const Dismissable: Story = {
       <AlertDialog.Backdrop isDismissable>
         <AlertDialog.Container {...args}>
           <AlertDialog.Dialog>
-            <AlertDialog.CloseTrigger />
             <AlertDialog.Header>
               <AlertDialog.Heading>Reset the camera?</AlertDialog.Heading>
+              <AlertDialog.CloseTrigger />
             </AlertDialog.Header>
+            <AlertDialog.Divider />
             <AlertDialog.Body>
               The map returns to its starting view. Your layers stay as they
               are.

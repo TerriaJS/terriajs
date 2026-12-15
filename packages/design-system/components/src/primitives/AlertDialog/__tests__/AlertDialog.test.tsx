@@ -26,9 +26,9 @@ const RemoveLayer = ({
     <AlertDialog.Backdrop isDismissable={isDismissable}>
       <AlertDialog.Container size={size}>
         <AlertDialog.Dialog>
-          <AlertDialog.CloseTrigger />
           <AlertDialog.Header>
             <AlertDialog.Heading>Remove layer?</AlertDialog.Heading>
+            <AlertDialog.CloseTrigger />
           </AlertDialog.Header>
           <AlertDialog.Body>It will be removed from the map.</AlertDialog.Body>
           <AlertDialog.Footer>
