@@ -2,14 +2,15 @@
  * Tree Component Styles
  *
  * Rows are flat siblings; each is indented by its --tree-item-level, which
- * react-aria sets. Primary: rows on a card of their own. Secondary: rows
- * open on the page. Guide lines are drawn on each row's indent, one per
- * level above it, centred under the parents' indicators.
+ * react-aria sets. The indent sits outside the row, so its highlight starts
+ * after it. Primary: rows on a card of their own. Secondary: rows open on
+ * the page. Guide lines are drawn in each row's indent, one per level above
+ * it, centred under the parents' indicators.
  */
 
 @layer terria-ds.components {
   [data-tds="tree"] {
-    --_tree-indent: var(--terria-ds-dimensions-spacing-5);
+    --_tree-indent: var(--terria-ds-dimensions-spacing-7);
     --_tree-row-size: var(--terria-ds-dimensions-spacing-9);
     --_tree-padding-inline: var(--terria-ds-space-sm);
     --_tree-gap: var(--terria-ds-space-sm);
@@ -30,7 +31,7 @@
     line-height: var(--_tree-line-height);
 
     &[data-tds-size="sm"] {
-      --_tree-indent: var(--terria-ds-dimensions-spacing-4);
+      --_tree-indent: var(--terria-ds-dimensions-spacing-6);
       --_tree-indicator-size: var(--terria-ds-dimensions-spacing-5);
       --_tree-row-size: var(--terria-ds-dimensions-spacing-8);
       --_tree-gap: var(--terria-ds-space-xs);
@@ -39,7 +40,7 @@
     }
 
     &[data-tds-size="lg"] {
-      --_tree-indent: var(--terria-ds-dimensions-spacing-6);
+      --_tree-indent: var(--terria-ds-dimensions-spacing-8);
       --_tree-indicator-size: var(--terria-ds-dimensions-spacing-7);
       --_tree-row-size: var(--terria-ds-dimensions-spacing-10);
       --_tree-padding-inline: var(--terria-ds-space-md);
@@ -71,10 +72,6 @@
   [data-tds="tree-load-more-item"] {
     /* stylelint-disable-next-line custom-property-pattern -- The value is defined by react-aria */
     --_tree-level: var(--tree-item-level, 1);
-    --_tree-item-start: calc(
-      var(--_tree-padding-inline) + (var(--_tree-level) - 1) *
-        var(--_tree-indent)
-    );
 
     position: relative;
     display: flex;
@@ -82,7 +79,8 @@
     align-items: center;
     box-sizing: border-box;
     min-block-size: var(--_tree-row-size);
-    padding-inline: var(--_tree-item-start) var(--_tree-padding-inline);
+    margin-inline-start: calc((var(--_tree-level) - 1) * var(--_tree-indent));
+    padding-inline: var(--_tree-padding-inline);
   }
 
   [data-tds="tree-item"] {
@@ -157,7 +155,8 @@
     }
   }
 
-  /* One line per level above the row, a period of the indent apart */
+  /* One line per level above the row, a period of the indent apart, in the
+     indent before it */
   [data-tds="tree"][data-tds-guide-lines] [data-tds="tree-item"]::before,
   [data-tds="tree"][data-tds-guide-lines]
     [data-tds="tree-load-more-item"]::before {
@@ -167,7 +166,8 @@
     inset-block: calc(var(--_tree-row-gap) / -2);
     inset-inline-start: calc(
       var(--_tree-padding-inline) + var(--_tree-indicator-size) / 2 -
-        var(--terria-ds-border-width-default) / 2
+        var(--terria-ds-border-width-default) / 2 - (var(--_tree-level) - 1) *
+        var(--_tree-indent)
     );
     inline-size: calc((var(--_tree-level) - 1) * var(--_tree-indent));
     background-image: repeating-linear-gradient(
