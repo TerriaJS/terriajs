@@ -100,9 +100,32 @@
     }
   }
 
-  /* Tertiary: no fill */
+  /* Tertiary: no fill, outlined in the colour's border */
   [data-tds="chip"][data-tds-variant="tertiary"] {
     --_chip-bg: transparent;
+    --_chip-border: var(--terria-ds-border-color-default);
+
+    border: var(--terria-ds-border-width-default) solid var(--_chip-border);
+
+    &[data-tds-color="default"] {
+      --_chip-fg: var(--terria-ds-text-muted);
+    }
+
+    &[data-tds-color="accent"] {
+      --_chip-border: var(--terria-ds-border-color-primary);
+    }
+
+    &[data-tds-color="success"] {
+      --_chip-border: var(--terria-ds-border-color-success);
+    }
+
+    &[data-tds-color="warning"] {
+      --_chip-border: var(--terria-ds-border-color-warning);
+    }
+
+    &[data-tds-color="danger"] {
+      --_chip-border: var(--terria-ds-border-color-danger);
+    }
   }
 
   /* Soft: the colour's soft fill */

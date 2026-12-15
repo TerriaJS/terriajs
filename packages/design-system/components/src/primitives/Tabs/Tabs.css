@@ -51,9 +51,9 @@
     --_tabs-tab-padding: var(--terria-ds-dimensions-spacing-1)
       var(--terria-ds-dimensions-spacing-3);
     --_tabs-tab-radius: 0;
-    --_tabs-fg-hover: var(--terria-ds-text-foreground);
+    --_tabs-fg-hover: var(--terria-ds-text-link);
     --_tabs-bg-hover: transparent;
-    --_tabs-fg-selected: var(--terria-ds-text-foreground);
+    --_tabs-fg-selected: var(--terria-ds-text-link);
     --_tabs-indicator-bg: transparent;
     --_tabs-indicator-radius: 0;
 
