@@ -20,10 +20,10 @@ const drawer = ({
     <Drawer.Backdrop {...backdrop}>
       <Drawer.Content placement={placement}>
         <Drawer.Dialog>
-          <Drawer.CloseTrigger />
           <Drawer.Handle />
           <Drawer.Header>
             <Drawer.Heading>Suburbs 2021</Drawer.Heading>
+            <Drawer.CloseTrigger />
           </Drawer.Header>
           <Drawer.Body>
             <p>Population counts by suburb from the 2021 census.</p>
@@ -205,6 +205,45 @@ describe("Drawer", () => {
       "aria-hidden",
       "true"
     );
+  });
+
+  describe("layout", () => {
+    // Once it has slid in: each of the close button's, the body's text's and
+    // the lowest footer button's distance from the dialog's top, end, start and bottom
+    const layout = async (dialog: HTMLElement): Promise<number[]> => {
+      await settle();
+      const outer = dialog.getBoundingClientRect();
+      const close = dialog
+        .querySelector('[data-tds="close-button"]')
+        ?.getBoundingClientRect();
+      const text = dialog.querySelector("p")?.getBoundingClientRect();
+      // On phones the footer stacks its buttons, the main action on top
+      const lowest = Math.max(
+        ...[
+          ...dialog.querySelectorAll('[data-tds="drawer-footer"] button')
+        ].map((button) => button.getBoundingClientRect().bottom)
+      );
+      if (!close || !text) throw new Error("Missing a part");
+
+      return [
+        close.top - outer.top,
+        outer.right - close.right,
+        text.left - outer.left,
+        outer.bottom - lowest
+      ].map(Math.round);
+    };
+
+    it("is 16px in, its close button in the header row, with 8px more at the top for the handle there", async () => {
+      const screen = await render(drawer({ placement: "bottom" }));
+
+      expect(await layout(await open(screen))).toEqual([24, 16, 16, 16]);
+    });
+
+    it("has the handle's 8px at the bottom when it comes from the top", async () => {
+      const screen = await render(drawer({ placement: "top" }));
+
+      expect(await layout(await open(screen))).toEqual([16, 16, 16, 24]);
+    });
   });
 
   describe("dragged", () => {

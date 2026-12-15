@@ -78,12 +78,12 @@ const drawer = ({
         <Drawer.Backdrop variant={variant}>
           <Drawer.Content placement={placement}>
             <Drawer.Dialog>
-              <Drawer.CloseTrigger />
               {(placement === "bottom" || placement === "top") && (
                 <Drawer.Handle />
               )}
               <Drawer.Header>
                 <Drawer.Heading>Suburbs 2021</Drawer.Heading>
+                <Drawer.CloseTrigger />
               </Drawer.Header>
               <Drawer.Body>{body}</Drawer.Body>
               <Drawer.Footer>

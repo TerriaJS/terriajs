@@ -5,16 +5,16 @@
  * handle, header, body and footer, sliding in and out from that edge. It floats 16px from the screen's edges, rounded
  * all round. Its styles are its own, not the Modal's.
  *
- * The body is 8px below the header and the footer 20px below the body, as
- * the design has them. Its padding, size and shape are set on
- * Drawer.Content, the design's unless its class sets them otherwise:
- * --_drawer-padding-inline (24px), at its sides; --_drawer-padding-block
- * (24px), at its top and bottom; --_drawer-width, at the left or right
+ * The header, ruled off from the body, holds the title and close button;
+ * the header, body and footer each pad themselves. Their padding, the
+ * drawer's size and its shape are set on Drawer.Content, the design's
+ * unless its class sets them otherwise: --_drawer-padding-inline (16px), at
+ * their sides; --_drawer-padding-block (16px), above and below them; --_drawer-width, at the left or right
  * (320px, 384px on screens 768px wide or more);
  * --_drawer-max-height, at the top or bottom (85% of the screen);
  * --_drawer-inset (16px), its gap to the edges; --_drawer-radius (16px), its
  * corners. With no inset and no radius it sits flush against its edge.
- * What's in it reads them too: content reaches its sides with a negative
+ * What's in the body reads them too: it reaches the sides with a negative
  * margin of --_drawer-padding-inline.
  */
 
@@ -85,8 +85,8 @@
     --_drawer-from: 0 100%;
 
     /* The drawer's padding, spacing and size, for its class to change */
-    --_drawer-padding-inline: var(--terria-ds-dimensions-spacing-6);
-    --_drawer-padding-block: var(--terria-ds-dimensions-spacing-6);
+    --_drawer-padding-inline: var(--terria-ds-dimensions-spacing-4);
+    --_drawer-padding-block: var(--terria-ds-dimensions-spacing-4);
     --_drawer-width: var(--terria-ds-dimensions-spacing-80);
     --_drawer-max-height: calc(85dvb - 2 * var(--_drawer-inset));
     --_drawer-radius: var(--terria-ds-radius-lg);
@@ -165,9 +165,15 @@
     }
   }
 
-  /* The drawer itself: its header, body and footer in a column, spaced by
-     the gaps below rather than evenly */
+  /* The drawer itself: its header, body and footer in a column, each
+     padding itself */
   [data-tds="drawer-dialog"] {
+    /* What a focus ring needs around what it's on, so a body that scrolls
+       doesn't cut it off */
+    --_body-ring-room: calc(
+      var(--terria-ds-focus-ring-width) + var(--terria-ds-focus-ring-offset)
+    );
+
     pointer-events: auto;
     position: relative;
     display: flex;
@@ -175,8 +181,6 @@
     flex-direction: column;
     box-sizing: border-box;
     min-block-size: 0;
-    padding-block: var(--_drawer-padding-block);
-    padding-inline: var(--_drawer-padding-inline);
     border-radius: var(--_drawer-radius);
     outline: none;
     background-color: var(--terria-ds-surface-overlay);
@@ -189,11 +193,15 @@
     font-size: var(--terria-ds-text-size-body);
     line-height: var(--terria-ds-line-height-body);
 
-    /* The close button sits in the corner, over the header's end padding */
-    & > [data-tds="close-button"] {
-      position: absolute;
-      inset-block-start: var(--terria-ds-dimensions-spacing-4);
-      inset-inline-end: var(--terria-ds-dimensions-spacing-4);
+    /* 8px more on the edge its handle is on, the handle's room */
+    &:has(> [data-tds="drawer-handle"]) {
+      &[data-tds-placement="bottom"] {
+        padding-block-start: var(--terria-ds-dimensions-spacing-2);
+      }
+
+      &[data-tds-placement="top"] {
+        padding-block-end: var(--terria-ds-dimensions-spacing-2);
+      }
     }
 
     /* Across the screen above or below, as tall as it needs up to its most */
@@ -215,28 +223,35 @@
     }
   }
 
-  /* Its title and what it's for, clear of the close button */
+  /* A bar across the top, ruled off from the body: title and close button
+     in a row. Its line height is the close button's 24px, so the close
+     button stays on the title's first line as it wraps */
   [data-tds="drawer-header"] {
     display: flex;
-    flex-direction: column;
     flex-shrink: 0;
     gap: var(--terria-ds-dimensions-spacing-3);
     align-items: flex-start;
-    padding-inline-end: var(--terria-ds-dimensions-spacing-6);
+    padding: var(--_drawer-padding-block) var(--_drawer-padding-inline);
+    border-block-end: 1px solid var(--terria-ds-border-color-default);
+    line-height: var(--terria-ds-line-height-body-lg);
+
+    & > [data-tds="close-button"] {
+      flex-shrink: 0;
+      margin-inline-start: auto;
+    }
   }
 
-  /* Fills the room left and scrolls vertically, with room around its edges,
-     inside its scrolling, for the focus ring of what fills it, taken back
-     by its margin. Touch there scrolls it, not the drawer */
+  /* Fills the room left and scrolls vertically. No padding at the bottom:
+     the footer's is the gap, and doesn't scroll, so what scrolls is cut off
+     short of its buttons. Only room for the focus ring of what fills it,
+     given back by its margin. Last, with no footer, it pads the bottom
+     itself. Touch there scrolls it, not the drawer */
   [data-tds="drawer-body"] {
-    --_body-ring-room: calc(
-      var(--terria-ds-focus-ring-width) + var(--terria-ds-focus-ring-offset)
-    );
-
     flex: 1 1 auto;
     min-block-size: 0;
-    margin: calc(-1 * var(--_body-ring-room));
-    padding: var(--_body-ring-room);
+    margin-block-end: calc(-1 * var(--_body-ring-room));
+    padding: var(--_drawer-padding-block) var(--_drawer-padding-inline)
+      var(--_body-ring-room);
     overflow: auto;
     color: var(--terria-ds-text-muted);
     line-height: var(--terria-ds-line-height-body-lg);
@@ -247,16 +262,14 @@
     /* eslint-disable-next-line css/use-baseline */
     overscroll-behavior: contain;
 
-    /* 8px below the header */
-    [data-tds="drawer-header"] + & {
-      margin-block-start: calc(
-        var(--terria-ds-dimensions-spacing-2) - var(--_body-ring-room)
-      );
+    &:last-child {
+      margin-block-end: 0;
+      padding-block-end: var(--_drawer-padding-block);
     }
   }
 
-  /* Its actions at the end, 20px below what's above. On phones, full width
-     and stacked, the main action on top */
+  /* Its actions at the end. On phones, full width and stacked, the main
+     action on top */
   [data-tds="drawer-footer"] {
     display: flex;
     flex-shrink: 0;
@@ -264,7 +277,7 @@
     gap: var(--terria-ds-dimensions-spacing-2);
     align-items: center;
     justify-content: flex-end;
-    margin-block-start: var(--terria-ds-dimensions-spacing-5);
+    padding: var(--_drawer-padding-block) var(--_drawer-padding-inline);
 
     @media (width < 768px) {
       /* --terria-ds-dimensions-screens-sm */
@@ -278,11 +291,21 @@
     }
   }
 
+  /* Wraps to two lines at most; the drawer's name is still the whole title */
   [data-tds="drawer-heading"] {
+    display: -webkit-box;
+    overflow: hidden;
+    flex: 1 1 auto;
+    min-inline-size: 0;
     margin: 0;
-    font-size: var(--terria-ds-dimensions-font-text-xl);
+    font-size: var(--terria-ds-text-size-body-lg);
     font-weight: var(--terria-ds-font-semi-bold);
-    line-height: var(--terria-ds-dimensions-leading-text-xl);
+    line-height: var(--terria-ds-line-height-body-lg);
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    /* eslint-disable-next-line css/use-baseline */
+    line-clamp: 2;
   }
 
   /* A 36 by 4px bar, 8px in from the edge it's dragged from: the top of a
