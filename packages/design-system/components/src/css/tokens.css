@@ -5,7 +5,9 @@
 @layer terria-ds.tokens {
   :root, [data-theme='light'] {
     --terria-ds-colors-alpha-black-30: oklch(0% 0 none / 0.3);
+    --terria-ds-colors-alpha-black-35: oklch(0% 0 none / 0.35);
     --terria-ds-colors-alpha-black-50: oklch(0% 0 none / 0.5);
+    --terria-ds-colors-alpha-black-55: oklch(0% 0 none / 0.55);
     --terria-ds-colors-alpha-black-70: oklch(0% 0 none / 0.7);
     --terria-ds-colors-alpha-gray-900-4: oklch(21% 0.032 265 / 0.04);
     --terria-ds-colors-alpha-gray-900-8: oklch(21% 0.032 265 / 0.08);
@@ -499,7 +501,7 @@
     --terria-ds-success-soft: var(--terria-ds-colors-emerald-100);
     --terria-ds-success-soft-foreground: var(--terria-ds-colors-emerald-800);
     --terria-ds-success-soft-hover: var(--terria-ds-colors-emerald-200);
-    --terria-ds-surface-backdrop: var(--terria-ds-colors-alpha-black-50);
+    --terria-ds-surface-backdrop: var(--terria-ds-colors-alpha-black-35);
     --terria-ds-surface-bg: var(--terria-ds-colors-gray-100);
     --terria-ds-surface-skeleton: var(--terria-ds-colors-gray-200);
     --terria-ds-surface-default: var(--terria-ds-colors-gray-50);
@@ -507,6 +509,7 @@
     --terria-ds-surface-inverse: var(--terria-ds-colors-gray-900);
     --terria-ds-surface-overlay: var(--terria-ds-colors-white);
     --terria-ds-surface-raised: var(--terria-ds-colors-white);
+    --terria-ds-surface-sunken: var(--terria-ds-colors-gray-50);
     --terria-ds-surface-tint: var(--terria-ds-colors-alpha-gray-900-4);
     --terria-ds-surface-tint-strong: var(--terria-ds-colors-alpha-gray-900-8);
     --terria-ds-surface-transparent: var(--terria-ds-colors-alpha-transparent);
@@ -514,6 +517,7 @@
     --terria-ds-text-foreground: var(--terria-ds-colors-gray-900);
     --terria-ds-text-inverse: var(--terria-ds-colors-white);
     --terria-ds-text-muted: var(--terria-ds-colors-gray-600);
+    --terria-ds-text-subtle: var(--terria-ds-colors-gray-500);
     --terria-ds-text-size-body: var(--terria-ds-dimensions-font-text-sm);
     --terria-ds-text-size-body-lg: var(--terria-ds-dimensions-font-text-base);
     --terria-ds-text-size-caption: var(--terria-ds-dimensions-font-text-xs);
@@ -604,9 +608,9 @@
     --terria-ds-neutral: var(--terria-ds-colors-gray-700);
     --terria-ds-neutral-foreground: var(--terria-ds-colors-white);
     --terria-ds-neutral-hover: var(--terria-ds-colors-gray-600);
-    --terria-ds-neutral-soft: var(--terria-ds-colors-gray-900);
+    --terria-ds-neutral-soft: var(--terria-ds-colors-gray-800);
     --terria-ds-neutral-soft-foreground: var(--terria-ds-colors-gray-100);
-    --terria-ds-neutral-soft-hover: var(--terria-ds-colors-gray-800);
+    --terria-ds-neutral-soft-hover: var(--terria-ds-colors-gray-700);
     --terria-ds-primary: var(--terria-ds-colors-terria-teal-400);
     --terria-ds-primary-foreground: var(--terria-ds-colors-terria-teal-950);
     --terria-ds-primary-hover: var(--terria-ds-colors-terria-teal-300);
@@ -647,14 +651,15 @@
     --terria-ds-success-soft: var(--terria-ds-colors-emerald-950);
     --terria-ds-success-soft-foreground: var(--terria-ds-colors-emerald-200);
     --terria-ds-success-soft-hover: var(--terria-ds-colors-emerald-900);
-    --terria-ds-surface-backdrop: var(--terria-ds-colors-alpha-black-70);
+    --terria-ds-surface-backdrop: var(--terria-ds-colors-alpha-black-55);
     --terria-ds-surface-bg: var(--terria-ds-colors-gray-950);
     --terria-ds-surface-skeleton: var(--terria-ds-colors-gray-600);
     --terria-ds-surface-default: var(--terria-ds-colors-gray-900);
     --terria-ds-surface-glass: var(--terria-ds-colors-alpha-gray-900-75);
     --terria-ds-surface-inverse: var(--terria-ds-colors-white);
-    --terria-ds-surface-overlay: var(--terria-ds-colors-gray-700);
+    --terria-ds-surface-overlay: var(--terria-ds-colors-gray-900);
     --terria-ds-surface-raised: var(--terria-ds-colors-gray-800);
+    --terria-ds-surface-sunken: var(--terria-ds-colors-gray-950);
     --terria-ds-surface-tint: var(--terria-ds-colors-alpha-white-5);
     --terria-ds-surface-tint-strong: var(--terria-ds-colors-alpha-white-10);
     --terria-ds-surface-transparent: var(--terria-ds-colors-alpha-transparent);
@@ -663,6 +668,7 @@
     --terria-ds-text-inverse: var(--terria-ds-colors-gray-900);
     --terria-ds-text-link: var(--terria-ds-colors-terria-teal-300);
     --terria-ds-text-muted: var(--terria-ds-colors-gray-300);
+    --terria-ds-text-subtle: var(--terria-ds-colors-gray-400);
     --terria-ds-text-size-body: var(--terria-ds-dimensions-font-text-sm);
     --terria-ds-text-size-body-lg: var(--terria-ds-dimensions-font-text-base);
     --terria-ds-text-size-caption: var(--terria-ds-dimensions-font-text-xs);
