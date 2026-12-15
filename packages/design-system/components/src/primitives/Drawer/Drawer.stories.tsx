@@ -58,10 +58,10 @@ const drawer = (
       <Drawer.Backdrop variant={variant} isDismissable={isDismissable}>
         <Drawer.Content {...content}>
           <Drawer.Dialog>
-            <Drawer.CloseTrigger />
             {handle && <Drawer.Handle />}
             <Drawer.Header>
               <Drawer.Heading>Suburbs 2021</Drawer.Heading>
+              <Drawer.CloseTrigger />
             </Drawer.Header>
             <Drawer.Body>{body}</Drawer.Body>
             <Drawer.Footer>
@@ -171,10 +171,10 @@ export const Controlled: Story = {
           <Drawer.Backdrop>
             <Drawer.Content {...args}>
               <Drawer.Dialog>
-                <Drawer.CloseTrigger />
                 <Drawer.Handle />
                 <Drawer.Header>
                   <Drawer.Heading>Suburbs 2021</Drawer.Heading>
+                  <Drawer.CloseTrigger />
                 </Drawer.Header>
                 <Drawer.Body>
                   Population counts by suburb from the 2021 census.
