@@ -51,6 +51,40 @@ describe("ExplorerWindow", () => {
       .toBeVisible();
   });
 
+  it("moves between the catalogue and the preview on F6, and back on Shift+F6", async () => {
+    const { viewState, screen } = await renderWithTerria(
+      <ExplorerWindow />,
+      (terria) => addCatalog(terria, [{ name: "Roads" }])
+    );
+    runInAction(() => viewState.openAddData());
+    const roads = screen.getByRole("row", { name: "Roads" });
+    await userEvent.click(roads);
+    const preview = screen.getByRole("region", { name: "Preview" });
+
+    await userEvent.keyboard("{F6}");
+    await expect.element(preview).toHaveFocus();
+
+    await userEvent.keyboard("{F6}");
+    await expect.element(roads).toHaveFocus();
+
+    await userEvent.keyboard("{Shift>}{F6}{/Shift}");
+    await expect.element(preview).toHaveFocus();
+  });
+
+  it("still closes on Escape from the preview", async () => {
+    const { viewState, screen } = await renderWithTerria(
+      <ExplorerWindow />,
+      (terria) => addCatalog(terria, [{ name: "Roads" }])
+    );
+    runInAction(() => viewState.openAddData());
+    await userEvent.click(screen.getByRole("row", { name: "Roads" }));
+    await userEvent.keyboard("{F6}");
+
+    await userEvent.keyboard("{Escape}");
+
+    await expect.poll(() => viewState.explorerPanelIsVisible).toBe(false);
+  });
+
   it("opens on the user's own data", async () => {
     const { viewState, screen } = await renderWithTerria(<ExplorerWindow />);
 

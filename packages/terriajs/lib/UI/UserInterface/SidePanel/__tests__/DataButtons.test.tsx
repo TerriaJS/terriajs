@@ -1,3 +1,4 @@
+import { isMac } from "@react-aria/utils";
 import { runInAction } from "mobx";
 import { describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
@@ -17,6 +18,42 @@ describe("Explore data and upload data", () => {
 
     expect(viewState.explorerPanelIsVisible).toBe(true);
     expect(viewState.activeTabCategory).toBe("data-catalog");
+  });
+
+  it("opens the data catalogue on ⌘K, or Ctrl+K off a Mac, from anywhere", async () => {
+    const { viewState, screen } = await renderWithTerria(
+      <>
+        <button>Elsewhere</button>
+        <ExploreDataButton />
+      </>
+    );
+    const modifier = isMac() ? "Meta" : "Control";
+    await expect
+      .element(screen.getByRole("button", { name: "Explore data" }))
+      .toHaveAttribute("aria-keyshortcuts", `${modifier}+K`);
+    (screen.getByText("Elsewhere").element() as HTMLElement).focus();
+
+    await userEvent.keyboard(`{${modifier}>}k{/${modifier}}`);
+
+    expect(viewState.explorerPanelIsVisible).toBe(true);
+    expect(viewState.activeTabCategory).toBe("data-catalog");
+  });
+
+  it("leaves ⌘K, or Ctrl+K off a Mac, to a field being typed in", async () => {
+    const { viewState, screen } = await renderWithTerria(
+      <>
+        <textarea aria-label="Notes" />
+        <ExploreDataButton />
+      </>
+    );
+    const modifier = isMac() ? "Meta" : "Control";
+    (
+      screen.getByRole("textbox", { name: "Notes" }).element() as HTMLElement
+    ).focus();
+
+    await userEvent.keyboard(`{${modifier}>}k{/${modifier}}`);
+
+    expect(viewState.explorerPanelIsVisible).toBe(false);
   });
 
   it("opens the user's own data", async () => {

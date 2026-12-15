@@ -2,7 +2,8 @@ import { Modal, Tabs } from "@terria/design-system";
 import { StackFrontIcon } from "@terria/design-system-icons";
 import { clsx } from "clsx";
 import { observer } from "mobx-react";
-import type { ReactElement } from "react";
+import { useRef, type ReactElement } from "react";
+import { useKeyboard } from "react-aria";
 import { useTranslation } from "react-i18next";
 import {
   DATA_CATALOG_NAME,
@@ -22,7 +23,8 @@ type ExplorerWindowProps = {
  * The data catalogue and the user's own data, in a window over the map: the
  * catalogue beside a preview of what's chosen in it. Opens from the side
  * panel's data buttons; the user's own data is left out when the map's config
- * turns it off
+ * turns it off. F6, or Shift+F6, moves between the catalogue and the preview:
+ * to the catalogue's current row, or the preview as a whole
  */
 const ExplorerWindow = observer(
   ({ className }: ExplorerWindowProps): ReactElement => {
@@ -30,6 +32,29 @@ const ExplorerWindow = observer(
     const { t } = useTranslation();
     const showsUserData =
       !viewState.terria.configParameters.disableUserAddedData;
+    const catalogueRef = useRef<HTMLElement>(null);
+    const previewRef = useRef<HTMLElement>(null);
+
+    const { keyboardProps } = useKeyboard({
+      onKeyDown: (event) => {
+        // React Aria stops every key here unless it's passed on: Escape
+        // still has to close the window
+        if (event.key !== "F6" || event.altKey || event.ctrlKey) {
+          event.continuePropagation();
+          return;
+        }
+
+        event.preventDefault();
+        if (previewRef.current?.contains(document.activeElement)) {
+          // The tree puts focus back on its current row
+          catalogueRef.current
+            ?.querySelector<HTMLElement>('[role="treegrid"]')
+            ?.focus();
+        } else {
+          previewRef.current?.focus();
+        }
+      }
+    });
 
     return (
       <Modal.Backdrop
@@ -81,14 +106,18 @@ const ExplorerWindow = observer(
                   id={DATA_CATALOG_NAME}
                   className="tjs-explorer-window__panel tds-p-0"
                 >
-                  <div className="tjs-explorer-window__data">
+                  <div {...keyboardProps} className="tjs-explorer-window__data">
                     <section
+                      ref={catalogueRef}
                       aria-label={t(($) => $.addData.browseDataCatalogue)}
                       className="tjs-explorer-window__catalogue"
                     >
                       <CatalogTree />
                     </section>
                     <section
+                      ref={previewRef}
+                      // F6 comes here, then Tab goes on into it
+                      tabIndex={-1}
                       aria-label={t(($) => $.catalogItem.preview)}
                       className="tjs-explorer-window__preview"
                     >
