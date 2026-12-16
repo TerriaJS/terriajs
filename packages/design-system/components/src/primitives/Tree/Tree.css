@@ -88,6 +88,9 @@
 
     border-radius: var(--terria-ds-radius-lg);
     outline: none;
+
+    /* Not text: pressing a row chooses it, so its label can't be selected */
+    cursor: default;
     -webkit-tap-highlight-color: transparent;
     transition:
       background-color var(--terria-ds-duration-150) var(--terria-ds-ease-out),
@@ -107,7 +110,6 @@
     @media (hover: hover) {
       &[data-hovered] {
         background-color: var(--terria-ds-surface-tint-strong);
-        cursor: pointer;
       }
 
       &[data-selected][data-hovered] {
