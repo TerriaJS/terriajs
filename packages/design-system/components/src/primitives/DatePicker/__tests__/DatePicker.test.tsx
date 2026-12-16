@@ -85,6 +85,40 @@ describe("DatePicker", () => {
     expect(onChange).toHaveBeenLastCalledWith(new CalendarDate(2025, 12, 16));
   });
 
+  describe("opened from its field", () => {
+    const openFromField = async (
+      screen: Awaited<ReturnType<typeof render>>
+    ): Promise<void> => {
+      await userEvent.click(screen.getByRole("spinbutton", { name: /month/i }));
+      await userEvent.keyboard("{Alt>}{ArrowDown}{/Alt}");
+      await expect.element(screen.getByRole("dialog")).toBeVisible();
+    };
+
+    it("returns focus to its button when closed with the keyboard", async () => {
+      const screen = await render(datePicker());
+      await openFromField(screen);
+
+      await userEvent.keyboard("{Escape}");
+
+      await expect.element(screen.getByRole("dialog")).not.toBeInTheDocument();
+      await expect
+        .element(screen.getByRole("button", { name: /Calendar/ }))
+        .toHaveFocus();
+    });
+
+    it("returns focus to its button when closed by a click outside it", async () => {
+      const screen = await render(datePicker());
+      await openFromField(screen);
+
+      await userEvent.click(document.body, { position: { x: 5, y: 5 } });
+
+      await expect.element(screen.getByRole("dialog")).not.toBeInTheDocument();
+      await expect
+        .element(screen.getByRole("button", { name: /Calendar/ }))
+        .toHaveFocus();
+    });
+  });
+
   it("returns focus to its button when closed with the keyboard", async () => {
     const screen = await render(datePicker());
     const trigger = screen.getByRole("button", { name: /Calendar/ });
