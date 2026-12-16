@@ -338,6 +338,11 @@
     margin-block-start: calc(var(--_tree-row-gap) * -1);
   }
 
+  /* So does the element it watches, beside a loading row, to load more */
+  [data-tds="tree"] > [inert]:not([role]) {
+    margin-block-start: calc(var(--_tree-row-gap) * -1);
+  }
+
   /* A line where dragged rows will land, at the indent of the level they'll
      join, drawn in the gap between rows. Its hidden button takes focus in a
      keyboard drag */
