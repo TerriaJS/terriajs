@@ -5,10 +5,8 @@ import {
   forwardRef,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
   useRef,
-  useState,
   type ComponentPropsWithoutRef,
   type ReactNode
 } from "react";
@@ -41,54 +39,15 @@ type DatePickerRootProps<T extends DateValue> = AriaDatePickerProps<T>;
 // A DateField with a button that opens a Calendar in a popover: a Label, a
 // DateField.Group with DatePicker.Trigger in its suffix, a Description or
 // FieldError, and DatePicker.Popover holding the Calendar
-const DatePickerRoot = <T extends DateValue>({
-  onOpenChange,
-  ...props
-}: DatePickerRootProps<T>): React.ReactElement => {
+const DatePickerRoot = <T extends DateValue>(
+  props: DatePickerRootProps<T>
+): React.ReactElement => {
   const triggerRef = useRef<HTMLButtonElement | null>(null);
-  const [isOpen, setIsOpen] = useState(false);
-  const shouldRestoreFocusToTriggerRef = useRef(false);
-
-  // Closed with the keyboard, focus goes back to the trigger; React Aria
-  // leaves it in the field otherwise
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const handleGlobalKeyDown = (event: KeyboardEvent): void => {
-      if (!event.metaKey && !event.ctrlKey && !event.altKey) {
-        shouldRestoreFocusToTriggerRef.current = true;
-      }
-    };
-
-    window.addEventListener("keydown", handleGlobalKeyDown, true);
-
-    return () => {
-      window.removeEventListener("keydown", handleGlobalKeyDown, true);
-    };
-  }, [isOpen]);
-
-  const handleOpenChange = (nextIsOpen: boolean): void => {
-    setIsOpen(nextIsOpen);
-
-    if (!nextIsOpen && shouldRestoreFocusToTriggerRef.current) {
-      window.requestAnimationFrame(() => {
-        triggerRef.current?.focus();
-      });
-    }
-
-    shouldRestoreFocusToTriggerRef.current = false;
-    onOpenChange?.(nextIsOpen);
-  };
-
   const contextValue = useMemo(() => ({ triggerRef }), []);
 
   return (
     <DatePickerContext.Provider value={contextValue}>
-      <AriaDatePicker
-        data-tds="date-picker"
-        {...props}
-        onOpenChange={handleOpenChange}
-      />
+      <AriaDatePicker data-tds="date-picker" {...props} />
     </DatePickerContext.Provider>
   );
 };
@@ -149,13 +108,17 @@ DatePickerTriggerIndicator.displayName = "DatePicker.TriggerIndicator";
 type DatePickerPopoverProps = PopoverContentProps;
 
 // Holds the Calendar, below the field unless placed elsewhere. The dialog
-// inside takes its name from the field's label
+// inside takes its name from the field's label. Focus goes back to the
+// trigger as it closes, however it was opened: from the field, React Aria
+// would give it back there
 const DatePickerPopover = ({
   children,
   ...props
 }: DatePickerPopoverProps): React.ReactElement => {
+  const { triggerRef } = useContext(DatePickerContext);
+
   return (
-    <PopoverContent placement="bottom" {...props}>
+    <PopoverContent placement="bottom" restoreFocus={triggerRef} {...props}>
       {(values) => (
         <Dialog data-tds="date-picker-dialog">
           {typeof children === "function" ? children(values) : children}
