@@ -432,17 +432,17 @@ catalogs:
       specifier: ^18.3.1
       version: 18.3.1
     react-aria:
-      specifier: 3.53.1
-      version: 3.53.1
+      specifier: 3.54.0
+      version: 3.54.0
     react-aria-components:
-      specifier: 1.22.1
-      version: 1.22.1
+      specifier: 1.23.0
+      version: 1.23.0
     react-dom:
       specifier: ^18.3.1
       version: 18.3.1
     react-stately:
-      specifier: 3.51.0
-      version: 3.51.0
+      specifier: 3.52.0
+      version: 3.52.0
     rollup:
       specifier: ^4.64.10
       version: 4.68.0
@@ -918,10 +918,10 @@ importers:
         version: 3.12.4
       '@react-aria/live-announcer':
         specifier: catalog:runtime
-        version: 3.5.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+        version: 3.5.1(@types/react@18.3.17)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@react-aria/utils':
         specifier: catalog:runtime
-        version: 3.34.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+        version: 3.34.1(@types/react@18.3.17)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@storybook/addon-docs':
         specifier: catalog:storybook
         version: 10.6.2(@types/react-dom@18.3.5(@types/react@18.3.17))(@types/react@18.3.17)(storybook@10.6.2(@types/react@18.3.17)(prettier@3.8.1)(react@18.3.1))
@@ -1035,16 +1035,16 @@ importers:
         version: 18.3.1
       react-aria:
         specifier: catalog:runtime
-        version: 3.53.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+        version: 3.54.0(@types/react@18.3.17)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       react-aria-components:
         specifier: catalog:runtime
-        version: 1.22.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+        version: 1.23.0(@types/react@18.3.17)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       react-dom:
         specifier: catalog:runtime
         version: 18.3.1(react@18.3.1)
       react-stately:
         specifier: catalog:runtime
-        version: 3.51.0(react@18.3.1)
+        version: 3.52.0(@types/react@18.3.17)(react@18.3.1)
       rollup:
         specifier: catalog:runtime
         version: 4.68.0
@@ -1321,10 +1321,10 @@ importers:
         version: 0.1.0
       '@react-aria/live-announcer':
         specifier: catalog:runtime
-        version: 3.5.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+        version: 3.5.1(@types/react@18.3.17)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@react-aria/utils':
         specifier: catalog:runtime
-        version: 3.34.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+        version: 3.34.1(@types/react@18.3.17)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@terria/design-system':
         specifier: workspace:*
         version: link:../design-system/components
@@ -1684,10 +1684,10 @@ importers:
         version: 1.7.4(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       react-aria:
         specifier: catalog:runtime
-        version: 3.53.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+        version: 3.54.0(@types/react@18.3.17)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       react-aria-components:
         specifier: catalog:runtime
-        version: 1.22.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+        version: 1.23.0(@types/react@18.3.17)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       react-color:
         specifier: ^2.19.3
         version: 2.19.3(react@18.3.1)
@@ -1711,7 +1711,7 @@ importers:
         version: 5.10.0(@types/react@18.3.17)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(supports-color@8.1.1)
       react-stately:
         specifier: catalog:runtime
-        version: 3.51.0(react@18.3.1)
+        version: 3.52.0(@types/react@18.3.17)(react@18.3.1)
       react-swipeable:
         specifier: ^7.0.2
         version: 7.0.2(react@18.3.1)
@@ -3248,8 +3248,8 @@ packages:
   '@internationalized/date@3.12.4':
     resolution: {integrity: sha512-M1dEn4c1U1HsSlaVR8upZtSqvXrTkHDfv18H01uCSJyjVLDxnBR38v/fMxecmlwXKR4i9HeZcmgQAPE6A+aGJQ==}
 
-  '@internationalized/number@3.6.9':
-    resolution: {integrity: sha512-GgWy2caO/+hV9sT/oCTWGHvbjmJMPT9kkXzoKRLnkEq7adghhR7UprhvY9sXrKfrp3NcDfhF6QQHXR1KfQbB8g==}
+  '@internationalized/number@3.6.10':
+    resolution: {integrity: sha512-3O/Lxb+GVotSWoHnDdAAMk1EZGvONa7hAKr+YCCMsSjpfbCg0Z7Yx1QrQueTCfJR+unaIBQ+yJqrN53WNPwyfA==}
 
   '@internationalized/string@3.2.10':
     resolution: {integrity: sha512-PDx6//vHSpRnHfxqMqto11zQvhsaU74O3mKv2F/0eicGZcl9NLjQmGlbHz/LsJh5tLKp4A4L7ZVTzN1/MmMTvA==}
@@ -4139,10 +4139,14 @@ packages:
       react: ^16.8.0 || ^17.0.0-rc.1 || ^18.0.0 || ^19.0.0-rc.1
       react-dom: ^16.8.0 || ^17.0.0-rc.1 || ^18.0.0 || ^19.0.0-rc.1
 
-  '@react-types/shared@3.37.0':
-    resolution: {integrity: sha512-VNlZuifu4tHdxWPfHvoMfKsHA9kVTCGkduv5vKVTdinm8wHFJNhyVB5RzIMiRFj0q3RKoCbP68u2zaoBSiFueg==}
+  '@react-types/shared@3.37.1':
+    resolution: {integrity: sha512-DLNmpRSXx9+D9c76yvwSiGKvQhFSpC+jKpDW1Eb6MSB9iyNKYVYMFPhjV4vRV6s84hHxjx/CMhSVeg0Z8ql7NA==}
     peerDependencies:
+      '@types/react': ^18.3.3
       react: ^16.8.0 || ^17.0.0-rc.1 || ^18.0.0 || ^19.0.0-rc.1
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
 
   '@resvg/resvg-js-android-arm-eabi@2.6.2':
     resolution: {integrity: sha512-FrJibrAk6v29eabIPgcTUMPXiEz8ssrAk7TXxsiZzww9UTQ1Z5KAbFJs+Z0Ez+VZTYgnE5IQJqBcoSiMebtPHA==}
@@ -9689,17 +9693,25 @@ packages:
       react: ^0.14.0 || ^15.0.0 || ^16.0.0
       react-dom: ^0.14.0 || ^15.0.0 || ^16.0.0
 
-  react-aria-components@1.22.1:
-    resolution: {integrity: sha512-UTHaYHOaM71bOCjGPF50DcLywlrwAodE63IP64LB4kO+OizatQEL8TesVEOM8+TkBeSgHoflJ45388IlJfa7aw==}
+  react-aria-components@1.23.0:
+    resolution: {integrity: sha512-l/GI0pZalvQd2c6CwiTHU0JeTg+3LWAOUmj76cU+AsuX0su1ACts9N8JDhMNoK9Jigo5ShK2pradxNwoTnTWVg==}
     peerDependencies:
+      '@types/react': ^18.3.3
       react: ^16.8.0 || ^17.0.0-rc.1 || ^18.0.0 || ^19.0.0-rc.1
       react-dom: ^16.8.0 || ^17.0.0-rc.1 || ^18.0.0 || ^19.0.0-rc.1
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
 
-  react-aria@3.53.1:
-    resolution: {integrity: sha512-dikisyOjJd3D2fFrIDWmVWzqiLz5B86GzZv1zxs7xI4dVc0JIz/1Wa52I20gYvVL2WXeFXlygYsle/QcOMhtcg==}
+  react-aria@3.54.0:
+    resolution: {integrity: sha512-i87UGNJbmto2Zz2ZNxWqnU1ajuR33K4FixxaYGl/BbkluBlllj0xRhz4S6F0+N5846NTbONquF0OytIaBeGQJA==}
     peerDependencies:
+      '@types/react': ^18.3.3
       react: ^16.8.0 || ^17.0.0-rc.1 || ^18.0.0 || ^19.0.0-rc.1
       react-dom: ^16.8.0 || ^17.0.0-rc.1 || ^18.0.0 || ^19.0.0-rc.1
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
 
   react-color@2.19.3:
     resolution: {integrity: sha512-LEeGE/ZzNLIsFWa1TMe8y5VYqr7bibneWmvJwm1pCn/eNmrabWDh659JSPn9BuaMpEfU83WTOJfnCcjDZwNQTA==}
@@ -9766,10 +9778,14 @@ packages:
       react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
       react-dom: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
 
-  react-stately@3.51.0:
-    resolution: {integrity: sha512-YJcmkAXu2XOQP97hO/qz/cC3qv9kni3oVhwBlxWr358BHePJUpY15XwL3YSRMKxYt4EkslPqAz11JRirMfANGw==}
+  react-stately@3.52.0:
+    resolution: {integrity: sha512-Qubi31XB+08TlfpHY3H9U7SSGTOcCixvXcm2FsMhJzZdYgJDkVoEAOGPrVqgp+PX3Ohk2h3WWaTySX7HyhjW5Q==}
     peerDependencies:
+      '@types/react': ^18.3.3
       react: ^16.8.0 || ^17.0.0-rc.1 || ^18.0.0 || ^19.0.0-rc.1
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
 
   react-swipeable@7.0.2:
     resolution: {integrity: sha512-v1Qx1l+aC2fdxKa9aKJiaU/ZxmJ5o98RMoFwUqAAzVWUcxgfHFXDDruCKXhw6zIYXm6V64JiHgP9f6mlME5l8w==}
@@ -13535,7 +13551,7 @@ snapshots:
     dependencies:
       '@swc/helpers': 0.5.24
 
-  '@internationalized/number@3.6.9':
+  '@internationalized/number@3.6.10':
     dependencies:
       '@swc/helpers': 0.5.24
 
@@ -14143,24 +14159,30 @@ snapshots:
 
   '@reach/observe-rect@1.2.0': {}
 
-  '@react-aria/live-announcer@3.5.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
+  '@react-aria/live-announcer@3.5.1(@types/react@18.3.17)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
     dependencies:
       '@swc/helpers': 0.5.24
       react: 18.3.1
-      react-aria: 3.53.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      react-aria: 3.54.0(@types/react@18.3.17)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       react-dom: 18.3.1(react@18.3.1)
+    transitivePeerDependencies:
+      - '@types/react'
 
-  '@react-aria/utils@3.34.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
+  '@react-aria/utils@3.34.1(@types/react@18.3.17)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
     dependencies:
       '@swc/helpers': 0.5.24
       react: 18.3.1
-      react-aria: 3.53.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      react-aria: 3.54.0(@types/react@18.3.17)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       react-dom: 18.3.1(react@18.3.1)
-      react-stately: 3.51.0(react@18.3.1)
+      react-stately: 3.52.0(@types/react@18.3.17)(react@18.3.1)
+    transitivePeerDependencies:
+      - '@types/react'
 
-  '@react-types/shared@3.37.0(react@18.3.1)':
+  '@react-types/shared@3.37.1(@types/react@18.3.17)(react@18.3.1)':
     dependencies:
       react: 18.3.1
+    optionalDependencies:
+      '@types/react': 18.3.17
 
   '@resvg/resvg-js-android-arm-eabi@2.6.2':
     optional: true
@@ -20430,32 +20452,36 @@ snapshots:
       react: 18.3.1
       react-dom: 18.3.1(react@18.3.1)
 
-  react-aria-components@1.22.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1):
+  react-aria-components@1.23.0(@types/react@18.3.17)(react-dom@18.3.1(react@18.3.1))(react@18.3.1):
     dependencies:
       '@internationalized/date': 3.12.4
       '@internationalized/string': 3.2.10
-      '@react-types/shared': 3.37.0(react@18.3.1)
+      '@react-types/shared': 3.37.1(@types/react@18.3.17)(react@18.3.1)
       '@swc/helpers': 0.5.24
       client-only: 0.0.1
       react: 18.3.1
-      react-aria: 3.53.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      react-aria: 3.54.0(@types/react@18.3.17)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       react-dom: 18.3.1(react@18.3.1)
-      react-stately: 3.51.0(react@18.3.1)
+      react-stately: 3.52.0(@types/react@18.3.17)(react@18.3.1)
       use-sync-external-store: 1.6.0(react@18.3.1)
+    optionalDependencies:
+      '@types/react': 18.3.17
 
-  react-aria@3.53.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1):
+  react-aria@3.54.0(@types/react@18.3.17)(react-dom@18.3.1(react@18.3.1))(react@18.3.1):
     dependencies:
       '@internationalized/date': 3.12.4
-      '@internationalized/number': 3.6.9
+      '@internationalized/number': 3.6.10
       '@internationalized/string': 3.2.10
-      '@react-types/shared': 3.37.0(react@18.3.1)
+      '@react-types/shared': 3.37.1(@types/react@18.3.17)(react@18.3.1)
       '@swc/helpers': 0.5.24
       aria-hidden: 1.2.6
       clsx: 2.1.1
       react: 18.3.1
       react-dom: 18.3.1(react@18.3.1)
-      react-stately: 3.51.0(react@18.3.1)
+      react-stately: 3.52.0(@types/react@18.3.17)(react@18.3.1)
       use-sync-external-store: 1.6.0(react@18.3.1)
+    optionalDependencies:
+      '@types/react': 18.3.17
 
   react-color@2.19.3(react@18.3.1):
     dependencies:
@@ -20545,15 +20571,17 @@ snapshots:
       - '@types/react'
       - supports-color
 
-  react-stately@3.51.0(react@18.3.1):
+  react-stately@3.52.0(@types/react@18.3.17)(react@18.3.1):
     dependencies:
       '@internationalized/date': 3.12.4
-      '@internationalized/number': 3.6.9
+      '@internationalized/number': 3.6.10
       '@internationalized/string': 3.2.10
-      '@react-types/shared': 3.37.0(react@18.3.1)
+      '@react-types/shared': 3.37.1(@types/react@18.3.17)(react@18.3.1)
       '@swc/helpers': 0.5.24
       react: 18.3.1
       use-sync-external-store: 1.6.0(react@18.3.1)
+    optionalDependencies:
+      '@types/react': 18.3.17
 
   react-swipeable@7.0.2(react@18.3.1):
     dependencies:
