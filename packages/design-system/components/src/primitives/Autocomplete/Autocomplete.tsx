@@ -143,14 +143,6 @@ const AutocompleteTrigger = forwardRef<
         onClick?.(event);
         // The select's toggle opens it even when disabled
         if (isDisabled ?? rootDisabled) return;
-        // The field itself can't take focus, so a click on it leaves focus on
-        // the page, which is where React Aria gives it back when the list
-        // closes. Its button takes it, as when it's pressed itself
-        if (!event.currentTarget.contains(document.activeElement)) {
-          event.currentTarget
-            .querySelector<HTMLElement>('[data-tds="autocomplete-indicator"]')
-            ?.focus();
-        }
         state?.toggle();
       }}
     />
@@ -255,7 +247,8 @@ AutocompleteClearButton.displayName = "Autocomplete.ClearButton";
 
 type AutocompletePopoverProps = PopoverContentProps;
 
-// Below the field, as wide as it
+// Below the field, as wide as it. Focus goes back to the field's button as it
+// closes, even when it opened from a click on the field, which takes no focus
 const AutocompletePopover = (
   props: AutocompletePopoverProps
 ): React.ReactElement => {
@@ -266,6 +259,11 @@ const AutocompletePopover = (
       placement="bottom"
       {...props}
       triggerRef={triggerRef}
+      restoreFocus={() =>
+        triggerRef.current?.querySelector<HTMLElement>(
+          '[data-tds="autocomplete-indicator"]'
+        ) ?? null
+      }
       data-tds-autocomplete=""
     />
   );
