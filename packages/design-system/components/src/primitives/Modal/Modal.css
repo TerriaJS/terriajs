@@ -75,6 +75,13 @@
     /* Empty padding belongs to the backdrop for outside-click dismissal. */
     pointer-events: none;
 
+    /* Where its tooltips and popovers render: no box, but they take the
+       pointer its padding leaves to the backdrop */
+    > [data-tds="modal-layer"] {
+      display: contents;
+      pointer-events: auto;
+    }
+
     &[data-tds-scroll="outside"] {
       flex-shrink: 0;
       max-block-size: none;
