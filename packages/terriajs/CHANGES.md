@@ -91,6 +91,10 @@
 - Replaced the "Terrain hides underground features" checkbox in Map Settings and the split-screen terrain controls with "Show underground features", with the helper text "See features below the ground surface, like pipes or tunnels". Ticking it now shows underground features, where ticking the old box hid them. In Map Settings it sits directly under Map View and, as before, appears only in 3D Terrain.
 - Renamed "Base Map" to "Basemap" in English UI text.
 - In 3D, underground assets such as rail tunnels no longer disappear when the camera gets close to the ground while the globe is opaque. Cesium's depth plane, which hides primitives on the far side of the globe, sits about as far below the ellipsoid as the camera is above it, so it hid anything deeper than the camera's height. Cesium is now created with `depthPlaneEllipsoidOffset: -100`, which lowers the plane by about 200 m, so assets down to about 200 m below the ellipsoid stay visible.
+- Fixed Leaflet (2D) waiting forever for canvas-drawn imagery tiles that fail to load. `ImageryProviderLeafletGridLayer` now reports the failure to Leaflet, so the tile counts as done and the layer can finish loading.
+- Added a `crossFade` trait to time-varying imagery items (WMS, WMTS, ArcGIS MapServer and ImageServer). When the time step changes, the previous step stays on screen until the new one's tiles have loaded, then the two fade, instead of the layer flickering. It is on by default; set `crossFade.enabled` to `false` to turn it off, and `duration` and `timeout` to tune it.
+- Time-varying GeoJSON and ArcGIS FeatureServer layers drawn as vector tiles now cross-fade between time steps too (tiled FeatureServer layers don't yet), and pre-render the next time step while the timeline is playing.
+- Fixed `featureDataToGeoJson` returning `undefined` for features picked from a time-varying GeoJSON layer drawn as vector tiles, so their geometry can be used by feature-picking parameters such as `SelectAPolygonParameterEditor`.
 - [The next improvement]
 
 #### 8.13.0 - 2026-09-11

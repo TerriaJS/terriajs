@@ -27,10 +27,11 @@ export type MapItem =
   | TerrainProvider;
 
 export class ImageryParts {
-  @observable imageryProvider: ImageryProvider | undefined = undefined;
-  alpha: number = 0.8;
-  clippingRectangle: Rectangle | undefined = undefined;
-  show: boolean = true;
+  @observable.ref imageryProvider: ImageryProvider | undefined = undefined;
+  // Observable, so a layer's alpha can change (eg when cross-fading) without recomputing mapItems
+  @observable alpha: number = 0.8;
+  @observable.ref clippingRectangle: Rectangle | undefined = undefined;
+  @observable show: boolean = true;
 
   static fromAsync(options: {
     imageryProviderPromise: Promise<ImageryProvider | undefined>;
@@ -60,6 +61,7 @@ export class ImageryParts {
     clippingRectangle?: Rectangle;
     show?: boolean;
   }) {
+    makeObservable(this);
     this.imageryProvider = options.imageryProvider;
     this.alpha = options.alpha ?? 0.8;
     this.clippingRectangle = options.clippingRectangle;

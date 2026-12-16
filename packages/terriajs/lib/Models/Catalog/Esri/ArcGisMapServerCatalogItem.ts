@@ -38,6 +38,7 @@ import StratumOrder from "../../Definition/StratumOrder";
 import createStratumInstance from "../../Definition/createStratumInstance";
 import { RectangleCoordinates } from "../../FunctionParameters/RectangleParameter";
 import getToken from "../../getToken";
+import TimeStepTransition from "../../TimeStepTransition";
 import proxyCatalogItemUrl from "../proxyCatalogItemUrl";
 import MinMaxLevelMixin from "./../../../ModelMixins/MinMaxLevelMixin";
 import { Extent, Layer, Legends, MapServer } from "./ArcGisInterfaces";
@@ -348,13 +349,6 @@ class MapServerStratum extends LoadableStratum(
 
 StratumOrder.addLoadStratum(MapServerStratum.stratumName);
 
-interface TimeParams {
-  currentTime: number | undefined;
-  timeWindowDuration: number | undefined;
-  timeWindowUnit: string | undefined;
-  isForwardTimeWindow: boolean;
-}
-
 export default class ArcGisMapServerCatalogItem extends UrlMixin(
   DiscretelyTimeVaryingMixin(
     MinMaxLevelMixin(
@@ -366,9 +360,17 @@ export default class ArcGisMapServerCatalogItem extends UrlMixin(
 ) {
   static readonly type = "esri-mapServer";
 
+  /** Keeps the previous time step on screen until the new one has loaded, then cross-fades */
+  private readonly timeStepTransition: TimeStepTransition;
+
   constructor(...args: ModelConstructorParameters) {
     super(...args);
     makeObservable(this);
+    this.timeStepTransition = TimeStepTransition.whileMapItemsObserved(this, {
+      current: () => this._currentImageryParts,
+      time: () => this.currentDiscreteJulianDate?.toString(),
+      settings: () => this.crossFade
+    });
   }
 
   get typeName() {
@@ -423,37 +425,31 @@ export default class ArcGisMapServerCatalogItem extends UrlMixin(
     return result;
   }
 
-  private getCurrentTime() {
+  private getTimeAsUnix(timeTag: string | undefined) {
     const dateAsUnix: number | undefined =
-      this.currentDiscreteTimeTag === undefined
-        ? undefined
-        : new Date(this.currentDiscreteTimeTag).getTime();
+      timeTag === undefined ? undefined : new Date(timeTag).getTime();
     return dateAsUnix;
   }
 
-  @computed
-  private get timeParams(): TimeParams {
-    const currentTime = this.getCurrentTime();
-    const timeWindowDuration = this.timeWindowDuration;
-    const timeWindowUnit = this.timeWindowUnit;
-    const isForwardTimeWindow = this.isForwardTimeWindow;
-    const timeParams = {
-      currentTime,
-      timeWindowDuration,
-      timeWindowUnit,
-      isForwardTimeWindow
-    } as TimeParams;
-    return timeParams;
-  }
-
+  // Providers are memoised by time tag, so the next time step's (pre-rendered) provider
+  // is reused when it becomes the current one.
   @computed
   private get _currentImageryPromise() {
-    const timeParams = this.timeParams;
-    return this._createImageryProvider(timeParams);
+    return this._createImageryProvider(this.currentDiscreteTimeTag);
   }
 
+  @computed
   private get _currentImageryParts(): ImageryParts | undefined {
     const imageryProviderObservablePromise = this._currentImageryPromise;
+
+    // Picking is disabled while a provider is the next or previous time step
+    if (
+      imageryProviderObservablePromise.value instanceof
+      ArcGisMapServerImageryProvider
+    ) {
+      imageryProviderObservablePromise.value.enablePickFeatures =
+        this.allowFeaturePicking;
+    }
 
     // Return an ImageryPart when the the promise is fulfilled with a valid imageryProvider
     const imageryPart =
@@ -479,8 +475,7 @@ export default class ArcGisMapServerCatalogItem extends UrlMixin(
       !this.isPaused &&
       this.nextDiscreteTimeTag
     ) {
-      const timeParams = this.timeParams;
-      return this._createImageryProvider(timeParams);
+      return this._createImageryProvider(this.nextDiscreteTimeTag);
     } else {
       return undefined;
     }
@@ -554,7 +549,7 @@ export default class ArcGisMapServerCatalogItem extends UrlMixin(
 
   private _createImageryProvider = createTransformerAllowUndefined(
     (
-      timeParams: TimeParams | undefined
+      timeTag: string | undefined
     ): IPromiseBasedObservable<ArcGisMapServerImageryProvider | undefined> => {
       const stratum = this.strata.get(
         MapServerStratum.stratumName
@@ -565,18 +560,18 @@ export default class ArcGisMapServerCatalogItem extends UrlMixin(
       }
 
       const params: any = Object.assign({}, this.parameters);
-      const currentTime = timeParams?.currentTime;
+      const currentTime = this.getTimeAsUnix(timeTag);
       if (currentTime !== undefined) {
         const windowDuration = this.windowDurationInMs(
-          timeParams?.timeWindowDuration,
-          timeParams?.timeWindowUnit
+          this.timeWindowDuration,
+          this.timeWindowUnit
         );
 
         if (windowDuration !== undefined) {
           params.time = this.getTimeWindowQueryString(
             currentTime,
             windowDuration,
-            timeParams?.isForwardTimeWindow
+            this.isForwardTimeWindow
           );
         } else {
           params.time = currentTime;
@@ -614,19 +609,7 @@ export default class ArcGisMapServerCatalogItem extends UrlMixin(
 
   @computed
   get mapItems() {
-    const result = [];
-
-    const current = this._currentImageryParts;
-    if (current) {
-      result.push(current);
-    }
-
-    const next = this._nextImageryParts;
-    if (next) {
-      result.push(next);
-    }
-
-    return result;
+    return this.timeStepTransition.mapItems(this._nextImageryParts);
   }
 
   /** Return array of MapServer layers from `layers` trait (which is CSV of layer IDs) - this will only return **valid** MapServer layers.*/

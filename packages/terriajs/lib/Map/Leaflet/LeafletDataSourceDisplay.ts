@@ -17,6 +17,8 @@ interface Visualizer {
   update(time: JulianDate): boolean;
   destroy(): void;
   getLatLngBounds(): L.LatLngBounds | undefined;
+  /** Stacking position among data sources: higher draws on top */
+  setStackOrder?(order: number): void;
   getBoundingSphere?: (
     entity: Entity,
     tmp: BoundingSphere
@@ -138,6 +140,9 @@ export default class LeafletDataSourceDisplay {
       if (isDefined(visualizers)) {
         vLength = visualizers.length;
         for (x = 0; x < vLength; x++) {
+          // Terria orders the collection to match the workbench, top item first
+          // (Models/Leaflet.ts syncDataSourceCollection), so lower indexes draw on top
+          visualizers[x].setStackOrder?.(length - i);
           result = visualizers[x].update(time) && result;
         }
       }
@@ -147,6 +152,7 @@ export default class LeafletDataSourceDisplay {
     if (isDefined(visualizers)) {
       vLength = visualizers.length;
       for (x = 0; x < vLength; x++) {
+        visualizers[x].setStackOrder?.(length + 1);
         result = visualizers[x].update(time) && result;
       }
     }

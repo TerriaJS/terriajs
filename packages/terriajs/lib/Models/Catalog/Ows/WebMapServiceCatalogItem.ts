@@ -51,6 +51,7 @@ import SelectableDimensions, {
   SelectableDimensionEnum
 } from "../../SelectableDimensions/SelectableDimensions";
 import Terria from "../../Terria";
+import TimeStepTransition from "../../TimeStepTransition";
 import proxyCatalogItemUrl from "../proxyCatalogItemUrl";
 import WebMapServiceCapabilities from "./WebMapServiceCapabilities";
 import WebMapServiceCapabilitiesStratum from "./WebMapServiceCapabilitiesStratum";
@@ -166,6 +167,9 @@ class WebMapServiceCatalogItem
 
   static readonly type = "wms";
 
+  /** Keeps the previous time step on screen until the new one has loaded, then cross-fades */
+  private readonly timeStepTransition: TimeStepTransition;
+
   constructor(
     id: string | undefined,
     terria: Terria,
@@ -177,6 +181,13 @@ class WebMapServiceCatalogItem
       WebMapServiceUrlStratum.stratumName,
       new WebMapServiceUrlStratum(this)
     );
+    this.timeStepTransition = TimeStepTransition.whileMapItemsObserved(this, {
+      // Diff mode shows a single different layer, so there is nothing to transition
+      current: () =>
+        this.isShowingDiff === true ? undefined : this._currentImageryParts,
+      time: () => this.currentDiscreteJulianDate?.toString(),
+      settings: () => this.crossFade
+    });
   }
 
   get type() {
@@ -414,19 +425,7 @@ class WebMapServiceCatalogItem
       return this._diffImageryParts ? [this._diffImageryParts] : [];
     }
 
-    const result = [];
-
-    const current = this._currentImageryParts;
-    if (current) {
-      result.push(current);
-    }
-
-    const next = this._nextImageryParts;
-    if (next) {
-      result.push(next);
-    }
-
-    return result;
+    return this.timeStepTransition.mapItems(this._nextImageryParts);
   }
 
   @computed

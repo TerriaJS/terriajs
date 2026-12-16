@@ -388,6 +388,25 @@ describeIfSupported("Cesium Model", function () {
       expect(imageryProviderUrls()).toEqual(["wms-1"]);
     });
 
+    it("updates a layer's alpha without syncing all the imagery again", async function () {
+      // A cross-fade changes alpha every frame
+      worker.use(http.get("wms-*", () => HttpResponse.xml(wmsCapabilities)));
+      const [item] = await loadItems([createImageryItem(0)]);
+      runInAction(() => viewerItems.set([item]));
+      const parts = item.mapItems.find(ImageryParts.is)!;
+      const layer = cesium.scene.imageryLayers.get(0);
+      expect(layer.imageryProvider).toBe(parts.imageryProvider!);
+
+      const syncImagery = spyOn(cesium as any, "syncImagery").and.callThrough();
+      runInAction(() => {
+        parts.alpha = 0.3;
+      });
+
+      expect(layer.alpha).toBe(0.3);
+      expect(cesium.scene.imageryLayers.get(0)).toBe(layer);
+      expect(syncImagery).not.toHaveBeenCalled();
+    });
+
     describe("tilesets with imagery draping enabled", function () {
       let items: MappableMixin.Instance[];
 

@@ -1,4 +1,5 @@
 import L from "leaflet";
+import Cartesian2 from "terriajs-cesium/Source/Core/Cartesian2";
 import Cartesian3 from "terriajs-cesium/Source/Core/Cartesian3";
 import Color from "terriajs-cesium/Source/Core/Color";
 import JulianDate from "terriajs-cesium/Source/Core/JulianDate";
@@ -8,6 +9,7 @@ import BillboardGraphics from "terriajs-cesium/Source/DataSources/BillboardGraph
 import CustomDataSource from "terriajs-cesium/Source/DataSources/CustomDataSource";
 import Entity from "terriajs-cesium/Source/DataSources/Entity";
 import LabelGraphics from "terriajs-cesium/Source/DataSources/LabelGraphics";
+import LabelStyle from "terriajs-cesium/Source/Scene/LabelStyle";
 import LeafletScene from "../../../lib/Map/Leaflet/LeafletScene";
 import LeafletVisualizer from "../../../lib/Map/Leaflet/LeafletVisualizer";
 
@@ -32,106 +34,372 @@ describe("LeafletVisualizer", function () {
     document.body.removeChild(container);
   });
 
-  function visualize() {
-    const visualizer = new LeafletVisualizer().visualizersCallback(
-      scene,
-      undefined,
-      dataSource
-    )[0];
-    visualizer.update(JulianDate.now());
+  /** Waits for image loads and the coalesced redraw on the next animation frame */
+  async function drawn() {
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    await new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve))
+    );
+  }
+
+  function canvas() {
+    return container.querySelector<HTMLCanvasElement>(
+      "canvas.leaflet-terria-billboards"
+    );
+  }
+
+  /**
+   * Reads the billboard canvas once, and returns the RGBA at an offset (CSS pixels) from the
+   * position (0, 0). Reading it a pixel at a time took over 10 seconds per label in Firefox.
+   */
+  function readPixels() {
+    const c = canvas()!;
+    const rect = c.getBoundingClientRect();
+    const containerRect = container.getBoundingClientRect();
+    const point = map.latLngToContainerPoint([0, 0]);
+    const data = c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data;
+    return (dx: number, dy: number) => {
+      const x = Math.floor(
+        (containerRect.left + point.x + dx - rect.left) * (c.width / rect.width)
+      );
+      const y = Math.floor(
+        (containerRect.top + point.y + dy - rect.top) * (c.height / rect.height)
+      );
+      const i = 4 * (y * c.width + x);
+      return [data[i], data[i + 1], data[i + 2], data[i + 3]];
+    };
+  }
+
+  function pixelAt(dx: number, dy: number) {
+    return readPixels()(dx, dy);
+  }
+
+  function alphaAt(dx: number, dy: number) {
+    return pixelAt(dx, dy)[3];
+  }
+
+  /** A Leaflet mouse event at an offset (CSS pixels) from the position (0, 0) */
+  function mouseEventAt(dx: number, dy: number, type: string) {
+    const containerPoint = map.latLngToContainerPoint([0, 0]).add([dx, dy]);
+    return {
+      latlng: map.containerPointToLatLng(containerPoint),
+      layerPoint: map.containerPointToLayerPoint(containerPoint),
+      containerPoint,
+      originalEvent: new MouseEvent(type)
+    };
   }
 
   describe("billboard", function () {
-    it("applies a CSS rotate transform when the billboard defines a rotation", function () {
-      const rotation = CesiumMath.toRadians(42);
+    // Single opaque black pixel, drawn at 24 x 24
+    const image =
+      "data:image/gif;base64,R0lGODlhAQABAPAAAAAAAP///yH5BAAAAAAALAAAAAABAAEAAAICRAEAOw==";
+    let entity: Entity;
+    let visualizer: ReturnType<
+      LeafletVisualizer["visualizersCallback"]
+    >[number];
+    let update: () => void;
+
+    beforeEach(function () {
+      entity = dataSource.entities.add(
+        new Entity({
+          position: Cartesian3.fromDegrees(0, 0) as any,
+          billboard: new BillboardGraphics({
+            image,
+            width: 24,
+            height: 24,
+            // Table styles pass a whole turn for "no rotation"
+            rotation: 2 * Math.PI
+          })
+        })
+      );
+      visualizer = new LeafletVisualizer().visualizersCallback(
+        scene,
+        undefined,
+        dataSource
+      )[0];
+      update = () => visualizer.update(JulianDate.now());
+    });
+
+    it("draws billboards on a canvas, not as DOM markers", async function () {
+      update();
+      await drawn();
+      expect(container.querySelector(".leaflet-marker-icon")).toBeNull();
+      expect(canvas()).not.toBeNull();
+      expect(alphaAt(0, 0)).toBeGreaterThan(0);
+      expect(alphaAt(10, 10)).toBeGreaterThan(0);
+      expect(alphaAt(20, 0)).toBe(0);
+    });
+
+    it("redraws a billboard when its size changes", async function () {
+      update();
+      await drawn();
+      expect(alphaAt(14, 0)).toBe(0);
+      entity.billboard!.width = 32 as any;
+      update();
+      await drawn();
+      expect(alphaAt(14, 0)).toBeGreaterThan(0);
+    });
+
+    it("rotates a billboard, but draws a whole turn unrotated", async function () {
+      update();
+      await drawn();
+      // A corner of the square icon is covered when unrotated...
+      expect(alphaAt(11, 11)).toBeGreaterThan(0);
+      entity.billboard!.rotation = CesiumMath.toRadians(45) as any;
+      update();
+      await drawn();
+      // ...and uncovered when it's turned by 45 degrees
+      expect(alphaAt(11, 11)).toBe(0);
+    });
+
+    it("rotates counter-clockwise, like Cesium billboards", async function () {
+      // An image whose left half is opaque and right half transparent
+      const half = document.createElement("canvas");
+      half.width = 2;
+      half.height = 2;
+      const ctx = half.getContext("2d")!;
+      ctx.fillRect(0, 0, 1, 2);
+      entity.billboard!.image = half.toDataURL() as any;
+      // A quarter turn counter-clockwise moves the left half to the bottom
+      entity.billboard!.rotation = CesiumMath.toRadians(90) as any;
+      update();
+      await drawn();
+      expect(alphaAt(0, 8)).toBeGreaterThan(0);
+      expect(alphaAt(0, -8)).toBe(0);
+    });
+
+    it("removes a billboard when its entity is removed", async function () {
+      update();
+      await drawn();
+      dataSource.entities.remove(entity);
+      update();
+      await drawn();
+      expect(alphaAt(0, 0)).toBe(0);
+    });
+
+    it("raises featureClicked for clicks on the icon only", async function () {
+      update();
+      await drawn();
+      const clicked = jasmine.createSpy("featureClicked");
+      scene.featureClicked.addEventListener(clicked);
+      map.fire("click", mouseEventAt(5, 5, "click"));
+      expect(clicked).toHaveBeenCalledTimes(1);
+      expect(clicked.calls.mostRecent().args[0]).toBe(entity);
+      map.fire("click", mouseEventAt(40, 0, "click"));
+      expect(clicked).toHaveBeenCalledTimes(1);
+    });
+
+    it("shows a pointer cursor over an icon", async function () {
+      update();
+      await drawn();
+      map.fire("mousemove", mouseEventAt(0, 0, "mousemove"));
+      expect(container.style.getPropertyValue("cursor")).toBe("pointer");
+      // Important, to win over `.leaflet-container { cursor: auto !important }`
+      expect(container.style.getPropertyPriority("cursor")).toBe("important");
+      map.fire("mousemove", mouseEventAt(40, 0, "mousemove"));
+      expect(container.style.getPropertyValue("cursor")).toBe("");
+    });
+
+    it("keeps the pointer cursor while another layer's icon is under the mouse", async function () {
+      // Another layer's icon, 10 pixels to the right, overlapping this one
+      const other = new CustomDataSource();
+      other.entities.add(
+        new Entity({
+          position: Cartesian3.fromDegrees(0, 0) as any,
+          billboard: new BillboardGraphics({
+            image,
+            width: 24,
+            height: 24,
+            pixelOffset: new Cartesian2(10, 0) as any
+          })
+        })
+      );
+      const otherVisualizer = new LeafletVisualizer().visualizersCallback(
+        scene,
+        undefined,
+        other
+      )[0];
+      update();
+      otherVisualizer.update(JulianDate.now());
+      await drawn();
+      const cursor = () => container.style.getPropertyValue("cursor");
+      map.fire("mousemove", mouseEventAt(0, 0, "mousemove"));
+      expect(cursor()).toBe("pointer");
+      // Off this layer's icon, still on the other's
+      map.fire("mousemove", mouseEventAt(18, 0, "mousemove"));
+      expect(cursor()).toBe("pointer");
+      map.fire("mousemove", mouseEventAt(40, 0, "mousemove"));
+      expect(cursor()).toBe("");
+      otherVisualizer.destroy();
+    });
+
+    it("draws a billboard moved south over the billboards north of it", async function () {
+      const white = document.createElement("canvas");
+      white.width = 1;
+      white.height = 1;
+      const ctx = white.getContext("2d")!;
+      ctx.fillStyle = "white";
+      ctx.fillRect(0, 0, 1, 1);
+      entity.billboard!.image = white.toDataURL() as any;
+      entity.billboard!.color = Color.RED as any;
+      // A blue icon a few pixels north, overlapping the red one
+      const blue = dataSource.entities.add(
+        new Entity({
+          position: Cartesian3.fromDegrees(0, 1) as any,
+          billboard: new BillboardGraphics({
+            image: white.toDataURL(),
+            color: Color.BLUE,
+            width: 24,
+            height: 24
+          })
+        })
+      );
+      update();
+      await drawn();
+      expect(Array.from(pixelAt(0, 0))).toEqual([255, 0, 0, 255]);
+      blue.position = Cartesian3.fromDegrees(0, -1) as any;
+      update();
+      await drawn();
+      expect(Array.from(pixelAt(0, 0))).toEqual([0, 0, 255, 255]);
+    });
+
+    it("scales the canvas with the map while zooming, then draws icons at their size", async function () {
+      update();
+      await drawn();
+      map.setZoom(map.getZoom() + 1);
+      // Leaflet starts the zoom animation on the next frame
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      expect(canvas()!.style.transform).toContain("scale(2)");
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      await drawn();
+      expect(canvas()!.style.transform).not.toContain("scale");
+      expect(alphaAt(10, 0)).toBeGreaterThan(0);
+      expect(alphaAt(14, 0)).toBe(0);
+    });
+
+    it("includes billboards in getLatLngBounds", async function () {
+      update();
+      await drawn();
+      const bounds = visualizer.getLatLngBounds();
+      expect(bounds).toBeDefined();
+      expect(bounds!.contains([0, 0])).toBe(true);
+    });
+
+    it("stacks billboard canvases by data source order", async function () {
+      update();
+      await drawn();
+      visualizer.setStackOrder?.(5);
+      expect(canvas()!.style.zIndex).toBe("5");
+    });
+
+    it("draws identical billboards at the same position once", async function () {
       dataSource.entities.add(
         new Entity({
           position: Cartesian3.fromDegrees(0, 0) as any,
           billboard: new BillboardGraphics({
-            // single pixel dot
-            image:
-              "data:image/gif;base64,R0lGODlhAQABAPAAAAAAAP///yH5BAAAAAAALAAAAAABAAEAAAICRAEAOw==",
+            image,
             width: 24,
-            height: 24,
-            rotation
+            height: 24
           })
         })
       );
-      visualize();
+      update();
+      await drawn();
+      const drawImage = spyOn(
+        CanvasRenderingContext2D.prototype,
+        "drawImage"
+      ).and.callThrough();
+      // Moving the map forces a full redraw
+      map.panBy([3, 0], { animate: false });
+      await drawn();
+      expect(drawImage).toHaveBeenCalledTimes(1);
+    });
 
-      const icon = container.querySelector<HTMLElement>(".leaflet-marker-icon");
-      expect(icon).not.toBeNull();
-      expect(icon!.style.transform).toMatch(/rotateZ\(0\.73\d*rad\)/);
-      expect(icon!.style.transformOrigin.startsWith("center center")).toBe(
-        true
-      );
+    it("stops reading an unchanged static billboard's properties", async function () {
+      update();
+      await drawn();
+      update();
+      const getWidth = spyOn(
+        entity.billboard!.width as any,
+        "getValue"
+      ).and.callThrough();
+      update();
+      update();
+      expect(getWidth).not.toHaveBeenCalled();
     });
   });
 
   describe("label", function () {
     const font = "20px sans-serif";
     const text = "Jetty";
+    // Single opaque black pixel
+    const image =
+      "data:image/gif;base64,R0lGODlhAQABAPAAAAAAAP///yH5BAAAAAAALAAAAAABAAEAAAICRAEAOw==";
+    let update: () => void;
 
-    function findMarker(): L.Marker | undefined {
-      let marker: L.Marker | undefined;
-      map.eachLayer(function (layer) {
-        if (layer instanceof L.Marker) {
-          marker = layer;
-        }
-      });
-      return marker;
-    }
-
-    /**
-     * Visualizes a single labelled entity and resolves with the icon options
-     * once the label has been rendered to a canvas (which happens
-     * asynchronously, after the generated data URL has loaded into an image).
-     */
-    async function visualizeLabel(label: LabelGraphics): Promise<any> {
-      dataSource.entities.add(
+    function addLabel(label: LabelGraphics, billboard?: BillboardGraphics) {
+      const entity = dataSource.entities.add(
         new Entity({
           position: Cartesian3.fromDegrees(0, 0) as any,
-          label
+          label,
+          billboard
         })
       );
-      visualize();
+      const visualizer = new LeafletVisualizer().visualizersCallback(
+        scene,
+        undefined,
+        dataSource
+      )[0];
+      update = () => visualizer.update(JulianDate.now());
+      return entity;
+    }
 
-      const marker = findMarker();
-      expect(marker).toBeDefined();
+    async function show() {
+      update();
+      await drawn();
+    }
 
-      for (let attempt = 0; attempt < 200; ++attempt) {
-        const options = marker!.options.icon?.options as any;
-        if (options?.iconUrl?.startsWith("data:image/png")) {
-          return options;
+    /** Extent (CSS pixels from the position) of the drawn, non-transparent pixels */
+    function drawnExtent() {
+      let minX = Infinity;
+      let maxX = -Infinity;
+      let minY = Infinity;
+      let maxY = -Infinity;
+      const pixelAt = readPixels();
+      for (let dy = -60; dy <= 60; dy++) {
+        for (let dx = -90; dx <= 90; dx++) {
+          if (pixelAt(dx, dy)[3] > 0) {
+            minX = Math.min(minX, dx);
+            maxX = Math.max(maxX, dx);
+            minY = Math.min(minY, dy);
+            maxY = Math.max(maxY, dy);
+          }
         }
-        await new Promise((resolve) => setTimeout(resolve, 10));
       }
-      throw new Error("Timed out waiting for the label to be drawn");
+      return { width: maxX - minX + 1, height: maxY - minY + 1, minY };
     }
 
-    /** Loads a data URL and returns its dimensions and a pixel accessor. */
-    async function readImage(dataUrl: string) {
-      const image = new Image();
-      await new Promise((resolve, reject) => {
-        image.onload = resolve;
-        image.onerror = reject;
-        image.src = dataUrl;
-      });
-      const canvas = document.createElement("canvas");
-      canvas.width = image.width;
-      canvas.height = image.height;
-      const context = canvas.getContext("2d")!;
-      context.drawImage(image, 0, 0);
-      return {
-        width: image.width,
-        height: image.height,
-        pixelAt: (x: number, y: number) =>
-          Array.from(context.getImageData(x, y, 1, 1).data)
-      };
+    function countRedPixels() {
+      let count = 0;
+      const pixelAt = readPixels();
+      for (let dy = -40; dy <= 40; dy++) {
+        for (let dx = -80; dx <= 80; dx++) {
+          const [r, g, b, a] = pixelAt(dx, dy);
+          if (a > 200 && r > 200 && g < 80 && b < 80) count++;
+        }
+      }
+      return count;
     }
 
-    it("passes the background colour through to the icon options", async function () {
-      const options = await visualizeLabel(
+    it("draws labels on the billboard canvas, not as DOM markers", async function () {
+      addLabel(new LabelGraphics({ text, font, fillColor: Color.WHITE }));
+      await show();
+      expect(container.querySelector(".leaflet-marker-icon")).toBeNull();
+      expect(drawnExtent().width).toBeGreaterThan(0);
+    });
+
+    it("fills the label with the background colour", async function () {
+      addLabel(
         new LabelGraphics({
           text,
           font,
@@ -139,59 +407,176 @@ describe("LeafletVisualizer", function () {
           backgroundColor: Color.RED
         })
       );
-
-      expect(options.backgroundColor).toBe(Color.RED.toCssColorString());
-      expect(options.color).toBe(Color.WHITE.toCssColorString());
+      await show();
+      // The padding guarantees the top edge is background rather than glyph
+      expect(pixelAt(0, drawnExtent().minY + 1)).toEqual([255, 0, 0, 255]);
     });
 
-    it("fills the rendered label with the background colour", async function () {
-      const options = await visualizeLabel(
-        new LabelGraphics({
-          text,
-          font,
-          fillColor: Color.WHITE,
-          backgroundColor: Color.RED
-        })
-      );
-      const image = await readImage(options.iconUrl);
-
-      // The padding guarantees the corners are background rather than glyph.
-      expect(image.pixelAt(0, 0)).toEqual([255, 0, 0, 255]);
-      expect(image.pixelAt(image.width - 1, image.height - 1)).toEqual([
-        255, 0, 0, 255
-      ]);
-    });
-
-    it("leaves the background transparent when the label does not set one", async function () {
-      const options = await visualizeLabel(
-        new LabelGraphics({ text, font, fillColor: Color.WHITE })
-      );
-      const image = await readImage(options.iconUrl);
-
-      expect(options.backgroundColor).toBe(
-        Color.TRANSPARENT.toCssColorString()
-      );
-      expect(image.pixelAt(0, 0)[3]).toBe(0);
-    });
-
-    it("pads the rendered label around the glyphs", async function () {
-      const options = await visualizeLabel(
-        new LabelGraphics({
-          text,
-          font,
-          fillColor: Color.WHITE,
-          backgroundColor: Color.RED
-        })
-      );
-      const image = await readImage(options.iconUrl);
+    it("leaves the background transparent when the label doesn't set one", async function () {
+      addLabel(new LabelGraphics({ text, font, fillColor: Color.WHITE }));
+      await show();
       const unpadded = writeTextToCanvas(text, {
         fillColor: Color.WHITE,
         font
       })!;
+      // Top-left corner of the padded label
+      expect(
+        alphaAt(-(unpadded.width + 10) / 2 + 1, -(unpadded.height + 10) / 2 + 1)
+      ).toBe(0);
+    });
 
-      expect(unpadded).toBeDefined();
-      expect(image.width).toBe(unpadded.width + 10);
-      expect(image.height).toBe(unpadded.height + 10);
+    it("pads the label around the glyphs", async function () {
+      addLabel(
+        new LabelGraphics({
+          text,
+          font,
+          fillColor: Color.WHITE,
+          backgroundColor: Color.RED
+        })
+      );
+      await show();
+      const unpadded = writeTextToCanvas(text, {
+        fillColor: Color.WHITE,
+        font
+      })!;
+      const extent = drawnExtent();
+      expect(extent.width).toBe(unpadded.width + 10);
+      expect(extent.height).toBe(unpadded.height + 10);
+    });
+
+    /** Runs `run` with the window's device pixel ratio set to `ratio` */
+    async function withDevicePixelRatio(
+      ratio: number,
+      run: () => Promise<void>
+    ) {
+      const original = Object.getOwnPropertyDescriptor(
+        window,
+        "devicePixelRatio"
+      );
+      Object.defineProperty(window, "devicePixelRatio", {
+        configurable: true,
+        value: ratio
+      });
+      try {
+        await run();
+      } finally {
+        delete (window as any).devicePixelRatio;
+        if (original) {
+          Object.defineProperty(window, "devicePixelRatio", original);
+        }
+      }
+    }
+
+    it("sizes fonts in any unit on high-density screens", async function () {
+      await withDevicePixelRatio(2, async () => {
+        const entity = addLabel(
+          new LabelGraphics({
+            text,
+            font,
+            fillColor: Color.WHITE,
+            backgroundColor: Color.RED
+          })
+        );
+        await show();
+        const inPixels = drawnExtent();
+        // 15pt is 20px
+        entity.label!.font = "15pt sans-serif" as any;
+        await show();
+        expect(drawnExtent()).toEqual(inPixels);
+      });
+    });
+
+    it("renders static labels again when the device pixel ratio changes", async function () {
+      const entity = addLabel(
+        new LabelGraphics({ text, font, fillColor: Color.WHITE })
+      );
+      await show();
+      update();
+      const getText = spyOn(
+        entity.label!.text as any,
+        "getValue"
+      ).and.callThrough();
+      const pixelsWide = canvas()!.width;
+      await withDevicePixelRatio(
+        2 * (window.devicePixelRatio || 1),
+        async () => {
+          await show();
+          expect(getText).toHaveBeenCalled();
+          expect(canvas()!.width).toBe(2 * pixelsWide);
+        }
+      );
+    });
+
+    it("draws the outline when the label style includes it", async function () {
+      addLabel(
+        new LabelGraphics({
+          text,
+          font,
+          fillColor: Color.WHITE,
+          outlineColor: Color.RED,
+          outlineWidth: 3,
+          style: LabelStyle.FILL_AND_OUTLINE
+        })
+      );
+      await show();
+      expect(countRedPixels()).toBeGreaterThan(0);
+    });
+
+    it("doesn't draw the outline for a fill-only label", async function () {
+      addLabel(
+        new LabelGraphics({
+          text,
+          font,
+          fillColor: Color.WHITE,
+          outlineColor: Color.RED,
+          outlineWidth: 3,
+          style: LabelStyle.FILL
+        })
+      );
+      await show();
+      expect(countRedPixels()).toBe(0);
+    });
+
+    it("draws labels above billboards", async function () {
+      addLabel(
+        new LabelGraphics({
+          text,
+          font,
+          fillColor: Color.WHITE,
+          backgroundColor: Color.RED
+        }),
+        new BillboardGraphics({ image, width: 24, height: 24 })
+      );
+      await show();
+      // The label's padding covers the centre of the black square icon
+      expect(pixelAt(0, drawnExtent().minY + 1)).toEqual([255, 0, 0, 255]);
+    });
+
+    it("raises featureClicked for clicks on a label", async function () {
+      const entity = addLabel(
+        new LabelGraphics({ text, font, fillColor: Color.WHITE })
+      );
+      await show();
+      const clicked = jasmine.createSpy("featureClicked");
+      scene.featureClicked.addEventListener(clicked);
+      map.fire("click", mouseEventAt(0, 0, "click"));
+      expect(clicked).toHaveBeenCalledTimes(1);
+      expect(clicked.calls.mostRecent().args[0]).toBe(entity);
+    });
+
+    it("stops reading an unchanged static label's properties", async function () {
+      const entity = addLabel(
+        new LabelGraphics({ text, font, fillColor: Color.WHITE })
+      );
+      await show();
+      update();
+      const getText = spyOn(
+        entity.label!.text as any,
+        "getValue"
+      ).and.callThrough();
+      update();
+      update();
+      expect(getText).not.toHaveBeenCalled();
     });
   });
 });

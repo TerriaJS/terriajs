@@ -21,9 +21,11 @@ import filterOutUndefined from "../../Core/filterOutUndefined";
 import {
   FeatureCollectionWithCrs,
   GeoJsonCrs,
+  isGeometries,
   toFeatureCollection
 } from "../../Core/GeoJson";
 import JsonValue, { isJsonObject, isJsonValue } from "../../Core/Json";
+import { isTerriaFeatureData } from "../../Models/Feature/FeatureData";
 import computeRingWindingOrder from "../Vector/computeRingWindingOrder";
 
 /**
@@ -59,11 +61,55 @@ featureDataToGeoJson.supportedFormats = [
   {
     name: "Esri",
     converter: convertEsri
+  },
+  {
+    name: "TerriaFeatureData",
+    converter: convertTerriaFeatureData
   }
 ];
 
 function convertGeoJson(featureData: JsonValue) {
   return toFeatureCollection(featureData);
+}
+
+/**
+ * Converts a picked GeoJSON feature that GeojsonMixin has turned into
+ * {@link TerriaFeatureData} back into a GeoJSON Feature.
+ *
+ * This is needed today because, for a time-varying GeoJSON layer drawn as vector
+ * tiles, GeojsonMixin's `processPickedFeatures` copies the picked GeoJSON Feature
+ * into a `TerriaFeatureData` (so the feature info time-series chart can find the
+ * feature's `rowIds`), which overwrites its `type: "Feature"` with
+ * `type: "terriaFeatureData"`. The geometry and properties survive, but neither
+ * the GeoJSON nor the Esri converter recognises the result, so anything that
+ * needs a picked feature's geometry (such as SelectAPolygonParameterEditor or a
+ * plugin's feature picker) gets `undefined` for these layers, while the feature
+ * info panel and highlight still work because they don't read `feature.data`.
+ *
+ * Only that GeojsonMixin data carries a geometry: the Table feature builders
+ * create `TerriaFeatureData` with just `rowIds`/`timeIntervalCollection`, so they
+ * aren't matched. If GeojsonMixin stops overwriting the Feature's `type`, this
+ * converter can be removed.
+ */
+function convertTerriaFeatureData(featureData: JsonValue) {
+  if (!isJsonObject(featureData, false) || !isTerriaFeatureData(featureData))
+    return;
+  const {
+    rowIds: _rowIds,
+    timeIntervalCollection: _timeIntervalCollection,
+    ...feature
+  } = featureData;
+  if (!isGeoJsonGeometry(feature.geometry)) return;
+  return toFeatureCollection({ ...feature, type: "Feature" });
+}
+
+function isGeoJsonGeometry(json: unknown) {
+  return (
+    isGeometries(json) ||
+    (isJsonObject(json, false) &&
+      json.type === "GeometryCollection" &&
+      Array.isArray(json.geometries))
+  );
 }
 
 function convertEsri(featureData: JsonValue) {

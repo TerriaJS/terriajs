@@ -287,4 +287,55 @@ describe("featureDataToGeoJson", function () {
       });
     });
   });
+
+  describe("TerriaFeatureData", function () {
+    // The shape GeojsonMixin gives a feature picked from a time-varying layer:
+    // the GeoJSON Feature, with its `type` overwritten and `rowIds` added.
+    const polygon = {
+      type: "Polygon" as const,
+      coordinates: [
+        [
+          [5.0, 5.0],
+          [10.0, 5.0],
+          [10.0, 10.0],
+          [5.0, 10.0],
+          [5.0, 5.0]
+        ]
+      ]
+    };
+
+    it("converts a picked GeoJSON feature back to a Feature", function () {
+      const geoJson = featureDataToGeoJson({
+        type: "terriaFeatureData",
+        properties: { name: "a" },
+        geometry: polygon,
+        bbox: [5.0, 5.0, 10.0, 10.0],
+        rowIds: [13]
+      });
+      expect(geoJson?.features).toEqual([
+        {
+          type: "Feature",
+          properties: { name: "a" },
+          geometry: polygon,
+          bbox: [5.0, 5.0, 10.0, 10.0]
+        }
+      ]);
+    });
+
+    it("returns undefined without a geometry", function () {
+      expect(
+        featureDataToGeoJson({ type: "terriaFeatureData", rowIds: [1, 2] })
+      ).toBeUndefined();
+    });
+
+    it("returns undefined when the geometry isn't GeoJSON", function () {
+      expect(
+        featureDataToGeoJson({
+          type: "terriaFeatureData",
+          geometry: { rings: polygon.coordinates },
+          rowIds: [1]
+        })
+      ).toBeUndefined();
+    });
+  });
 });
