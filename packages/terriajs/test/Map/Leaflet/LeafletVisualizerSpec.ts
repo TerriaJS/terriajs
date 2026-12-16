@@ -34,12 +34,20 @@ describe("LeafletVisualizer", function () {
     document.body.removeChild(container);
   });
 
+  const M = (n: string) =>
+    ((window as any).__M ??= []).push(n + "@" + Math.round(performance.now()));
   /** Waits for image loads and the coalesced redraw on the next animation frame */
   async function drawn() {
+    M("drawn:start");
     await new Promise((resolve) => setTimeout(resolve, 50));
+    M("drawn:timeout");
     await new Promise((resolve) =>
-      requestAnimationFrame(() => requestAnimationFrame(resolve))
+      requestAnimationFrame(() => {
+        M("drawn:raf1");
+        requestAnimationFrame(resolve);
+      })
     );
+    M("drawn:raf2");
   }
 
   function canvas() {
@@ -48,19 +56,30 @@ describe("LeafletVisualizer", function () {
     );
   }
 
-  /** RGBA of the billboard canvas at an offset (CSS pixels) from the position (0, 0) */
-  function pixelAt(dx: number, dy: number) {
+  /**
+   * Reads the billboard canvas once, and returns the RGBA at an offset (CSS pixels) from the
+   * position (0, 0). Reading it a pixel at a time took over 10 seconds per label in Firefox.
+   */
+  function readPixels() {
     const c = canvas()!;
     const rect = c.getBoundingClientRect();
     const containerRect = container.getBoundingClientRect();
     const point = map.latLngToContainerPoint([0, 0]);
-    const x =
-      (containerRect.left + point.x + dx - rect.left) * (c.width / rect.width);
-    const y =
-      (containerRect.top + point.y + dy - rect.top) * (c.height / rect.height);
-    return Array.from(
-      c.getContext("2d")!.getImageData(Math.floor(x), Math.floor(y), 1, 1).data
-    );
+    const data = c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data;
+    return (dx: number, dy: number) => {
+      const x = Math.floor(
+        (containerRect.left + point.x + dx - rect.left) * (c.width / rect.width)
+      );
+      const y = Math.floor(
+        (containerRect.top + point.y + dy - rect.top) * (c.height / rect.height)
+      );
+      const i = 4 * (y * c.width + x);
+      return [data[i], data[i + 1], data[i + 2], data[i + 3]];
+    };
+  }
+
+  function pixelAt(dx: number, dy: number) {
+    return readPixels()(dx, dy);
   }
 
   function alphaAt(dx: number, dy: number) {
@@ -354,9 +373,10 @@ describe("LeafletVisualizer", function () {
       let maxX = -Infinity;
       let minY = Infinity;
       let maxY = -Infinity;
+      const pixelAt = readPixels();
       for (let dy = -60; dy <= 60; dy++) {
         for (let dx = -90; dx <= 90; dx++) {
-          if (alphaAt(dx, dy) > 0) {
+          if (pixelAt(dx, dy)[3] > 0) {
             minX = Math.min(minX, dx);
             maxX = Math.max(maxX, dx);
             minY = Math.min(minY, dy);
@@ -369,6 +389,7 @@ describe("LeafletVisualizer", function () {
 
     function countRedPixels() {
       let count = 0;
+      const pixelAt = readPixels();
       for (let dy = -40; dy <= 40; dy++) {
         for (let dx = -80; dx <= 80; dx++) {
           const [r, g, b, a] = pixelAt(dx, dy);
@@ -455,6 +476,7 @@ describe("LeafletVisualizer", function () {
     }
 
     it("sizes fonts in any unit on high-density screens", async function () {
+      M("SPEC1");
       await withDevicePixelRatio(2, async () => {
         const entity = addLabel(
           new LabelGraphics({
@@ -474,6 +496,7 @@ describe("LeafletVisualizer", function () {
     });
 
     it("renders static labels again when the device pixel ratio changes", async function () {
+      M("SPEC2");
       const entity = addLabel(
         new LabelGraphics({ text, font, fillColor: Color.WHITE })
       );
@@ -565,5 +588,13 @@ describe("LeafletVisualizer", function () {
       update();
       expect(getText).not.toHaveBeenCalled();
     });
+  });
+  it("zz report marks", function () {
+    expect(
+      ((window as any).__M ?? [])
+        .filter((m: string) => true)
+        .slice(-60)
+        .join(" ")
+    ).toBe("show");
   });
 });
