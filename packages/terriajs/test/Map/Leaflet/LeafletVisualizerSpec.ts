@@ -34,20 +34,12 @@ describe("LeafletVisualizer", function () {
     document.body.removeChild(container);
   });
 
-  const M = (n: string) =>
-    ((window as any).__M ??= []).push(n + "@" + Math.round(performance.now()));
   /** Waits for image loads and the coalesced redraw on the next animation frame */
   async function drawn() {
-    M("drawn:start");
     await new Promise((resolve) => setTimeout(resolve, 50));
-    M("drawn:timeout");
     await new Promise((resolve) =>
-      requestAnimationFrame(() => {
-        M("drawn:raf1");
-        requestAnimationFrame(resolve);
-      })
+      requestAnimationFrame(() => requestAnimationFrame(resolve))
     );
-    M("drawn:raf2");
   }
 
   function canvas() {
@@ -476,7 +468,6 @@ describe("LeafletVisualizer", function () {
     }
 
     it("sizes fonts in any unit on high-density screens", async function () {
-      M("SPEC1");
       await withDevicePixelRatio(2, async () => {
         const entity = addLabel(
           new LabelGraphics({
@@ -496,7 +487,6 @@ describe("LeafletVisualizer", function () {
     });
 
     it("renders static labels again when the device pixel ratio changes", async function () {
-      M("SPEC2");
       const entity = addLabel(
         new LabelGraphics({ text, font, fillColor: Color.WHITE })
       );
@@ -588,13 +578,5 @@ describe("LeafletVisualizer", function () {
       update();
       expect(getText).not.toHaveBeenCalled();
     });
-  });
-  it("zz report marks", function () {
-    expect(
-      ((window as any).__M ?? [])
-        .filter((m: string) => true)
-        .slice(-60)
-        .join(" ")
-    ).toBe("show");
   });
 });
