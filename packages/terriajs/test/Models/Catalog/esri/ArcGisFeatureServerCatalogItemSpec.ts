@@ -628,6 +628,68 @@ describe("ArcGisFeatureServerCatalogItem", function () {
         ).toEqual(times);
       });
 
+      describe("cross-fading between time steps", function () {
+        let dispose: () => void;
+
+        const timeOf = (provider: ProtomapsImageryProvider) =>
+          (provider.source as any).baseResource.queryParameters.time;
+
+        const imagery = () =>
+          item.mapItems.filter(ImageryParts.is).map((parts) => ({
+            provider: parts.imageryProvider as ProtomapsImageryProvider,
+            alpha: parts.alpha
+          }));
+
+        beforeEach(async function () {
+          useMetadata({});
+          runInAction(() => {
+            item.setTrait(CommonStrata.user, "currentTime", iso(times[0]));
+            item.setTrait(CommonStrata.user, "isPaused", false);
+            item.terria.timelineStack.addToTop(item);
+          });
+          await item.loadMapItems();
+          // Observe mapItems, as the map does
+          dispose = autorun(() => item.mapItems);
+        });
+
+        afterEach(function () {
+          dispose();
+        });
+
+        it("pre-renders the next time step while the timeline is playing", function () {
+          const [current, next] = imagery();
+          expect(imagery().length).toBe(2);
+          expect(timeOf(current.provider)).toBe(
+            `${times[0] + 1},${times[1] - 1}`
+          );
+          expect(timeOf(next.provider)).toBe(`${times[1] + 1},${times[2] - 1}`);
+          expect(next.alpha).toBe(0);
+          expect(next.provider.enablePickFeatures).toBe(false);
+          expect(current.provider.enablePickFeatures).toBe(true);
+        });
+
+        it("uses the pre-rendered provider when its time step becomes current", function () {
+          const next = imagery()[1].provider;
+
+          runInAction(() => {
+            item.setTrait(CommonStrata.user, "currentTime", iso(times[1]));
+          });
+
+          expect(item.imageryProvider).toBe(next);
+          expect(next.enablePickFeatures).toBe(true);
+        });
+
+        it("doesn't pre-render while paused", function () {
+          runInAction(() => {
+            item.setTrait(CommonStrata.user, "isPaused", true);
+          });
+          expect(imagery().length).toBe(1);
+          expect(timeOf(imagery()[0].provider)).toBe(
+            `${times[0] + 1},${times[1] - 1}`
+          );
+        });
+      });
+
       it("makes one tile provider per time step, not per clock tick", async function () {
         useMetadata({});
         runInAction(() => {

@@ -1,0 +1,57 @@
+@layer tjs.components {
+  .tjs-explorer-window {
+    --_modal-width: 67.5rem;
+    block-size: 70vh;
+  }
+
+  .tjs-explorer-window__header {
+    border-block-end: var(--terria-ds-border-width-default) solid
+      var(--terria-ds-border-color-default);
+  }
+
+  /* Its list goes in the window's header and its panels in the body, so they
+     lay out as the window's own parts, clear of its close button. The
+     design system's modal has no tabs of its own: until it does, the tabs
+     step out of the way of its layout */
+  .tjs-explorer-window__tabs {
+    display: contents;
+  }
+
+  .tjs-explorer-window__tabs-list {
+    padding-inline: var(--terria-ds-dimensions-spacing-4);
+  }
+
+  /* A panel takes the body's height, for its parts to scroll on their own */
+  .tjs-explorer-window__panel {
+    block-size: 100%;
+    box-sizing: border-box;
+  }
+
+  /* The catalogue on the left, the chosen dataset's preview on the right,
+     edge to edge in the body */
+  .tjs-explorer-window__data {
+    display: grid;
+    grid-template-columns: minmax(0, 25rem) minmax(0, 1fr);
+    block-size: 100%;
+  }
+
+  .tjs-explorer-window__catalogue,
+  .tjs-explorer-window__preview {
+    min-block-size: 0;
+    overflow: auto;
+  }
+
+  .tjs-explorer-window__catalogue {
+    padding: var(--terria-ds-dimensions-spacing-3)
+      var(--terria-ds-dimensions-spacing-2);
+    border-inline-end: var(--terria-ds-border-width-default) solid
+      var(--terria-ds-border-color-subtle);
+    background-color: var(--terria-ds-surface-sunken);
+  }
+
+  .tjs-explorer-window__preview {
+    display: grid;
+    place-items: center;
+    padding: var(--terria-ds-dimensions-spacing-4);
+  }
+}

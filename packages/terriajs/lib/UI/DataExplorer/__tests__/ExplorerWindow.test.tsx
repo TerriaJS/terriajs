@@ -1,0 +1,95 @@
+import { runInAction } from "mobx";
+import { describe, expect, it } from "vitest";
+import { userEvent } from "vitest/browser";
+import { ConfigStrata } from "../../../Models/Config/TerriaConfig";
+import { renderWithTerria } from "../../test/renderWithTerria";
+import { ExplorerWindow } from "../ExplorerWindow";
+
+describe("ExplorerWindow", () => {
+  it("is closed until the data catalogue is opened", async () => {
+    const { screen } = await renderWithTerria(<ExplorerWindow />);
+
+    expect(screen.getByRole("dialog").query()).toBeNull();
+  });
+
+  it("opens on the data, with the catalogue beside a preview", async () => {
+    const { viewState, screen } = await renderWithTerria(<ExplorerWindow />);
+
+    runInAction(() => viewState.openAddData());
+
+    // Named by its title, which it shows
+    const dialog = screen.getByRole("dialog", { name: "Data Catalogue" });
+    await expect
+      .element(dialog.getByRole("heading", { name: "Data Catalogue" }))
+      .toBeVisible();
+    await expect
+      .element(dialog.getByRole("tab", { name: "Data", exact: true }))
+      .toHaveAttribute("aria-selected", "true");
+    await expect
+      .element(dialog.getByRole("region", { name: "Browse data catalogue" }))
+      .toBeVisible();
+    await expect
+      .element(dialog.getByRole("region", { name: "Preview" }))
+      .toHaveTextContent("Select a dataset to see a preview");
+  });
+
+  it("opens on the user's own data", async () => {
+    const { viewState, screen } = await renderWithTerria(<ExplorerWindow />);
+
+    runInAction(() => viewState.openUserData());
+
+    await expect
+      .element(screen.getByRole("tab", { name: "My Data" }))
+      .toHaveAttribute("aria-selected", "true");
+  });
+
+  it("moves between its sections", async () => {
+    const { viewState, screen } = await renderWithTerria(<ExplorerWindow />);
+    runInAction(() => viewState.openAddData());
+
+    await userEvent.click(screen.getByRole("tab", { name: "My Data" }));
+
+    expect(viewState.activeTabCategory).toBe("my-data");
+  });
+
+  it("closes from its close button", async () => {
+    const { viewState, screen } = await renderWithTerria(<ExplorerWindow />);
+    runInAction(() => viewState.openAddData());
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Close data panel" })
+    );
+
+    expect(viewState.explorerPanelIsVisible).toBe(false);
+    await expect.element(screen.getByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("closes on Escape", async () => {
+    const { viewState, screen } = await renderWithTerria(<ExplorerWindow />);
+    runInAction(() => viewState.openAddData());
+    await expect.element(screen.getByRole("dialog")).toBeVisible();
+
+    await userEvent.keyboard("{Escape}");
+
+    expect(viewState.explorerPanelIsVisible).toBe(false);
+  });
+
+  it("leaves out the user's own data when the map's config turns it off", async () => {
+    const { viewState, screen } = await renderWithTerria(
+      <ExplorerWindow />,
+      (terria) =>
+        runInAction(() =>
+          terria.configParameters.update(ConfigStrata.definition, {
+            disableUserAddedData: true
+          })
+        )
+    );
+
+    runInAction(() => viewState.openAddData());
+
+    await expect
+      .element(screen.getByRole("tab", { name: "Data", exact: true }))
+      .toBeVisible();
+    expect(screen.getByRole("tab", { name: "My Data" }).query()).toBeNull();
+  });
+});

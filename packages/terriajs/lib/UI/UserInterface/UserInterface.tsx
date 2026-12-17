@@ -7,6 +7,7 @@ import type { ReactElement, ReactNode } from "react";
 import type Terria from "../../Models/Terria";
 import type ViewState from "../../ReactViewModels/ViewState";
 import { ViewStateProvider } from "../../ReactViewModels/ViewStateContext";
+import { ExplorerWindow } from "../DataExplorer/ExplorerWindow";
 import { MapView } from "../MapView/MapView";
 import { StoryPanel } from "../Stories/StoryPanel";
 import { Splitter } from "../MapTools/Compare/Splitter";
@@ -54,6 +55,7 @@ const UserInterface = ({
         </Slot>
         <MapNavigation />
       </div>
+      <ExplorerWindow />
       <Slot name="StoryPanel" defaultComponent={StoryPanel} />
     </div>
   </ViewStateProvider>

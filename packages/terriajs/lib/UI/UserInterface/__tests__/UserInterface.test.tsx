@@ -2,7 +2,7 @@ import { runInAction } from "mobx";
 import L from "leaflet";
 import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-react";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { addDatasets } from "../../test/datasets";
 import { TILES } from "../../test/tiles";
 import { StoryPanelFrame } from "../../Stories/StoryPanelFrame";
@@ -347,6 +347,23 @@ describe("UserInterface", () => {
       .element(screen.getByRole("link", { name: "About" }))
       .toBeVisible();
     expect(screen.getByRole("navigation").query()).toBeNull();
+  });
+
+  it("opens the explorer window from explore data, on the data catalogue", async () => {
+    const { terria, viewState } = createTerria();
+    const screen = await render(
+      <UserInterface terria={terria} viewState={viewState} />
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Explore data" }));
+
+    const explorer = screen.getByRole("dialog", { name: "Data Catalogue" });
+    await expect
+      .element(explorer.getByRole("tab", { name: "Data", exact: true }))
+      .toHaveAttribute("aria-selected", "true");
+    await expect
+      .element(explorer.getByRole("region", { name: "Browse data catalogue" }))
+      .toBeInTheDocument();
   });
 
   it("is styled by the design system", async () => {
