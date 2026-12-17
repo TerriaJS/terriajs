@@ -4,6 +4,42 @@ import ViewState from "../../../../lib/ReactViewModels/ViewState";
 import SimpleCatalogItem from "../../../Helpers/SimpleCatalogItem";
 import * as ViewingControlsMenu from "../../../../lib/ViewModels/ViewingControlsMenu";
 import Icon from "../../../../lib/Styled/Icon";
+import CatalogMemberMixin from "../../../../lib/ModelMixins/CatalogMemberMixin";
+import ExportableMixin, {
+  type ExportData
+} from "../../../../lib/ModelMixins/ExportableMixin";
+import MappableMixin, {
+  type MapItem
+} from "../../../../lib/ModelMixins/MappableMixin";
+import CompositeCatalogItem from "../../../../lib/Models/Catalog/CatalogItems/CompositeCatalogItem";
+import CommonStrata from "../../../../lib/Models/Definition/CommonStrata";
+import CreateModel from "../../../../lib/Models/Definition/CreateModel";
+import mixTraits from "../../../../lib/Traits/mixTraits";
+import CatalogMemberTraits from "../../../../lib/Traits/TraitsClasses/CatalogMemberTraits";
+import ExportableTraits from "../../../../lib/Traits/TraitsClasses/ExportableTraits";
+import MappableTraits from "../../../../lib/Traits/TraitsClasses/MappableTraits";
+
+/** A layer with data to export, which is what offers the Export control. */
+class ExportableCatalogItem extends ExportableMixin(
+  CatalogMemberMixin(
+    MappableMixin(
+      CreateModel(
+        mixTraits(ExportableTraits, MappableTraits, CatalogMemberTraits)
+      )
+    )
+  )
+) {
+  protected forceLoadMapItems(): Promise<void> {
+    return Promise.resolve();
+  }
+  mapItems: MapItem[] = [];
+  protected get _canExportData(): boolean {
+    return true;
+  }
+  protected _exportData(): Promise<ExportData | undefined> {
+    return Promise.resolve(undefined);
+  }
+}
 
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -80,5 +116,100 @@ describe("ViewingControls", function () {
     );
 
     expect(screen.queryByText("View details")).not.toBeInTheDocument();
+  });
+
+  // Exporting is the one thing in the menu an application that hides the menu
+  // still wants offered, so it takes the menu's place rather than going with
+  // it. See `workbench-item-menu`.
+  describe("with the menu hidden", () => {
+    const hidden = { visible: false };
+
+    it("offers Export in the menu's place for a layer that can export", () => {
+      const item = new ExportableCatalogItem("exportable", terria);
+      render(
+        <ViewingControls
+          viewState={viewState}
+          item={item}
+          menuElementConfig={hidden}
+        />
+      );
+
+      expect(
+        screen.queryByRole("button", { name: "workbench.showMoreActionsTitle" })
+      ).not.toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: "workbench.exportDataTitle" })
+      ).toBeVisible();
+    });
+
+    // An extracted document arrives on the workbench as a composite of the
+    // page image and the boundary drawn on it: the data to export belongs to
+    // a member, not to the layer standing for them.
+    it("offers Export for a composite whose one member has data", () => {
+      const member = new ExportableCatalogItem("boundary", terria);
+      terria.addModel(member);
+      const composite = new CompositeCatalogItem("composite", terria);
+      composite.setTrait(CommonStrata.definition, "members", ["boundary"]);
+      render(
+        <ViewingControls
+          viewState={viewState}
+          item={composite}
+          menuElementConfig={hidden}
+        />
+      );
+
+      expect(
+        screen.getByRole("button", { name: "workbench.exportDataTitle" })
+      ).toBeVisible();
+    });
+
+    // Which of them was meant is a guess, so neither is offered.
+    it("offers nothing for a composite with two members that have data", () => {
+      for (const id of ["one", "two"]) {
+        terria.addModel(new ExportableCatalogItem(id, terria));
+      }
+      const composite = new CompositeCatalogItem("composite-two", terria);
+      composite.setTrait(CommonStrata.definition, "members", ["one", "two"]);
+      render(
+        <ViewingControls
+          viewState={viewState}
+          item={composite}
+          menuElementConfig={hidden}
+        />
+      );
+
+      expect(
+        screen.queryByRole("button", { name: "workbench.exportDataTitle" })
+      ).not.toBeInTheDocument();
+    });
+
+    it("offers nothing in its place for a layer that cannot export", () => {
+      const item = new SimpleCatalogItem("simple", terria);
+      render(
+        <ViewingControls
+          viewState={viewState}
+          item={item}
+          menuElementConfig={hidden}
+        />
+      );
+
+      expect(
+        screen.queryByRole("button", { name: "workbench.exportDataTitle" })
+      ).not.toBeInTheDocument();
+    });
+  });
+
+  // An application that keeps the menu keeps exporting there, where it has
+  // always been.
+  it("leaves Export in the menu while the menu is shown", () => {
+    const item = new ExportableCatalogItem("exportable", terria);
+    render(<ViewingControls viewState={viewState} item={item} />);
+
+    expect(
+      screen.getByRole("button", { name: "workbench.showMoreActionsTitle" })
+    ).toBeVisible();
+    expect(
+      screen.queryByRole("button", { name: "workbench.exportDataTitle" })
+    ).not.toBeInTheDocument();
   });
 });
