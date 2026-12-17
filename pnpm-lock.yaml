@@ -446,6 +446,9 @@ catalogs:
     rollup:
       specifier: ^4.64.10
       version: 4.68.0
+    rollup-plugin-dts:
+      specifier: ^6.5.1
+      version: 6.5.1
     rollup-plugin-esbuild:
       specifier: ^6.2.1
       version: 6.2.1
@@ -1151,7 +1154,7 @@ importers:
         specifier: catalog:runtime
         version: 4.68.0
       rollup-plugin-dts:
-        specifier: ^6.5.1
+        specifier: catalog:runtime
         version: 6.5.1(@typescript/typescript6@6.0.2)(@typescript/typescript6@6.0.2)(rollup@4.68.0)
       rollup-plugin-esbuild:
         specifier: catalog:runtime

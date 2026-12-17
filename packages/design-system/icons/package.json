@@ -14,7 +14,7 @@
     "react": "catalog:runtime",
     "react-dom": "catalog:runtime",
     "rollup": "catalog:runtime",
-    "rollup-plugin-dts": "^6.5.1",
+    "rollup-plugin-dts": "catalog:runtime",
     "rollup-plugin-esbuild": "catalog:runtime",
     "svgo": "4.1.0",
     "typescript": "catalog:build",

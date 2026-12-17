@@ -198,6 +198,7 @@ catalogs:
     react-dom: ^18.3.1
     react-stately: 3.52.0
     rollup: ^4.64.10
+    rollup-plugin-dts: ^6.5.1
     rollup-plugin-esbuild: ^6.2.1
     styled-components: ^6.4.4
     urijs: ^1.18.12
