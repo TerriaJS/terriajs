@@ -88,6 +88,9 @@
 
     border-radius: var(--terria-ds-radius-lg);
     outline: none;
+
+    /* Not text: pressing a row chooses it, so its label can't be selected */
+    cursor: default;
     -webkit-tap-highlight-color: transparent;
     transition:
       background-color var(--terria-ds-duration-150) var(--terria-ds-ease-out),
@@ -107,7 +110,6 @@
     @media (hover: hover) {
       &[data-hovered] {
         background-color: var(--terria-ds-surface-tint-strong);
-        cursor: pointer;
       }
 
       &[data-selected][data-hovered] {
@@ -333,6 +335,11 @@
      hidden ones for screen readers. They take no space, so they cancel the
      gap they'd add */
   [data-tds="tree"] > [role="row"]:not([data-tds]) {
+    margin-block-start: calc(var(--_tree-row-gap) * -1);
+  }
+
+  /* So does the element it watches, beside a loading row, to load more */
+  [data-tds="tree"] > [inert]:not([role]) {
     margin-block-start: calc(var(--_tree-row-gap) * -1);
   }
 

@@ -1,4 +1,6 @@
-import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import { useRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
+import { UNSAFE_PortalProvider } from "react-aria/PortalProvider";
+import { composeRenderProps } from "react-aria-components/composeRenderProps";
 import {
   Dialog as AriaDialog,
   DialogTrigger as AriaModalTrigger,
@@ -65,21 +67,36 @@ type ModalContainerProps = Omit<
   scroll?: ModalScroll;
 };
 
+// Overlays opened inside it, such as tooltips, render into its layer: React
+// Aria makes what's outside a modal inert, so on the page they couldn't be
+// hovered
 const ModalContainer = ({
   size = "sm",
   placement = "center",
   scroll = "inside",
+  children,
   ...props
 }: ModalContainerProps): React.ReactElement => {
+  const layerRef = useRef<HTMLDivElement>(null);
+
   return (
     <ButtonGroupContext.Provider value={null}>
-      <AriaModal
-        {...props}
-        data-tds="modal-container"
-        data-tds-size={size}
-        data-tds-placement={placement}
-        data-tds-scroll={scroll}
-      />
+      <UNSAFE_PortalProvider getContainer={() => layerRef.current}>
+        <AriaModal
+          {...props}
+          data-tds="modal-container"
+          data-tds-size={size}
+          data-tds-placement={placement}
+          data-tds-scroll={scroll}
+        >
+          {composeRenderProps(children, (content) => (
+            <>
+              {content}
+              <div ref={layerRef} data-tds="modal-layer" />
+            </>
+          ))}
+        </AriaModal>
+      </UNSAFE_PortalProvider>
     </ButtonGroupContext.Provider>
   );
 };

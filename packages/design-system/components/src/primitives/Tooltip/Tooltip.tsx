@@ -108,6 +108,13 @@ type TooltipContentProps = AriaTooltipProps & {
 // side, (28px - 10px) / 2, and on taller ones keeps its corners under the curve
 const ARROW_BOUNDARY_OFFSET = 9;
 
+// Pressed, a tooltip takes focus, out of the Tab order: focus sent nowhere
+// would be pulled back by a modal it's in, cutting short a drag that selects
+// its text. React Aria's Tooltip takes no tabIndex, so it's set on its element
+const takeFocusWhenPressed = (element: HTMLDivElement | null): void => {
+  if (element) element.tabIndex = -1;
+};
+
 const TooltipContent = ({
   isInverse = false,
   showArrow = false,
@@ -118,6 +125,7 @@ const TooltipContent = ({
   return (
     <AriaTooltip
       {...props}
+      ref={takeFocusWhenPressed}
       offset={offset ?? (showArrow ? 7 : 3)}
       arrowBoundaryOffset={arrowBoundaryOffset}
       data-tds="tooltip"

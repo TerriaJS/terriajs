@@ -4,6 +4,7 @@ import { page, userEvent } from "vitest/browser";
 import { UNSAFE_PortalProvider } from "react-aria/PortalProvider";
 import { render } from "vitest-browser-react";
 import { Button } from "../../Button";
+import { TooltipPrimitive } from "../../Tooltip";
 import { Modal, type ModalBackdropProps, type ModalContainerProps } from "..";
 
 const RemoveLayer = ({
@@ -310,6 +311,63 @@ describe("Modal", () => {
 
     expect(panel.contains(page.getByRole("dialog").element())).toBe(true);
     panel.remove();
+  });
+
+  it("keeps a tooltip inside it open while the pointer is on the tooltip", async () => {
+    const screen = await render(
+      <Modal defaultOpen>
+        <Modal.Backdrop>
+          <Modal.Container>
+            <Modal.Dialog aria-label="Layers">
+              <TooltipPrimitive delay={0}>
+                <Button aria-label="Retry">!</Button>
+                <TooltipPrimitive.Content>Load again</TooltipPrimitive.Content>
+              </TooltipPrimitive>
+            </Modal.Dialog>
+          </Modal.Container>
+        </Modal.Backdrop>
+      </Modal>
+    );
+    // Hover only opens tooltips once the last interaction was a pointer
+    await userEvent.click(page.getByRole("dialog").element());
+    await screen.getByRole("button", { name: "Retry" }).hover();
+    const tooltip = page.getByRole("tooltip");
+    await expect.element(tooltip).toBeVisible();
+
+    // Fails unless the tooltip itself takes the pointer
+    await tooltip.hover({ timeout: 1000 });
+    // Longer than a tooltip waits to close once its trigger is left
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+
+    await expect.element(tooltip).toBeVisible();
+  });
+
+  it("keeps focus on a tooltip inside it once it's pressed, so dragging selects its text", async () => {
+    const screen = await render(
+      <Modal defaultOpen>
+        <Modal.Backdrop>
+          <Modal.Container>
+            <Modal.Dialog aria-label="Layers">
+              <Button>Maps</Button>
+              <TooltipPrimitive delay={0}>
+                <Button aria-label="Retry">!</Button>
+                <TooltipPrimitive.Content>Load again</TooltipPrimitive.Content>
+              </TooltipPrimitive>
+            </Modal.Dialog>
+          </Modal.Container>
+        </Modal.Backdrop>
+      </Modal>
+    );
+    // Something in the dialog has focus, as after choosing it
+    await screen.getByRole("button", { name: "Maps" }).click();
+    await screen.getByRole("button", { name: "Retry" }).hover();
+    const tooltip = page.getByRole("tooltip");
+    await expect.element(tooltip).toBeVisible();
+
+    // Focus sent back into the dialog would cut a drag selection short
+    await tooltip.click();
+
+    await expect.element(tooltip).toHaveFocus();
   });
 
   it("stays open on Escape if keyboard dismissal is disabled", async () => {
