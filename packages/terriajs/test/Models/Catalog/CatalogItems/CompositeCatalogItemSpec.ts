@@ -7,6 +7,7 @@ import CommonStrata from "../../../../lib/Models/Definition/CommonStrata";
 import updateModelFromJson from "../../../../lib/Models/Definition/updateModelFromJson";
 import Terria from "../../../../lib/Models/Terria";
 import { JsonObject } from "../../../../lib/Core/Json";
+import { BlobReader, Uint8ArrayWriter, ZipReader } from "@zip.js/zip.js";
 import { worker } from "../../../mocks/browser";
 
 import bikeracksJson from "../../../../wwwroot/test/GeoJSON/bike_racks.geojson" with { type: "json" };
@@ -153,8 +154,82 @@ describe("CompositeCatalogItem", function () {
       return { name: data.name, json: JSON.parse(await data.file.text()) };
     };
 
+    const page = {
+      id: "page-1",
+      type: "cog",
+      name: "Page 1",
+      url: "test/export/page-1.tif",
+      show: false
+    };
+    const pageBytes = new Uint8Array([73, 73, 42, 0, 1, 2, 3]);
+
+    /** Loads the members that hold data, leaving the page image unloaded. */
+    const loadData = () =>
+      Promise.all(
+        composite.memberModels
+          .filter((model) => model.type !== "cog")
+          .map((model) => (model as GeoJsonCatalogItem).loadMapItems())
+      );
+
+    const exportedZip = async () => {
+      const data = await composite.exportData();
+      if (data === undefined || typeof data === "string") {
+        throw new Error("Expected a file");
+      }
+      const reader = new ZipReader(new BlobReader(data.file));
+      const entries = await reader.getEntries();
+      const files: Record<string, Uint8Array> = {};
+      for (const entry of entries) {
+        if (!entry.directory) {
+          files[entry.filename] = await entry.getData(new Uint8ArrayWriter());
+        }
+      }
+      await reader.close();
+      return { name: data.name, files };
+    };
+
     beforeEach(function () {
       composite.setTrait(CommonStrata.definition, "name", "Extracted plan");
+      worker.use(
+        http.get(
+          "test/export/page-1.tif",
+          () => new HttpResponse(pageBytes.slice().buffer)
+        )
+      );
+    });
+
+    it("zips the boundaries with the page images", async function () {
+      setMembers(geoJson("site", "site"), geoJson("lot", "lot"), page);
+      await loadData();
+
+      expect(composite.canExportData).toBe(true);
+      const { name, files } = await exportedZip();
+      expect(name).toBe("Extracted plan.zip");
+      expect(Object.keys(files)).toEqual([
+        "Extracted plan.geojson",
+        "Page 1.tif"
+      ]);
+      const json = JSON.parse(
+        new TextDecoder().decode(files["Extracted plan.geojson"])
+      );
+      expect(json.features.length).toBe(3);
+      expect(Array.from(files["Page 1.tif"])).toEqual(Array.from(pageBytes));
+    });
+
+    it("zips another exportable member as its own file", async function () {
+      setMembers(geoJson("lot", "lot"), {
+        id: "table",
+        type: "csv",
+        name: "Areas",
+        csvString: "lat,lon,area\n-33,151,12"
+      });
+      await loadData();
+
+      const { files } = await exportedZip();
+      expect(Object.keys(files)).toEqual([
+        "Extracted plan.geojson",
+        "Areas.csv"
+      ]);
     });
 
     it("can't export before its members load", function () {

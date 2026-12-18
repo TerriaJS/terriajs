@@ -195,8 +195,8 @@ describe("ViewingControls", function () {
       ).toBeVisible();
     });
 
-    // Which of them was meant is a guess, so neither is offered.
-    it("offers nothing for a composite with two members that have data", () => {
+    // The composite zips them, so both are offered as one.
+    it("offers Export for a composite with two members that have data", () => {
       for (const id of ["one", "two"]) {
         terria.addModel(new ExportableCatalogItem(id, terria));
       }
@@ -211,8 +211,8 @@ describe("ViewingControls", function () {
       );
 
       expect(
-        screen.queryByRole("button", { name: "workbench.exportDataTitle" })
-      ).not.toBeInTheDocument();
+        screen.getByRole("button", { name: "workbench.exportDataTitle" })
+      ).toBeVisible();
     });
 
     it("offers nothing in its place for a layer that cannot export", () => {

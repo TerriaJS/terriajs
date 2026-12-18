@@ -1,8 +1,10 @@
+import { BlobReader, BlobWriter, ZipWriter } from "@zip.js/zip.js";
 import i18next from "i18next";
 import { action, autorun, computed, runInAction, makeObservable } from "mobx";
 import DeveloperError from "terriajs-cesium/Source/Core/DeveloperError";
 import filterOutUndefined from "../../../Core/filterOutUndefined";
 import isDefined from "../../../Core/isDefined";
+import loadBlob from "../../../Core/loadBlob";
 import Result from "../../../Core/Result";
 import CatalogMemberMixin from "../../../ModelMixins/CatalogMemberMixin";
 import ExportableMixin, {
@@ -13,6 +15,8 @@ import GeoJsonMixin, {
 } from "../../../ModelMixins/GeojsonMixin";
 import MappableMixin, { MapItem } from "../../../ModelMixins/MappableMixin";
 import ModelReference from "../../../Traits/ModelReference";
+import proxyCatalogItemUrl from "../proxyCatalogItemUrl";
+import CogCatalogItem from "./CogCatalogItem";
 import CompositeCatalogItemTraits from "../../../Traits/TraitsClasses/CompositeCatalogItemTraits";
 import CommonStrata from "../../Definition/CommonStrata";
 import CreateModel from "../../Definition/CreateModel";
@@ -113,44 +117,75 @@ export default class CompositeCatalogItem extends ExportableMixin(
   }
 
   /**
-   * A composite exports its GeoJSON members as one feature collection, or its
-   * one exportable member when it has no GeoJSON.
+   * Imagery members whose file is a GeoTIFF that can be downloaded as it is.
+   * By type rather than `instanceof`: an application can bundle models into
+   * different chunks, each with its own copy of the class.
    */
-  protected get _canExportData() {
-    return (
-      this.geoJsonMembers.length > 0 || this.exportableMembers.length === 1
+  @computed
+  private get geoTiffMembers(): CogCatalogItem[] {
+    return this.memberModels.filter(
+      (model): model is CogCatalogItem =>
+        model.type === CogCatalogItem.type &&
+        isDefined((model as CogCatalogItem).url)
     );
   }
 
+  protected get _canExportData() {
+    return this.exportableMembers.length > 0 || this.geoTiffMembers.length > 0;
+  }
+
+  /**
+   * One file when the composite has one thing to export, otherwise a zip of:
+   * its GeoJSON members as one feature collection, each other exportable
+   * member's own export, and each GeoTIFF member's file.
+   */
   protected async _exportData(): Promise<ExportData | undefined> {
     const geoJsonMembers = this.geoJsonMembers;
-    if (geoJsonMembers.length === 0) {
-      return this.exportableMembers[0]?.exportData();
+    const otherMembers = this.exportableMembers.filter(
+      (member) => !geoJsonMembers.includes(member as GeoJsonMixin.Instance)
+    );
+    const geoTiffMembers = this.geoTiffMembers;
+    const baseName = fileName(this.name || this.uniqueId || "data").replace(
+      /\.geojson$/i,
+      ""
+    );
+
+    if (
+      geoJsonMembers.length === 0 &&
+      geoTiffMembers.length === 0 &&
+      otherMembers.length === 1
+    ) {
+      return otherMembers[0].exportData();
     }
 
-    // Each member numbers its own features in FEATURE_ID_PROP, which means
-    // nothing once they are merged. Two members can read the same features,
-    // so each is written once.
-    const seen = new Set<string>();
-    const features = geoJsonMembers
-      .flatMap((member) => member.readyData?.features ?? [])
-      .map((feature) => {
-        const { [FEATURE_ID_PROP]: _memberIndex, ...properties } =
-          feature.properties ?? {};
-        return { ...feature, properties };
-      })
-      .filter((feature) => {
-        const key = JSON.stringify(feature);
-        if (seen.has(key)) return false;
-        seen.add(key);
-        return true;
+    const files: { name: string; file: Blob }[] = [];
+    if (geoJsonMembers.length > 0) {
+      files.push({
+        name: `${baseName}.geojson`,
+        file: mergedGeoJson(geoJsonMembers)
       });
+    }
+    for (const member of otherMembers) {
+      const data = await member.exportData();
+      if (typeof data === "string") {
+        files.push({
+          name: fileName(nameOf(member, "data")) + extensionOf(data),
+          file: await loadBlob(data)
+        });
+      } else if (data) {
+        files.push({ name: fileName(data.name), file: data.file });
+      }
+    }
+    for (const member of geoTiffMembers) {
+      const name = fileName(nameOf(member, "image"));
+      files.push({
+        name: /\.tiff?$/i.test(name) ? name : `${name}.tif`,
+        file: await loadBlob(proxyCatalogItemUrl(member, member.url!))
+      });
+    }
 
-    const name = this.name || this.uniqueId || "data";
-    return {
-      name: name.toLowerCase().endsWith(".geojson") ? name : `${name}.geojson`,
-      file: new Blob([JSON.stringify({ type: "FeatureCollection", features })])
-    };
+    if (files.length === 1) return files[0];
+    return { name: `${baseName}.zip`, file: await zip(files) };
   }
 
   @action
@@ -177,4 +212,61 @@ export default class CompositeCatalogItem extends ExportableMixin(
     super.dispose();
     this._visibilityDisposer();
   }
+}
+
+function nameOf(model: BaseModel, fallback: string) {
+  return (
+    (CatalogMemberMixin.isMixedInto(model) ? model.name : undefined) ||
+    model.uniqueId ||
+    fallback
+  );
+}
+
+/** The extension of a URL's last path segment, with its dot, or "". */
+function extensionOf(url: string) {
+  const path = new URL(url, window.location.href).pathname;
+  return /\.[a-z0-9]+$/i.exec(path)?.[0] ?? "";
+}
+
+/** A name that is safe as one entry in a zip and as a downloaded file. */
+function fileName(name: string) {
+  return name.replace(/[\\/:*?"<>|]/g, "-").trim();
+}
+
+/**
+ * Each member numbers its own features in FEATURE_ID_PROP, which means nothing
+ * once they are merged. Two members can read the same features, so each is
+ * written once.
+ */
+function mergedGeoJson(members: GeoJsonMixin.Instance[]) {
+  const seen = new Set<string>();
+  const features = members
+    .flatMap((member) => member.readyData?.features ?? [])
+    .map((feature) => {
+      const { [FEATURE_ID_PROP]: _memberIndex, ...properties } =
+        feature.properties ?? {};
+      return { ...feature, properties };
+    })
+    .filter((feature) => {
+      const key = JSON.stringify(feature);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  return new Blob([JSON.stringify({ type: "FeatureCollection", features })]);
+}
+
+/** Two entries of one name would overwrite each other, so later ones are numbered. */
+async function zip(files: { name: string; file: Blob }[]) {
+  const writer = new ZipWriter(new BlobWriter("application/zip"));
+  const used = new Set<string>();
+  for (const { name, file } of files) {
+    let entry = name;
+    for (let n = 2; used.has(entry.toLowerCase()); n++) {
+      entry = name.replace(/(\.[^.]*)?$/, (ext) => ` (${n})${ext}`);
+    }
+    used.add(entry.toLowerCase());
+    await writer.add(entry, new BlobReader(file));
+  }
+  return writer.close();
 }
