@@ -1,6 +1,6 @@
 import { runInAction } from "mobx";
 import { http, HttpResponse } from "msw";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
 import type { JsonObject } from "../../../../../Core/Json";
 import CommonStrata from "../../../../../Models/Definition/CommonStrata";
@@ -33,16 +33,22 @@ const addDatasetWithLegends = async (terria: Terria, legends: JsonObject[]) => {
   return streets;
 };
 
-describe("A dataset's legend", () => {
-  // The legends' image server, which none loads from: what's tested is where
-  // the images go. For each test here, as an image can still be requested
-  // once its test has ended
-  beforeEach(() => {
-    network.use(
-      http.get("https://legends.invalid/*", () => HttpResponse.error())
-    );
-  });
+// The legends' image server, which none loads from: what's tested is where
+// the images go. It answers for the whole file, through each test's reset, as
+// an image can still be requested once its test has ended
+let initialHandlers: ReturnType<typeof network.listHandlers>;
+beforeAll(() => {
+  initialHandlers = network.listHandlers();
+  network.resetHandlers(
+    ...initialHandlers,
+    http.get("https://legends.invalid/*", () => HttpResponse.error())
+  );
+});
+afterAll(() => {
+  network.resetHandlers(...initialHandlers);
+});
 
+describe("A dataset's legend", () => {
   it("shows its legend image under its title, opening it in a new tab", async () => {
     const { terria, screen } = await renderWithTerria(<Workbench />);
     await addDatasetWithLegends(terria, [
