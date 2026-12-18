@@ -24,7 +24,6 @@ import ExportableMixin from "../../../ModelMixins/ExportableMixin";
 import MappableMixin from "../../../ModelMixins/MappableMixin";
 import SearchableItemMixin from "../../../ModelMixins/SearchableItemMixin";
 import TimeVarying from "../../../ModelMixins/TimeVarying";
-import CompositeCatalogItem from "../../../Models/Catalog/CatalogItems/CompositeCatalogItem";
 import SplitItemReference from "../../../Models/Catalog/CatalogReferences/SplitItemReference";
 import addUserCatalogMember from "../../../Models/Catalog/addUserCatalogMember";
 import CommonStrata from "../../../Models/Definition/CommonStrata";
@@ -262,32 +261,12 @@ const ViewingControls: React.FC<PropsType> = observer((props) => {
   /**
    * What the Export button below acts on, for a map that hides the menu.
    *
-   * Usually the layer itself. A composite is the exception, and the one that
-   * matters here: an extracted document arrives on the workbench as a
-   * composite of the page image and the boundary drawn on it, and the data
-   * to export belongs to a member rather than to the layer standing for
-   * them. Two members with data to export and which was meant is a guess, so
-   * nothing is offered.
-   *
-   * Read on every render rather than memoised on `item`: a member's data
+   * Read on every render rather than memoised on `item`: a layer's data
    * arrives after it loads, so `canExportData` turns true while the layer
    * stays the same object, and only a tracked read re-renders for it.
    */
-  const exportableItem = (() => {
-    const withData = (model: BaseModel) =>
-      ExportableMixin.isMixedInto(model) && model.canExportData
-        ? model
-        : undefined;
-    const own = withData(item);
-    if (own) return own;
-    // By type rather than `instanceof`: an application can bundle the model
-    // and this control into different chunks, each with its own copy of the
-    // class, and `instanceof` is false across them.
-    if (item.type !== CompositeCatalogItem.type) return undefined;
-    const composite = item as CompositeCatalogItem;
-    const members = filterOutUndefined(composite.memberModels.map(withData));
-    return members.length === 1 ? members[0] : undefined;
-  })();
+  const exportableItem =
+    ExportableMixin.isMixedInto(item) && item.canExportData ? item : undefined;
 
   const exportItemClicked = useCallback(() => {
     if (!exportableItem) return;

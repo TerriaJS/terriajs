@@ -14,6 +14,7 @@ import MappableMixin, {
 import CompositeCatalogItem from "../../../../lib/Models/Catalog/CatalogItems/CompositeCatalogItem";
 import CommonStrata from "../../../../lib/Models/Definition/CommonStrata";
 import CreateModel from "../../../../lib/Models/Definition/CreateModel";
+import updateModelFromJson from "../../../../lib/Models/Definition/updateModelFromJson";
 import mixTraits from "../../../../lib/Traits/mixTraits";
 import CatalogMemberTraits from "../../../../lib/Traits/TraitsClasses/CatalogMemberTraits";
 import ExportableTraits from "../../../../lib/Traits/TraitsClasses/ExportableTraits";
@@ -142,14 +143,45 @@ describe("ViewingControls", function () {
       ).toBeVisible();
     });
 
-    // An extracted document arrives on the workbench as a composite of the
-    // page image and the boundary drawn on it: the data to export belongs to
-    // a member, not to the layer standing for them.
+    // An extracted document arrives on the workbench as a composite of its
+    // page images and a layer for each kind of boundary drawn on them.
     it("offers Export for a composite whose one member has data", () => {
       const member = new ExportableCatalogItem("boundary", terria);
       terria.addModel(member);
       const composite = new CompositeCatalogItem("composite", terria);
       composite.setTrait(CommonStrata.definition, "members", ["boundary"]);
+      render(
+        <ViewingControls
+          viewState={viewState}
+          item={composite}
+          menuElementConfig={hidden}
+        />
+      );
+
+      expect(
+        screen.getByRole("button", { name: "workbench.exportDataTitle" })
+      ).toBeVisible();
+    });
+
+    it("offers Export for a composite with two GeoJSON members", async () => {
+      const composite = new CompositeCatalogItem("composite-geojson", terria);
+      updateModelFromJson(composite, CommonStrata.definition, {
+        members: ["site", "lot"].map((id) => ({
+          id,
+          type: "geojson",
+          geoJsonData: {
+            type: "FeatureCollection",
+            features: [
+              {
+                type: "Feature",
+                properties: { layer: id },
+                geometry: { type: "Point", coordinates: [151, -33] }
+              }
+            ]
+          }
+        }))
+      });
+      await composite.loadMapItems();
       render(
         <ViewingControls
           viewState={viewState}
