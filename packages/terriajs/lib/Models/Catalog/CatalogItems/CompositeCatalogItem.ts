@@ -16,12 +16,15 @@ import GeoJsonMixin, {
 import MappableMixin, { MapItem } from "../../../ModelMixins/MappableMixin";
 import ModelReference from "../../../Traits/ModelReference";
 import proxyCatalogItemUrl from "../proxyCatalogItemUrl";
-import CogCatalogItem from "./CogCatalogItem";
 import CompositeCatalogItemTraits from "../../../Traits/TraitsClasses/CompositeCatalogItemTraits";
 import CommonStrata from "../../Definition/CommonStrata";
 import CreateModel from "../../Definition/CreateModel";
 import { ModelConstructorParameters } from "../../Definition/Model";
 import { BaseModel } from "../../Definition/Model";
+
+/** `CogCatalogItem.type`. */
+const GEOTIFF_TYPE = "cog";
+type GeoTiffMember = BaseModel & { url: string };
 
 export default class CompositeCatalogItem extends ExportableMixin(
   MappableMixin(CatalogMemberMixin(CreateModel(CompositeCatalogItemTraits)))
@@ -118,15 +121,16 @@ export default class CompositeCatalogItem extends ExportableMixin(
 
   /**
    * Imagery members whose file is a GeoTIFF that can be downloaded as it is.
-   * By type rather than `instanceof`: an application can bundle models into
-   * different chunks, each with its own copy of the class.
+   * Matched by type name rather than by importing `CogCatalogItem`, whose
+   * GeoTIFF dependencies would come along into every build that includes
+   * composites.
    */
   @computed
-  private get geoTiffMembers(): CogCatalogItem[] {
+  private get geoTiffMembers(): GeoTiffMember[] {
     return this.memberModels.filter(
-      (model): model is CogCatalogItem =>
-        model.type === CogCatalogItem.type &&
-        isDefined((model as CogCatalogItem).url)
+      (model): model is GeoTiffMember =>
+        model.type === GEOTIFF_TYPE &&
+        typeof (model as Partial<GeoTiffMember>).url === "string"
     );
   }
 
@@ -180,7 +184,7 @@ export default class CompositeCatalogItem extends ExportableMixin(
       const name = fileName(nameOf(member, "image"));
       files.push({
         name: /\.tiff?$/i.test(name) ? name : `${name}.tif`,
-        file: await loadBlob(proxyCatalogItemUrl(member, member.url!))
+        file: await loadBlob(proxyCatalogItemUrl(member, member.url))
       });
     }
 
