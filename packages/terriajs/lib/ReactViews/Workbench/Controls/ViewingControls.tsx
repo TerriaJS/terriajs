@@ -376,7 +376,7 @@ const ViewingControls: React.FC<PropsType> = observer((props) => {
               title={t(($) => $.workbench.exportDataTitle)}
             >
               <BoxViewingControl>
-                <StyledIcon glyph={Icon.GLYPHS.upload} />
+                <StyledIcon glyph={Icon.GLYPHS.arrowUpTray} />
                 <span>{t(($) => $.workbench.exportData)}</span>
               </BoxViewingControl>
             </ViewingControlMenuButton>
@@ -505,7 +505,7 @@ const ViewingControls: React.FC<PropsType> = observer((props) => {
             onClick={exportItemClicked}
             title={t(($) => $.workbench.exportDataTitle)}
             iconOnly
-            iconElement={() => <Icon glyph={Icon.GLYPHS.upload} />}
+            iconElement={() => <Icon glyph={Icon.GLYPHS.arrowUpTray} />}
           />
         ) : null}
       </Ul>
