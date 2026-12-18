@@ -5,6 +5,12 @@ import filterOutUndefined from "../../../Core/filterOutUndefined";
 import isDefined from "../../../Core/isDefined";
 import Result from "../../../Core/Result";
 import CatalogMemberMixin from "../../../ModelMixins/CatalogMemberMixin";
+import ExportableMixin, {
+  ExportData
+} from "../../../ModelMixins/ExportableMixin";
+import GeoJsonMixin, {
+  FEATURE_ID_PROP
+} from "../../../ModelMixins/GeojsonMixin";
 import MappableMixin, { MapItem } from "../../../ModelMixins/MappableMixin";
 import ModelReference from "../../../Traits/ModelReference";
 import CompositeCatalogItemTraits from "../../../Traits/TraitsClasses/CompositeCatalogItemTraits";
@@ -13,8 +19,8 @@ import CreateModel from "../../Definition/CreateModel";
 import { ModelConstructorParameters } from "../../Definition/Model";
 import { BaseModel } from "../../Definition/Model";
 
-export default class CompositeCatalogItem extends MappableMixin(
-  CatalogMemberMixin(CreateModel(CompositeCatalogItemTraits))
+export default class CompositeCatalogItem extends ExportableMixin(
+  MappableMixin(CatalogMemberMixin(CreateModel(CompositeCatalogItemTraits)))
 ) {
   static readonly type = "composite";
 
@@ -88,6 +94,63 @@ export default class CompositeCatalogItem extends MappableMixin(
       result.push(...model.mapItems);
     });
     return result;
+  }
+
+  @computed
+  private get exportableMembers(): ExportableMixin.Instance[] {
+    return this.memberModels.filter(
+      (model): model is ExportableMixin.Instance =>
+        ExportableMixin.isMixedInto(model) && model.canExportData
+    );
+  }
+
+  @computed
+  private get geoJsonMembers(): GeoJsonMixin.Instance[] {
+    return this.exportableMembers.filter(
+      (model): model is GeoJsonMixin.Instance =>
+        GeoJsonMixin.isMixedInto(model) && isDefined(model.readyData)
+    );
+  }
+
+  /**
+   * A composite exports its GeoJSON members as one feature collection, or its
+   * one exportable member when it has no GeoJSON.
+   */
+  protected get _canExportData() {
+    return (
+      this.geoJsonMembers.length > 0 || this.exportableMembers.length === 1
+    );
+  }
+
+  protected async _exportData(): Promise<ExportData | undefined> {
+    const geoJsonMembers = this.geoJsonMembers;
+    if (geoJsonMembers.length === 0) {
+      return this.exportableMembers[0]?.exportData();
+    }
+
+    // Each member numbers its own features in FEATURE_ID_PROP, which means
+    // nothing once they are merged. Two members can read the same features,
+    // so each is written once.
+    const seen = new Set<string>();
+    const features = geoJsonMembers
+      .flatMap((member) => member.readyData?.features ?? [])
+      .map((feature) => {
+        const { [FEATURE_ID_PROP]: _memberIndex, ...properties } =
+          feature.properties ?? {};
+        return { ...feature, properties };
+      })
+      .filter((feature) => {
+        const key = JSON.stringify(feature);
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+
+    const name = this.name || this.uniqueId || "data";
+    return {
+      name: name.toLowerCase().endsWith(".geojson") ? name : `${name}.geojson`,
+      file: new Blob([JSON.stringify({ type: "FeatureCollection", features })])
+    };
   }
 
   @action

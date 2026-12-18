@@ -6,6 +6,7 @@ import WebMapServiceCatalogItem from "../../../../lib/Models/Catalog/Ows/WebMapS
 import CommonStrata from "../../../../lib/Models/Definition/CommonStrata";
 import updateModelFromJson from "../../../../lib/Models/Definition/updateModelFromJson";
 import Terria from "../../../../lib/Models/Terria";
+import { JsonObject } from "../../../../lib/Core/Json";
 import { worker } from "../../../mocks/browser";
 
 import bikeracksJson from "../../../../wwwroot/test/GeoJSON/bike_racks.geojson" with { type: "json" };
@@ -115,6 +116,100 @@ describe("CompositeCatalogItem", function () {
 
     expect(item1.show).toEqual(false);
     expect(item2.show).toEqual(false);
+  });
+
+  describe("export", function () {
+    const point = (layer: string, x: number) => ({
+      type: "Feature",
+      properties: { layer },
+      geometry: { type: "Point", coordinates: [x, -33] }
+    });
+    const boundaries = {
+      type: "FeatureCollection",
+      features: [point("site", 151), point("lot", 152), point("lot", 153)]
+    };
+
+    const wms = {
+      id: "wms",
+      type: "wms",
+      url: "test/WMS/single_metadata_url.xml"
+    };
+
+    const geoJson = (id: string, layer?: string) => ({
+      id,
+      type: "geojson",
+      geoJsonData: boundaries,
+      ...(layer ? { filterByProperties: { layer } } : {})
+    });
+
+    const setMembers = (...members: JsonObject[]) =>
+      updateModelFromJson(composite, CommonStrata.definition, { members });
+
+    const exported = async () => {
+      const data = await composite.exportData();
+      if (data === undefined || typeof data === "string") {
+        throw new Error("Expected a file");
+      }
+      return { name: data.name, json: JSON.parse(await data.file.text()) };
+    };
+
+    beforeEach(function () {
+      composite.setTrait(CommonStrata.definition, "name", "Extracted plan");
+    });
+
+    it("can't export before its members load", function () {
+      setMembers(geoJson("site", "site"));
+
+      expect(composite.canExportData).toBe(false);
+    });
+
+    it("exports every GeoJSON member's features as one feature collection", async function () {
+      setMembers(geoJson("site", "site"), geoJson("lot", "lot"));
+      await composite.loadMapItems();
+
+      expect(composite.canExportData).toBe(true);
+      const { name, json } = await exported();
+      expect(name).toBe("Extracted plan.geojson");
+      expect(json.type).toBe("FeatureCollection");
+      expect(
+        json.features.map(
+          (feature: { properties: { layer: string } }) =>
+            feature.properties.layer
+        )
+      ).toEqual(["site", "lot", "lot"]);
+      expect(json.features[0].properties).toEqual({ layer: "site" });
+    });
+
+    it("writes a feature two members share only once", async function () {
+      setMembers(geoJson("all"), geoJson("lot", "lot"));
+      await composite.loadMapItems();
+
+      const { json } = await exported();
+      expect(json.features.length).toBe(3);
+    });
+
+    it("leaves out members that can't export", async function () {
+      setMembers(geoJson("lot", "lot"), wms);
+      await composite.loadMapItems();
+
+      const { json } = await exported();
+      expect(json.features.length).toBe(2);
+    });
+
+    it("can't export when no member can", async function () {
+      setMembers(wms);
+      await composite.loadMapItems();
+
+      expect(composite.canExportData).toBe(false);
+    });
+
+    it("can't export when export is disabled", async function () {
+      setMembers(geoJson("site", "site"));
+      composite.setTrait(CommonStrata.definition, "disableExport", true);
+      await composite.loadMapItems();
+
+      expect(composite.canExportData).toBe(false);
+    });
   });
 
   // it("concatenates legends", async function() {
