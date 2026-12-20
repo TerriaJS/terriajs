@@ -11,7 +11,11 @@ import GeographicTilingScheme from "terriajs-cesium/Source/Core/GeographicTiling
 import CesiumMath from "terriajs-cesium/Source/Core/Math";
 import WebMercatorTilingScheme from "terriajs-cesium/Source/Core/WebMercatorTilingScheme";
 import type TIFFImageryProvider from "terriajs-tiff-imagery-provider";
+import loadBlob from "../../../Core/loadBlob";
 import CatalogMemberMixin from "../../../ModelMixins/CatalogMemberMixin";
+import ExportableMixin, {
+  ExportData
+} from "../../../ModelMixins/ExportableMixin";
 import MappableMixin, { MapItem } from "../../../ModelMixins/MappableMixin";
 import CogCatalogItemTraits from "../../../Traits/TraitsClasses/CogCatalogItemTraits";
 import { RectangleTraits } from "../../../Traits/TraitsClasses/MappableTraits";
@@ -78,10 +82,27 @@ StratumOrder.addLoadStratum(CogLoadableStratum.stratumName);
  * support for other projections, however it is less performant and could have
  * unknown issues.
  */
-export default class CogCatalogItem extends MappableMixin(
-  CatalogMemberMixin(CreateModel(CogCatalogItemTraits))
+export default class CogCatalogItem extends ExportableMixin(
+  MappableMixin(CatalogMemberMixin(CreateModel(CogCatalogItemTraits)))
 ) {
   static readonly type = "cog";
+
+  protected get _canExportData() {
+    return this.url !== undefined;
+  }
+
+  /** The GeoTIFF itself, named after the layer. */
+  protected async _exportData(): Promise<ExportData | undefined> {
+    if (this.url === undefined) return undefined;
+    const name = (this.name || this.uniqueId || "image").replace(
+      /\.tiff?$/i,
+      ""
+    );
+    return {
+      name: `${name}.tif`,
+      file: await loadBlob(proxyCatalogItemUrl(this, this.url))
+    };
+  }
 
   /**
    * Private imageryProvider instance. This is set once forceLoadMapItems is

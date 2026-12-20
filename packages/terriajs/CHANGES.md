@@ -14,7 +14,10 @@
 - `isViewerMode` no longer accepts names an object inherits, such as `toString` or `constructor`, from a URL, local storage or a share link.
 
 - Migrate to pnpm
-- A composite can now export its data. With one thing to export it downloads that file; otherwise it downloads `<name>.zip` holding its GeoJSON members as one GeoJSON feature collection (each feature written once, without the `_id_` each member numbers its features with), each other exportable member's own export, and each GeoTIFF (`cog`) member's file. Members that can't export, such as WMS layers, are left out. `disableExport` turns it off. This turns on "Export data" for every composite with an exportable or GeoTIFF member.
+- A composite can now export its data, by asking each member that can export for its own export. With one such member it downloads that member's export; otherwise it downloads `<name>.zip` holding the members' GeoJSON exports as one feature collection (each feature written once) and each other member's file. A member that exports a link is fetched through the proxy. If any member's file can't be downloaded, the export fails with a message naming that member. Members that can't export, such as WMS layers, are left out. `disableExport` turns it off. This turns on "Export data" for every composite with an exportable member.
+- A COG (`cog`) item can now export its GeoTIFF, named `<name>.tif`. This turns on "Export data" for every COG layer with a URL.
+- A GeoJSON export no longer includes the `_id_` property Terria numbers features with.
+- The workbench's Export data control ignores clicks while an export is still running, and the standalone button is disabled until it finishes.
 - A CSV item made from `csvString` now exports with a `.csv` extension.
 - The workbench's Export data control, in the menu and in the menu's place, now shows an arrow out of a tray (`Icon.GLYPHS.arrowUpTray`, from Heroicons) instead of the upload icon.
 - Location errors from the My Location button (blocked, unavailable, timed out, unsupported) now show as non-blocking toasts with a clearer title and message, instead of a modal. A toast's "See details" link now only shows when the full error has more to show than the toast does.

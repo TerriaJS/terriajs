@@ -108,6 +108,28 @@ describe("GeoJsonCatalogItemSpec", () => {
       )
     );
   });
+  it("exports its features without Terria's own feature numbering", async function () {
+    const geojson = new GeoJsonCatalogItem("export", new Terria());
+    geojson.setTrait(CommonStrata.user, "geoJsonData", {
+      type: "FeatureCollection",
+      features: [
+        {
+          type: "Feature",
+          properties: { lot: "12" },
+          geometry: { type: "Point", coordinates: [151, -33] }
+        }
+      ]
+    });
+    await geojson.loadMapItems();
+
+    const data = await geojson.exportData();
+    if (data === undefined || typeof data === "string") {
+      throw new Error("Expected a file");
+    }
+    const json = JSON.parse(await data.file.text());
+    expect(json.features[0].properties).toEqual({ lot: "12" });
+  });
+
   describe("- with cesium primitives", function () {
     let terria: Terria;
     let geojson: GeoJsonCatalogItem;

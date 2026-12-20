@@ -99,6 +99,20 @@ import VerticalOrigin from "terriajs-cesium/Source/Scene/VerticalOrigin";
 
 export const FEATURE_ID_PROP = "_id_";
 
+/** The features as they were read: FEATURE_ID_PROP is Terria's own numbering. */
+function withoutFeatureIds(
+  geoJson: FeatureCollectionWithCrs
+): FeatureCollectionWithCrs {
+  return {
+    ...geoJson,
+    features: geoJson.features.map((feature) => {
+      const { [FEATURE_ID_PROP]: _featureId, ...properties } =
+        feature.properties ?? {};
+      return { ...feature, properties };
+    })
+  };
+}
+
 const SIMPLE_STYLE_KEYS = [
   "marker-size",
   "marker-color",
@@ -466,7 +480,7 @@ function GeoJsonMixin<T extends AbstractConstructor<BaseType>>(Base: T) {
         }
         return {
           name,
-          file: new Blob([JSON.stringify(this.readyData)])
+          file: new Blob([JSON.stringify(withoutFeatureIds(this.readyData))])
         };
       }
 

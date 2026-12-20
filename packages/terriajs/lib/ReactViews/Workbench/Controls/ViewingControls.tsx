@@ -1,7 +1,7 @@
 import { sortBy, uniqBy } from "lodash-es";
 import { runInAction } from "mobx";
 import { observer } from "mobx-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import styled from "styled-components";
 import createGuid from "terriajs-cesium/Source/Core/createGuid";
@@ -243,13 +243,34 @@ const ViewingControls: React.FC<PropsType> = observer((props) => {
       .then((result) => raiseErrorNotShownInPreview(viewState, item, result));
   }, [item, viewState]);
 
+  /**
+   * An export can take a while (a composite downloads each of its files), so
+   * a click while one runs is ignored rather than starting the same download
+   * again.
+   */
+  const isExportingRef = useRef(false);
+  const [isExporting, setIsExporting] = useState(false);
+  const startExport = useCallback(
+    (exportable: ExportableMixin.Instance) => {
+      if (isExportingRef.current) return;
+      isExportingRef.current = true;
+      setIsExporting(true);
+      exportData(exportable)
+        .catch((e) => {
+          item.terria.raiseErrorToUser(e);
+        })
+        .finally(() => {
+          isExportingRef.current = false;
+          setIsExporting(false);
+        });
+    },
+    [item]
+  );
+
   const exportDataClicked = useCallback(() => {
     if (!ExportableMixin.isMixedInto(item)) return;
-
-    exportData(item).catch((e) => {
-      item.terria.raiseErrorToUser(e);
-    });
-  }, [item]);
+    startExport(item);
+  }, [item, startExport]);
 
   /** Whether this layer has data to export, and room to offer it. */
   const canExportData =
@@ -270,10 +291,8 @@ const ViewingControls: React.FC<PropsType> = observer((props) => {
 
   const exportItemClicked = useCallback(() => {
     if (!exportableItem) return;
-    exportData(exportableItem).catch((e) => {
-      item.terria.raiseErrorToUser(e);
-    });
-  }, [exportableItem, item]);
+    startExport(exportableItem);
+  }, [exportableItem, startExport]);
 
   const viewingControls = useMemo(() => {
     if (!CatalogMemberMixin.isMixedInto(item)) {
@@ -503,6 +522,7 @@ const ViewingControls: React.FC<PropsType> = observer((props) => {
           <WorkbenchButton
             css="flex-grow:0;"
             onClick={exportItemClicked}
+            disabled={isExporting}
             title={t(($) => $.workbench.exportDataTitle)}
             iconOnly
             iconElement={() => <Icon glyph={Icon.GLYPHS.arrowUpTray} />}

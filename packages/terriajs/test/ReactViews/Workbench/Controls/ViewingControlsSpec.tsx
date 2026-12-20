@@ -143,6 +143,35 @@ describe("ViewingControls", function () {
       ).toBeVisible();
     });
 
+    it("ignores Export while an export is still running", async () => {
+      const item = new ExportableCatalogItem("exportable", terria);
+      let finish: (data: ExportData | undefined) => void = () => {};
+      const exportData = spyOn(item, "exportData").and.returnValue(
+        new Promise((resolve) => (finish = resolve))
+      );
+      render(
+        <ViewingControls
+          viewState={viewState}
+          item={item}
+          menuElementConfig={hidden}
+        />
+      );
+      const button = screen.getByRole("button", {
+        name: "workbench.exportDataTitle"
+      });
+
+      await userEvent.click(button);
+      await userEvent.click(button);
+      expect(exportData).toHaveBeenCalledTimes(1);
+      expect(button).toBeDisabled();
+
+      finish(undefined);
+      await new Promise((resolve) => setTimeout(resolve));
+      expect(button).toBeEnabled();
+      await userEvent.click(button);
+      expect(exportData).toHaveBeenCalledTimes(2);
+    });
+
     // An extracted document arrives on the workbench as a composite of its
     // page images and a layer for each kind of boundary drawn on them.
     it("offers Export for a composite whose one member has data", () => {

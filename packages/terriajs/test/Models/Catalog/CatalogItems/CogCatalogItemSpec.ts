@@ -1,5 +1,5 @@
 import { reaction, when } from "mobx";
-import { http, passthrough } from "msw";
+import { http, HttpResponse, passthrough } from "msw";
 import { TIFFImageryProvider } from "terriajs-tiff-imagery-provider";
 import { ImageryParts } from "../../../../lib/ModelMixins/MappableMixin";
 import CogCatalogItem from "../../../../lib/Models/Catalog/CatalogItems/CogCatalogItem";
@@ -31,6 +31,32 @@ describe("CogCatalogItem", function () {
 
   it("can be instantiated", function () {
     expect(item).toBeDefined();
+  });
+
+  describe("export", function () {
+    it("exports its GeoTIFF, named after the layer", async function () {
+      const bytes = new Uint8Array([73, 73, 42, 0, 9]);
+      worker.use(
+        http.get(
+          "test/export/page-2.tif",
+          () => new HttpResponse(bytes.slice().buffer)
+        )
+      );
+      item.setTrait(CommonStrata.user, "name", "Page 2");
+      item.setTrait(CommonStrata.user, "url", "test/export/page-2.tif");
+
+      expect(item.canExportData).toBe(true);
+      const data = await item.exportData();
+      if (data === undefined || typeof data === "string") {
+        throw new Error("Expected a file");
+      }
+      expect(data.name).toBe("Page 2.tif");
+      expect(new Uint8Array(await data.file.arrayBuffer())).toEqual(bytes);
+    });
+
+    it("can't export without a URL", function () {
+      expect(item.canExportData).toBe(false);
+    });
   });
 
   describe("mapItems", function () {

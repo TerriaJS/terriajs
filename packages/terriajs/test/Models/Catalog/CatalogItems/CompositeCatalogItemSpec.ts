@@ -1,3 +1,4 @@
+import i18next from "i18next";
 import { runInAction } from "mobx";
 import { http, HttpResponse } from "msw";
 import CompositeCatalogItem from "../../../../lib/Models/Catalog/CatalogItems/CompositeCatalogItem";
@@ -9,6 +10,7 @@ import Terria from "../../../../lib/Models/Terria";
 import { JsonObject } from "../../../../lib/Core/Json";
 import { BlobReader, Uint8ArrayWriter, ZipReader } from "@zip.js/zip.js";
 import { worker } from "../../../mocks/browser";
+import TerriaError from "../../../../lib/Core/TerriaError";
 
 import bikeracksJson from "../../../../wwwroot/test/GeoJSON/bike_racks.geojson" with { type: "json" };
 import singleMetadataUrl from "../../../../wwwroot/test/WMS/single_metadata_url.xml";
@@ -230,6 +232,57 @@ describe("CompositeCatalogItem", function () {
         "Extracted plan.geojson",
         "Areas.csv"
       ]);
+    });
+
+    it("fetches a member's exported link through the proxy", async function () {
+      let requested: string | undefined;
+      worker.use(
+        http.get(/\/proxy\/.*data\.invalid\/areas\.csv$/, ({ request }) => {
+          requested = request.url;
+          return HttpResponse.text("lat,lon\n-33,151");
+        })
+      );
+      setMembers(geoJson("lot", "lot"), {
+        ...geoJson("areas"),
+        name: "Areas",
+        forceProxy: true
+      });
+      await loadData();
+      spyOn(
+        composite.memberModels[1] as GeoJsonCatalogItem,
+        "exportData"
+      ).and.resolveTo("https://data.invalid/areas.csv");
+
+      const { files } = await exportedZip();
+      expect(Object.keys(files)).toEqual([
+        "Extracted plan.geojson",
+        "Areas.csv"
+      ]);
+      expect(requested).toContain("/proxy/");
+    });
+
+    it("fails naming the member it couldn't download", async function () {
+      worker.use(
+        http.get(
+          "test/export/page-1.tif",
+          () => new HttpResponse(null, { status: 500 })
+        )
+      );
+      setMembers(geoJson("site", "site"), page);
+      await loadData();
+      const translate = spyOn(i18next, "t").and.callThrough();
+
+      const error = await composite.exportData()?.then(
+        () => undefined,
+        (e: unknown) => e
+      );
+      expect(error).toEqual(jasmine.any(TerriaError));
+      expect((error as TerriaError).message).toBe(
+        "models.composite.exportFailedMessage"
+      );
+      expect(translate).toHaveBeenCalledWith(jasmine.any(Function), {
+        name: "Page 1"
+      });
     });
 
     it("can't export before its members load", function () {

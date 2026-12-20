@@ -6,13 +6,11 @@ import filterOutUndefined from "../../../Core/filterOutUndefined";
 import isDefined from "../../../Core/isDefined";
 import loadBlob from "../../../Core/loadBlob";
 import Result from "../../../Core/Result";
+import TerriaError from "../../../Core/TerriaError";
 import CatalogMemberMixin from "../../../ModelMixins/CatalogMemberMixin";
 import ExportableMixin, {
   ExportData
 } from "../../../ModelMixins/ExportableMixin";
-import GeoJsonMixin, {
-  FEATURE_ID_PROP
-} from "../../../ModelMixins/GeojsonMixin";
 import MappableMixin, { MapItem } from "../../../ModelMixins/MappableMixin";
 import ModelReference from "../../../Traits/ModelReference";
 import proxyCatalogItemUrl from "../proxyCatalogItemUrl";
@@ -22,9 +20,7 @@ import CreateModel from "../../Definition/CreateModel";
 import { ModelConstructorParameters } from "../../Definition/Model";
 import { BaseModel } from "../../Definition/Model";
 
-/** `CogCatalogItem.type`. */
-const GEOTIFF_TYPE = "cog";
-type GeoTiffMember = BaseModel & { url: string };
+type ExportFile = { name: string; file: Blob };
 
 export default class CompositeCatalogItem extends ExportableMixin(
   MappableMixin(CatalogMemberMixin(CreateModel(CompositeCatalogItemTraits)))
@@ -111,80 +107,38 @@ export default class CompositeCatalogItem extends ExportableMixin(
     );
   }
 
-  @computed
-  private get geoJsonMembers(): GeoJsonMixin.Instance[] {
-    return this.exportableMembers.filter(
-      (model): model is GeoJsonMixin.Instance =>
-        GeoJsonMixin.isMixedInto(model) && isDefined(model.readyData)
-    );
-  }
-
-  /**
-   * Imagery members whose file is a GeoTIFF that can be downloaded as it is.
-   * Matched by type name rather than by importing `CogCatalogItem`, whose
-   * GeoTIFF dependencies would come along into every build that includes
-   * composites.
-   */
-  @computed
-  private get geoTiffMembers(): GeoTiffMember[] {
-    return this.memberModels.filter(
-      (model): model is GeoTiffMember =>
-        model.type === GEOTIFF_TYPE &&
-        typeof (model as Partial<GeoTiffMember>).url === "string"
-    );
-  }
-
   protected get _canExportData() {
-    return this.exportableMembers.length > 0 || this.geoTiffMembers.length > 0;
+    return this.exportableMembers.length > 0;
   }
 
   /**
-   * One file when the composite has one thing to export, otherwise a zip of:
-   * its GeoJSON members as one feature collection, each other exportable
-   * member's own export, and each GeoTIFF member's file.
+   * Each member exports itself. One member's export is the composite's;
+   * otherwise its GeoJSON exports become one feature collection, zipped with
+   * the members' other files.
    */
   protected async _exportData(): Promise<ExportData | undefined> {
-    const geoJsonMembers = this.geoJsonMembers;
-    const otherMembers = this.exportableMembers.filter(
-      (member) => !geoJsonMembers.includes(member as GeoJsonMixin.Instance)
-    );
-    const geoTiffMembers = this.geoTiffMembers;
+    const members = this.exportableMembers;
+    if (members.length === 1) return members[0].exportData();
+
     const baseName = fileName(this.name || this.uniqueId || "data").replace(
       /\.geojson$/i,
       ""
     );
+    const exports = filterOutUndefined(
+      await Promise.all(members.map(exportFileOf))
+    );
 
-    if (
-      geoJsonMembers.length === 0 &&
-      geoTiffMembers.length === 0 &&
-      otherMembers.length === 1
-    ) {
-      return otherMembers[0].exportData();
+    const featureCollections: FeatureCollection[] = [];
+    const files: ExportFile[] = [];
+    for (const exported of exports) {
+      const featureCollection = await featureCollectionIn(exported);
+      if (featureCollection) featureCollections.push(featureCollection);
+      else files.push(exported);
     }
-
-    const files: { name: string; file: Blob }[] = [];
-    if (geoJsonMembers.length > 0) {
-      files.push({
+    if (featureCollections.length > 0) {
+      files.unshift({
         name: `${baseName}.geojson`,
-        file: mergedGeoJson(geoJsonMembers)
-      });
-    }
-    for (const member of otherMembers) {
-      const data = await member.exportData();
-      if (typeof data === "string") {
-        files.push({
-          name: fileName(nameOf(member, "data")) + extensionOf(data),
-          file: await loadBlob(data)
-        });
-      } else if (data) {
-        files.push({ name: fileName(data.name), file: data.file });
-      }
-    }
-    for (const member of geoTiffMembers) {
-      const name = fileName(nameOf(member, "image"));
-      files.push({
-        name: /\.tiff?$/i.test(name) ? name : `${name}.tif`,
-        file: await loadBlob(proxyCatalogItemUrl(member, member.url))
+        file: mergedGeoJson(featureCollections)
       });
     }
 
@@ -238,19 +192,52 @@ function fileName(name: string) {
 }
 
 /**
- * Each member numbers its own features in FEATURE_ID_PROP, which means nothing
- * once they are merged. Two members can read the same features, so each is
- * written once.
+ * A member's file, named for the zip. A member that exports a link is
+ * fetched through the proxy, as it would be to show it. A member that fails
+ * fails the export, naming that member.
  */
-function mergedGeoJson(members: GeoJsonMixin.Instance[]) {
+async function exportFileOf(
+  member: ExportableMixin.Instance
+): Promise<ExportFile | undefined> {
+  try {
+    const data = await member.exportData();
+    if (typeof data === "string") {
+      return {
+        name: fileName(nameOf(member, "data")) + extensionOf(data),
+        file: await loadBlob(proxyCatalogItemUrl(member, data))
+      };
+    }
+    return data ? { name: fileName(data.name), file: data.file } : undefined;
+  } catch (error) {
+    throw TerriaError.from(error, {
+      title: i18next.t(($) => $.models.composite.exportFailedTitle),
+      message: i18next.t(($) => $.models.composite.exportFailedMessage, {
+        name: nameOf(member, "a layer")
+      })
+    });
+  }
+}
+
+type FeatureCollection = { type: "FeatureCollection"; features: unknown[] };
+
+/** The feature collection in a GeoJSON export, if that's what it is. */
+async function featureCollectionIn({ name, file }: ExportFile) {
+  if (!/\.(geo)?json$/i.test(name)) return undefined;
+  try {
+    const json = JSON.parse(await file.text());
+    return json?.type === "FeatureCollection" && Array.isArray(json.features)
+      ? (json as FeatureCollection)
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Two members can read the same features, so each is written once. */
+function mergedGeoJson(featureCollections: FeatureCollection[]) {
   const seen = new Set<string>();
-  const features = members
-    .flatMap((member) => member.readyData?.features ?? [])
-    .map((feature) => {
-      const { [FEATURE_ID_PROP]: _memberIndex, ...properties } =
-        feature.properties ?? {};
-      return { ...feature, properties };
-    })
+  const features = featureCollections
+    .flatMap((collection) => collection.features)
     .filter((feature) => {
       const key = JSON.stringify(feature);
       if (seen.has(key)) return false;
