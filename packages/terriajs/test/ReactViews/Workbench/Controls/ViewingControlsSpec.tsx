@@ -42,7 +42,7 @@ class ExportableCatalogItem extends ExportableMixin(
   }
 }
 
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 describe("ViewingControls", function () {
@@ -166,7 +166,9 @@ describe("ViewingControls", function () {
       expect(button).toBeDisabled();
 
       finish(undefined);
-      await new Promise((resolve) => setTimeout(resolve));
+      await waitFor(() => {
+        if ((button as HTMLButtonElement).disabled) throw new Error("busy");
+      });
       expect(button).toBeEnabled();
       await userEvent.click(button);
       expect(exportData).toHaveBeenCalledTimes(2);
