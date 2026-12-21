@@ -4,6 +4,7 @@ import mixTraits from "../mixTraits";
 import ModelReference from "../ModelReference";
 import { traitClass } from "../Trait";
 import CatalogMemberTraits from "./CatalogMemberTraits";
+import ExportableTraits from "./ExportableTraits";
 import LegendOwnerTraits from "./LegendOwnerTraits";
 import MappableTraits from "./MappableTraits";
 
@@ -30,7 +31,8 @@ import MappableTraits from "./MappableTraits";
 export default class CompositeCatalogItemTraits extends mixTraits(
   MappableTraits,
   CatalogMemberTraits,
-  LegendOwnerTraits
+  LegendOwnerTraits,
+  ExportableTraits
 ) {
   @modelReferenceArrayTrait({
     name: "Members",

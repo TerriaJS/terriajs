@@ -14,6 +14,12 @@
 - `isViewerMode` no longer accepts names an object inherits, such as `toString` or `constructor`, from a URL, local storage or a share link.
 
 - Migrate to pnpm
+- A composite can now export its data, by asking each member that can export for its own export. With one such member it downloads that member's export; otherwise it downloads `<name>.zip` holding the members' GeoJSON exports as one feature collection (each feature written once) and each other member's file. A member that exports a link is fetched through the proxy. If any member's file can't be downloaded, the export fails with a message naming that member. Members that can't export, such as WMS layers, are left out. `disableExport` turns it off. This turns on "Export data" for every composite with an exportable member.
+- A COG (`cog`) item can now export its GeoTIFF, named `<name>.tif`. This turns on "Export data" for every COG layer with a URL.
+- A GeoJSON export no longer includes the `_id_` property Terria numbers features with.
+- The workbench's Export data control ignores clicks while an export is still running, and the standalone button is disabled until it finishes.
+- A CSV item made from `csvString` now exports with a `.csv` extension.
+- The workbench's Export data control, in the menu and in the menu's place, now shows an arrow out of a tray (`Icon.GLYPHS.arrowUpTray`, from Heroicons) instead of the upload icon.
 - Location errors from the My Location button (blocked, unavailable, timed out, unsupported) now show as non-blocking toasts with a clearer title and message, instead of a modal. A toast's "See details" link now only shows when the full error has more to show than the toast does.
 - Fixed an unhandled promise rejection when a canvas-drawn imagery tile (for example a Protomaps tile below its minimum zoom) fails in 2D. `ImageryProviderLeafletGridLayer` now reports the failure to Leaflet as a tile error.
 - The 3D map now pans with the arrow keys and W A S D once it has focus (click the map, or Tab to it). Panning keeps the view direction and height; Shift moves further, and steps scale with the camera's height above the ground. Keys typed into a field never move the map. The 2D map also pans with W A S D, and pedestrian mode also moves with the arrow keys. The compass help (?) panel describes the keyboard controls.

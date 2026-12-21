@@ -1,7 +1,7 @@
 import { sortBy, uniqBy } from "lodash-es";
 import { runInAction } from "mobx";
 import { observer } from "mobx-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import styled from "styled-components";
 import createGuid from "terriajs-cesium/Source/Core/createGuid";
@@ -24,7 +24,6 @@ import ExportableMixin from "../../../ModelMixins/ExportableMixin";
 import MappableMixin from "../../../ModelMixins/MappableMixin";
 import SearchableItemMixin from "../../../ModelMixins/SearchableItemMixin";
 import TimeVarying from "../../../ModelMixins/TimeVarying";
-import CompositeCatalogItem from "../../../Models/Catalog/CatalogItems/CompositeCatalogItem";
 import SplitItemReference from "../../../Models/Catalog/CatalogReferences/SplitItemReference";
 import addUserCatalogMember from "../../../Models/Catalog/addUserCatalogMember";
 import CommonStrata from "../../../Models/Definition/CommonStrata";
@@ -244,13 +243,34 @@ const ViewingControls: React.FC<PropsType> = observer((props) => {
       .then((result) => raiseErrorNotShownInPreview(viewState, item, result));
   }, [item, viewState]);
 
+  /**
+   * An export can take a while (a composite downloads each of its files), so
+   * a click while one runs is ignored rather than starting the same download
+   * again.
+   */
+  const isExportingRef = useRef(false);
+  const [isExporting, setIsExporting] = useState(false);
+  const startExport = useCallback(
+    (exportable: ExportableMixin.Instance) => {
+      if (isExportingRef.current) return;
+      isExportingRef.current = true;
+      setIsExporting(true);
+      exportData(exportable)
+        .catch((e) => {
+          item.terria.raiseErrorToUser(e);
+        })
+        .finally(() => {
+          isExportingRef.current = false;
+          setIsExporting(false);
+        });
+    },
+    [item]
+  );
+
   const exportDataClicked = useCallback(() => {
     if (!ExportableMixin.isMixedInto(item)) return;
-
-    exportData(item).catch((e) => {
-      item.terria.raiseErrorToUser(e);
-    });
-  }, [item]);
+    startExport(item);
+  }, [item, startExport]);
 
   /** Whether this layer has data to export, and room to offer it. */
   const canExportData =
@@ -262,39 +282,17 @@ const ViewingControls: React.FC<PropsType> = observer((props) => {
   /**
    * What the Export button below acts on, for a map that hides the menu.
    *
-   * Usually the layer itself. A composite is the exception, and the one that
-   * matters here: an extracted document arrives on the workbench as a
-   * composite of the page image and the boundary drawn on it, and the data
-   * to export belongs to a member rather than to the layer standing for
-   * them. Two members with data to export and which was meant is a guess, so
-   * nothing is offered.
-   *
-   * Read on every render rather than memoised on `item`: a member's data
+   * Read on every render rather than memoised on `item`: a layer's data
    * arrives after it loads, so `canExportData` turns true while the layer
    * stays the same object, and only a tracked read re-renders for it.
    */
-  const exportableItem = (() => {
-    const withData = (model: BaseModel) =>
-      ExportableMixin.isMixedInto(model) && model.canExportData
-        ? model
-        : undefined;
-    const own = withData(item);
-    if (own) return own;
-    // By type rather than `instanceof`: an application can bundle the model
-    // and this control into different chunks, each with its own copy of the
-    // class, and `instanceof` is false across them.
-    if (item.type !== CompositeCatalogItem.type) return undefined;
-    const composite = item as CompositeCatalogItem;
-    const members = filterOutUndefined(composite.memberModels.map(withData));
-    return members.length === 1 ? members[0] : undefined;
-  })();
+  const exportableItem =
+    ExportableMixin.isMixedInto(item) && item.canExportData ? item : undefined;
 
   const exportItemClicked = useCallback(() => {
     if (!exportableItem) return;
-    exportData(exportableItem).catch((e) => {
-      item.terria.raiseErrorToUser(e);
-    });
-  }, [exportableItem, item]);
+    startExport(exportableItem);
+  }, [exportableItem, startExport]);
 
   const viewingControls = useMemo(() => {
     if (!CatalogMemberMixin.isMixedInto(item)) {
@@ -397,7 +395,7 @@ const ViewingControls: React.FC<PropsType> = observer((props) => {
               title={t(($) => $.workbench.exportDataTitle)}
             >
               <BoxViewingControl>
-                <StyledIcon glyph={Icon.GLYPHS.upload} />
+                <StyledIcon glyph={Icon.GLYPHS.arrowUpTray} />
                 <span>{t(($) => $.workbench.exportData)}</span>
               </BoxViewingControl>
             </ViewingControlMenuButton>
@@ -524,9 +522,10 @@ const ViewingControls: React.FC<PropsType> = observer((props) => {
           <WorkbenchButton
             css="flex-grow:0;"
             onClick={exportItemClicked}
+            disabled={isExporting}
             title={t(($) => $.workbench.exportDataTitle)}
             iconOnly
-            iconElement={() => <Icon glyph={Icon.GLYPHS.upload} />}
+            iconElement={() => <Icon glyph={Icon.GLYPHS.arrowUpTray} />}
           />
         ) : null}
       </Ul>

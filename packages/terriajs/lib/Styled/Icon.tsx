@@ -84,6 +84,7 @@ import timeline from "../../wwwroot/images/icons/timeline.svg";
 import data from "../../wwwroot/images/icons/data.svg";
 import dataCatalog from "../../wwwroot/images/icons/dataCatalog.svg";
 import upload from "../../wwwroot/images/icons/upload.svg";
+import arrowUpTray from "../../wwwroot/images/icons/arrow-up-tray.svg";
 import trashcan from "../../wwwroot/images/icons/trashcan.svg";
 import local from "../../wwwroot/images/icons/localfile.svg";
 import web from "../../wwwroot/images/icons/remotefile.svg";
@@ -229,6 +230,7 @@ export const GLYPHS = {
   data,
   dataCatalog,
   upload,
+  arrowUpTray,
   trashcan,
   local,
   web,

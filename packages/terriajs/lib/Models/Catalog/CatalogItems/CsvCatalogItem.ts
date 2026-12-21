@@ -84,8 +84,9 @@ export default class CsvCatalogItem
       // Note: this re-serialises the CSV, so byte-for-byte source formatting is
       // not preserved. The remote `url` case below is a direct download of the
       // original file and is not sanitised.
+      const name = (this.name || this.uniqueId)!;
       return {
-        name: (this.name || this.uniqueId)!,
+        name: /\.csv$/i.test(name) ? name : `${name}.csv`,
         file: new Blob([sanitizeCsvString(this.csvString)])
       };
     }

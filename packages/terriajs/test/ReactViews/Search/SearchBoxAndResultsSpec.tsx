@@ -421,5 +421,9 @@ describe("SearchBoxAndResults", function () {
       },
       { timeout: 8000 }
     );
+
+    await waitFor(() => {
+      expect(screen.getByText("Mapbox result for")).toBeInTheDocument();
+    });
   });
 });

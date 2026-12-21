@@ -452,6 +452,9 @@ catalogs:
     rollup-plugin-esbuild:
       specifier: ^6.2.1
       version: 6.2.1
+    shpjs:
+      specifier: ^6.1.0
+      version: 6.1.0
     styled-components:
       specifier: ^6.4.4
       version: 6.5.3
@@ -1734,7 +1737,7 @@ importers:
         specifier: catalog:build
         version: 16.0.7(sass@1.98.0)(webpack@5.111.0)
       shpjs:
-        specifier: ^6.1.0
+        specifier: catalog:runtime
         version: 6.1.0(geotiff@2.1.3)
       style-loader:
         specifier: catalog:build

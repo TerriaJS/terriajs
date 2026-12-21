@@ -1066,7 +1066,9 @@
       "notCompatibleMessageII": "The CKAN dataset does not have any resources with a supported format."
     },
     "composite": {
-      "name": "Composite Catalog Item"
+      "name": "Composite Catalog Item",
+      "exportFailedTitle": "Export didn't finish",
+      "exportFailedMessage": "We couldn't download {{name}}, so nothing was saved. Try exporting again."
     },
     "arcgisPortal": {
       "nameGroup": "ArcGIS Portal Group",

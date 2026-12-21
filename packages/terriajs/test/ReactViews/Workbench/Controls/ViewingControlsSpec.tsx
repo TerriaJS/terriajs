@@ -14,6 +14,7 @@ import MappableMixin, {
 import CompositeCatalogItem from "../../../../lib/Models/Catalog/CatalogItems/CompositeCatalogItem";
 import CommonStrata from "../../../../lib/Models/Definition/CommonStrata";
 import CreateModel from "../../../../lib/Models/Definition/CreateModel";
+import updateModelFromJson from "../../../../lib/Models/Definition/updateModelFromJson";
 import mixTraits from "../../../../lib/Traits/mixTraits";
 import CatalogMemberTraits from "../../../../lib/Traits/TraitsClasses/CatalogMemberTraits";
 import ExportableTraits from "../../../../lib/Traits/TraitsClasses/ExportableTraits";
@@ -41,7 +42,7 @@ class ExportableCatalogItem extends ExportableMixin(
   }
 }
 
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 describe("ViewingControls", function () {
@@ -142,9 +143,39 @@ describe("ViewingControls", function () {
       ).toBeVisible();
     });
 
-    // An extracted document arrives on the workbench as a composite of the
-    // page image and the boundary drawn on it: the data to export belongs to
-    // a member, not to the layer standing for them.
+    it("ignores Export while an export is still running", async () => {
+      const item = new ExportableCatalogItem("exportable", terria);
+      let finish: (data: ExportData | undefined) => void = () => {};
+      const exportData = spyOn(item, "exportData").and.returnValue(
+        new Promise((resolve) => (finish = resolve))
+      );
+      render(
+        <ViewingControls
+          viewState={viewState}
+          item={item}
+          menuElementConfig={hidden}
+        />
+      );
+      const button = screen.getByRole("button", {
+        name: "workbench.exportDataTitle"
+      });
+
+      await userEvent.click(button);
+      await userEvent.click(button);
+      expect(exportData).toHaveBeenCalledTimes(1);
+      expect(button).toBeDisabled();
+
+      finish(undefined);
+      await waitFor(() => {
+        if ((button as HTMLButtonElement).disabled) throw new Error("busy");
+      });
+      expect(button).toBeEnabled();
+      await userEvent.click(button);
+      expect(exportData).toHaveBeenCalledTimes(2);
+    });
+
+    // An extracted document arrives on the workbench as a composite of its
+    // page images and a layer for each kind of boundary drawn on them.
     it("offers Export for a composite whose one member has data", () => {
       const member = new ExportableCatalogItem("boundary", terria);
       terria.addModel(member);
@@ -163,8 +194,40 @@ describe("ViewingControls", function () {
       ).toBeVisible();
     });
 
-    // Which of them was meant is a guess, so neither is offered.
-    it("offers nothing for a composite with two members that have data", () => {
+    it("offers Export for a composite with two GeoJSON members", async () => {
+      const composite = new CompositeCatalogItem("composite-geojson", terria);
+      updateModelFromJson(composite, CommonStrata.definition, {
+        members: ["site", "lot"].map((id) => ({
+          id,
+          type: "geojson",
+          geoJsonData: {
+            type: "FeatureCollection",
+            features: [
+              {
+                type: "Feature",
+                properties: { layer: id },
+                geometry: { type: "Point", coordinates: [151, -33] }
+              }
+            ]
+          }
+        }))
+      });
+      await composite.loadMapItems();
+      render(
+        <ViewingControls
+          viewState={viewState}
+          item={composite}
+          menuElementConfig={hidden}
+        />
+      );
+
+      expect(
+        screen.getByRole("button", { name: "workbench.exportDataTitle" })
+      ).toBeVisible();
+    });
+
+    // The composite zips them, so both are offered as one.
+    it("offers Export for a composite with two members that have data", () => {
       for (const id of ["one", "two"]) {
         terria.addModel(new ExportableCatalogItem(id, terria));
       }
@@ -179,8 +242,8 @@ describe("ViewingControls", function () {
       );
 
       expect(
-        screen.queryByRole("button", { name: "workbench.exportDataTitle" })
-      ).not.toBeInTheDocument();
+        screen.getByRole("button", { name: "workbench.exportDataTitle" })
+      ).toBeVisible();
     });
 
     it("offers nothing in its place for a layer that cannot export", () => {
