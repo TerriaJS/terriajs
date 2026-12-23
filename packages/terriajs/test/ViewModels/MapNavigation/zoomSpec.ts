@@ -3,7 +3,6 @@ import {
   ViewAction
 } from "../../../lib/Core/Analytics/analyticEvents";
 import Rectangle from "terriajs-cesium/Source/Core/Rectangle";
-import CameraView from "../../../lib/Models/CameraView";
 import Terria from "../../../lib/Models/Terria";
 import {
   resetView,
@@ -39,15 +38,6 @@ describe("zoom", function () {
   });
 
   it("flies back to the map's home view, and logs it", function () {
-    terria.mainViewer.homeCamera = CameraView.fromJson({
-      west: 150,
-      south: -34,
-      east: 151,
-      north: -33,
-      position: { x: -4640000, y: 2570000, z: -3520000 },
-      direction: { x: 0.72, y: -0.4, z: 0.55 },
-      up: { x: 0.47, y: -0.26, z: -0.83 }
-    });
     const zoomTo = spyOn(terria.currentViewer, "zoomTo");
 
     resetView(terria);
@@ -56,16 +46,25 @@ describe("zoom", function () {
     expect(logEvent).toHaveBeenCalledWith(Category.view, ViewAction.reset);
   });
 
-  it("flies to a home view that's only an extent as an extent", function () {
+  it("flies to where a host has the home button go, and leaves the map's home view as it is", function () {
+    const home = terria.mainViewer.homeCamera;
     const extent = Rectangle.fromDegrees(150, -34, 151, -33);
-    terria.mainViewer.homeCamera = new CameraView(extent);
+    terria.mainViewer.homeOverride = extent;
     const zoomTo = spyOn(terria.currentViewer, "zoomTo");
 
     resetView(terria);
 
-    const [target, duration] = zoomTo.calls.mostRecent().args;
-    expect(target instanceof Rectangle).toBe(true);
-    expect(Rectangle.equals(target as Rectangle, extent)).toBe(true);
-    expect(duration).toBe(1.5);
+    expect(zoomTo).toHaveBeenCalledWith(extent, 1.5);
+    expect(terria.mainViewer.homeCamera).toBe(home);
+  });
+
+  it("flies back to the map's home view once the host has let the home button go", function () {
+    terria.mainViewer.homeOverride = Rectangle.fromDegrees(150, -34, 151, -33);
+    terria.mainViewer.homeOverride = undefined;
+    const zoomTo = spyOn(terria.currentViewer, "zoomTo");
+
+    resetView(terria);
+
+    expect(zoomTo).toHaveBeenCalledWith(terria.mainViewer.homeCamera, 1.5);
   });
 });

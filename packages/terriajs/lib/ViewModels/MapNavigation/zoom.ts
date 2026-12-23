@@ -17,11 +17,11 @@ export const zoomOut = (terria: Terria): void => {
 };
 
 /**
- * Flies back to the map's home view. A home view that's only an extent is
- * flown to as one, which keeps the camera clear of the terrain there
+ * Flies back to the map's home view, or to where a host has the home button
+ * go for now
  */
 export const resetView = (terria: Terria): void => {
   terria.analytics.logEvent(Category.view, ViewAction.reset);
-  const home = terria.mainViewer.homeCamera;
-  terria.currentViewer.zoomTo(home.position ? home : home.rectangle, 1.5);
+  const { homeOverride, homeCamera } = terria.mainViewer;
+  terria.currentViewer.zoomTo(homeOverride ?? homeCamera, 1.5);
 };
