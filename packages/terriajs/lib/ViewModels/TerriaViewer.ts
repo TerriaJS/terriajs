@@ -178,6 +178,13 @@ export default class TerriaViewer {
     this._homeCamera = cameraView;
   }
 
+  /**
+   * Where the home button goes in place of `homeCamera`, for a host that has
+   * the map on one place for a while. It is no part of the map itself: share
+   * links and the map's first view keep `homeCamera`.
+   */
+  homeOverride: CameraView | Rectangle | MappableMixin.Instance | undefined;
+
   @observable
   mapContainer: string | HTMLElement | undefined;
 
