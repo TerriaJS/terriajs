@@ -87,6 +87,28 @@ describe("CatalogTree", () => {
     expect(boundaries(terria).isOpen).toBe(true);
   });
 
+  it("opens a group on the right arrow key, and closes it on the left", async () => {
+    const { screen } = await renderWithTerria(<CatalogTree />, (terria) =>
+      addCatalog(terria, [
+        { name: "Boundaries", members: [{ name: "Suburbs" }] }
+      ])
+    );
+    const group = screen.getByRole("row", { name: /^Boundaries/ });
+    await expect.element(group).toBeVisible();
+    await userEvent.tab();
+    await expect.element(group).toHaveFocus();
+
+    await userEvent.keyboard("{ArrowRight}");
+    await expect
+      .element(screen.getByRole("row", { name: "Suburbs" }))
+      .toBeVisible();
+
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect
+      .element(screen.getByRole("row", { name: "Suburbs" }))
+      .not.toBeInTheDocument();
+  });
+
   it("closes an open group", async () => {
     const { terria, screen } = await renderWithTerria(
       <CatalogTree />,
