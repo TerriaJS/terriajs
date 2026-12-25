@@ -126,6 +126,21 @@ describe("ExplorerWindow", () => {
     expect(viewState.explorerPanelIsVisible).toBe(false);
   });
 
+  it("closes on Escape from the catalogue's chosen row", async () => {
+    const { viewState, screen } = await renderWithTerria(
+      <ExplorerWindow />,
+      (terria) => addCatalog(terria, [{ name: "Roads" }])
+    );
+    runInAction(() => viewState.openAddData());
+    const roads = screen.getByRole("row", { name: "Roads" });
+    await roads.click();
+    await expect.element(roads).toHaveFocus();
+
+    await userEvent.keyboard("{Escape}");
+
+    await expect.poll(() => viewState.explorerPanelIsVisible).toBe(false);
+  });
+
   it("leaves out the user's own data when the map's config turns it off", async () => {
     const { viewState, screen } = await renderWithTerria(
       <ExplorerWindow />,
