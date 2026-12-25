@@ -24,6 +24,7 @@ type LocalizedString =
 
 const EN_US = {
   "autocomplete.clear": "Clear selection",
+  "breadcrumbs.showAll": "Show the whole path",
   "calendar.yearPicker": (values) =>
     `${String(values["monthYear"])}, year selector`,
   "closeButton.label": "Close",

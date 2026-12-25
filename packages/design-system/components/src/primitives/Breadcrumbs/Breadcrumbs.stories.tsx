@@ -100,3 +100,20 @@ export const WithActions: Story = {
   args: { children: null },
   render: CataloguePathStory
 };
+
+/** Too long for its width, the items between the first and the last give way
+ * to …; hovering, focusing or long pressing the … shows them all */
+export const InNarrowSpace: Story = {
+  args: { children: null },
+  render: (args) => (
+    <div style={{ inlineSize: "16rem" }}>
+      <Breadcrumbs {...args} aria-label="Catalogue path">
+        <Breadcrumbs.Item href="#catalogue">Data catalogue</Breadcrumbs.Item>
+        <Breadcrumbs.Item href="#environment">Environment</Breadcrumbs.Item>
+        <Breadcrumbs.Item href="#water">Water and rainfall</Breadcrumbs.Item>
+        <Breadcrumbs.Item href="#gauges">River gauges</Breadcrumbs.Item>
+        <Breadcrumbs.Item>Daily levels</Breadcrumbs.Item>
+      </Breadcrumbs>
+    </div>
+  )
+};

@@ -61,6 +61,83 @@
     }
   }
 
+  /* In place of the collapsed items: shown only while there are some */
+  [data-tds="breadcrumbs-ellipsis-item"] {
+    display: inline-flex;
+    gap: var(--terria-ds-space-xs);
+    align-items: center;
+  }
+
+  [data-tds="breadcrumbs"]:not([data-tds-collapsed])
+    > [data-tds="breadcrumbs-ellipsis-item"] {
+    display: none;
+  }
+
+  [data-tds="breadcrumbs-ellipsis"] {
+    padding: 0 var(--terria-ds-dimensions-spacing-0-5);
+    border: none;
+    border-radius: var(--terria-ds-dimensions-radius-rounded-sm);
+    outline: none;
+    background: none;
+    color: var(--terria-ds-text-muted);
+    font: inherit;
+    cursor: default;
+
+    &[data-focus-visible] {
+      box-shadow: var(--terria-ds-shadow-focus-ring);
+
+      /* Shadows are dropped in forced-colors mode; this outline shows there instead */
+      outline: var(--terria-ds-focus-ring-width) solid transparent;
+    }
+  }
+
+  /* Too long for its width: the items between the first and the last give way
+     to the …, which shows the whole trail in a popup */
+  [data-tds="breadcrumbs"][data-tds-collapsed] {
+    flex-wrap: nowrap;
+
+    /* Each name on one line, at its full width, but the current page's */
+    > * {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    > [data-tds-collapsed] {
+      display: none;
+    }
+
+    /* Still too long: the current page's name is cut short */
+    > :last-child {
+      flex-shrink: 1;
+      min-inline-size: 0;
+
+      > [data-tds="breadcrumbs-link"] {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
+  }
+
+  /* While it's measured: on one line, every name at its full width, so the
+     list overflows until enough items have given way */
+  [data-tds="breadcrumbs"][data-tds-measuring] {
+    flex-wrap: nowrap;
+
+    > *,
+    > :last-child {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+  }
+
+  /* In the …'s popup: the whole trail, wrapping in the tooltip's width */
+  [data-tds="breadcrumbs-whole-trail"] {
+    box-sizing: border-box;
+    max-inline-size: 20rem;
+    padding: var(--terria-ds-space-sm) var(--terria-ds-space-md);
+  }
+
   [data-tds="breadcrumbs-separator"] {
     --terria-ds-icon-size: var(--terria-ds-dimensions-icon-size-xs);
 
