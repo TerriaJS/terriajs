@@ -208,6 +208,9 @@ const CatalogTree = observer(
         variant="secondary"
         selectionMode="single"
         disallowEmptySelection
+        // React Aria would take Escape to clear a selection that can't be
+        // empty, so the window around the catalogue never saw it
+        escapeKeyBehavior="none"
         disabledBehavior="selection"
         expandedKeys={openGroupIds(members)}
         onExpandedChange={(expanded) =>
