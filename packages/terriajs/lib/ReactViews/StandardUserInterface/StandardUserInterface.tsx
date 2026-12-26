@@ -260,12 +260,16 @@ const StandardUserInterfaceBase: FC<StandardUserInterfaceProps> = observer(
                 <TrainerBar />
               </Medium>
             )}
-            <Medium>
-              {/* I think this does what the previous boolean condition does, but without the console error */}
-              {props.viewState.isToolOpen && (
-                <Tool {...props.viewState.currentTool!} />
-              )}
-            </Medium>
+            {props.viewState.currentTool?.showInSmallScreens ? (
+              <Tool {...props.viewState.currentTool} />
+            ) : (
+              <Medium>
+                {/* I think this does what the previous boolean condition does, but without the console error */}
+                {props.viewState.isToolOpen && (
+                  <Tool {...props.viewState.currentTool!} />
+                )}
+              </Medium>
+            )}
 
             {props.viewState.panel}
 
