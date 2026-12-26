@@ -185,9 +185,10 @@
     /* eslint-disable-next-line css/use-baseline */
     overscroll-behavior: contain;
 
+    /* The gap below it is the list's, which needs it for its focus rings */
     & [data-tds="search-field"] {
       flex-shrink: 0;
-      padding: var(--terria-ds-space-xs) var(--terria-ds-space-md);
+      padding: var(--terria-ds-space-xs) var(--terria-ds-space-md) 0;
     }
 
     /* min-block-size: 0 lets the list shrink below 320px when the popover is
@@ -196,7 +197,10 @@
     [data-tds="list-box"] {
       min-block-size: 0;
       max-block-size: var(--terria-ds-dimensions-spacing-80);
-      padding: 0 var(--terria-ds-space-xs) var(--terria-ds-space-xs);
+
+      /* Room on every side for an option's focus ring, which the scrolling
+         list would otherwise clip: the first one's top edge included */
+      padding: var(--terria-ds-space-xs);
       overflow: auto;
       outline: none;
       scroll-padding-block: var(--terria-ds-space-xs);
