@@ -1,11 +1,14 @@
-import { render } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import i18next from "i18next";
 import { runInAction } from "mobx";
+import { Context as ResponsiveContext } from "react-responsive";
 import Terria from "../../lib/Models/Terria";
 import ViewState from "../../lib/ReactViewModels/ViewState";
 import { StandardUserInterface } from "../../lib/ReactViews/StandardUserInterface/StandardUserInterface";
 import { StoryData } from "../../lib/Models/InitSource";
 import { ConfigStrata } from "../../lib/Models/Config/ConfigStrata";
+import Icon from "../../lib/Styled/Icon";
+import * as MapToolbar from "../../lib/ViewModels/MapNavigation/MapToolbar";
 
 describe("StandardUserInterface", function () {
   let terria: Terria;
@@ -92,6 +95,46 @@ describe("StandardUserInterface", function () {
 
     const featureInfo = container.querySelector('[class*="featureInfo"]');
     expect(featureInfo).not.toHaveClassName("top-element");
+  });
+
+  describe("tools", function () {
+    const renderTool = (screenWidth: number, showInSmallScreens?: boolean) => {
+      const toolId = MapToolbar.addTool(viewState, {
+        name: "X Tool",
+        toolComponentLoader: () =>
+          Promise.resolve({ default: () => <div>X tool content</div> }),
+        toolButton: {
+          text: "Open X tool",
+          icon: Icon.GLYPHS.bulb
+        },
+        showInSmallScreens
+      });
+      MapToolbar.openTool(viewState, toolId);
+      render(
+        <ResponsiveContext.Provider value={{ width: screenWidth }}>
+          <StandardUserInterface
+            terria={terria}
+            viewState={viewState}
+            version="test"
+          />
+        </ResponsiveContext.Provider>
+      );
+    };
+
+    it("shows an open tool in large screens", async function () {
+      renderTool(1024);
+      expect(await screen.findByText("X tool content")).toBeVisible();
+    });
+
+    it("does not show an open tool in small screens by default", async function () {
+      renderTool(500);
+      await expectAsync(screen.findByText("X tool content")).toBeRejected();
+    });
+
+    it("shows an open tool in small screens when `showInSmallScreens` is true", async function () {
+      renderTool(500, true);
+      expect(await screen.findByText("X tool content")).toBeVisible();
+    });
   });
 
   describe("stories", function () {

@@ -107,6 +107,7 @@
 - Time-varying GeoJSON and ArcGIS FeatureServer layers drawn as vector tiles now cross-fade between time steps too, and pre-render the next time step while the timeline is playing.
 - Fixed `featureDataToGeoJson` returning `undefined` for features picked from a time-varying GeoJSON layer drawn as vector tiles, so their geometry can be used by feature-picking parameters such as `SelectAPolygonParameterEditor`.
 - Tiled time-enabled ArcGIS FeatureServer layers now cross-fade between time steps (see `crossFade`), and pre-render the next time step while the timeline is playing.
+- Added `showInSmallScreens` option to `MapToolbar.addTool`, to show a tool and its button in small screens (mobile view). It defaults to `false`, and the button is now hidden in small screens unless it is set: previously the button was shown but clicking it did nothing.
 - [The next improvement]
 
 #### 8.13.0 - 2026-09-11
