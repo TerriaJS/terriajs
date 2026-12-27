@@ -53,6 +53,12 @@ export interface ToolConfig {
    * being shown only when the map is in Cesium 3D mode.
    */
   viewerMode?: ViewerMode;
+
+  /**
+   * Set to `true` to show the tool and its button in small screens (mobile
+   * view). Defaults to `false`, which shows them only in larger screens.
+   */
+  showInSmallScreens?: boolean;
 }
 
 export interface ToolButton {
@@ -118,6 +124,7 @@ export function addTool(viewState: ViewState, config: ToolConfig): string {
     title: config.toolButton.tooltip,
     location: config.toolButton.section ?? "TOP",
     order: config.toolButton.order,
+    screenSize: config.showInSmallScreens ? "any" : "medium",
     controller
   });
   return id;
@@ -234,7 +241,8 @@ export class ToolController extends MapNavigationItemController {
           // Pass toolId as an extra prop to the component.
           // TODO: Maybe we should use react contexts to do this instead of a magic prop?
           toolId
-        }
+        },
+        showInSmallScreens: toolConfig.showInSmallScreens
       });
     } catch (err) {
       this.viewState.terria.raiseErrorToUser(TerriaError.from(err));

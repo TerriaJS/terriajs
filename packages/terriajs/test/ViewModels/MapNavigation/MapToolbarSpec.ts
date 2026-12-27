@@ -1,5 +1,6 @@
 import Terria from "../../../lib/Models/Terria";
 import ViewState from "../../../lib/ReactViewModels/ViewState";
+import { filterViewerAndScreenSize } from "../../../lib/ReactViews/Map/MapNavigation/filterViewerAndScreenSize";
 import Icon from "../../../lib/Styled/Icon";
 import * as MapToolbar from "../../../lib/ViewModels/MapNavigation/MapToolbar";
 
@@ -41,6 +42,39 @@ describe("MapToolbar", function () {
         }
       });
       expect(toolId).toBeDefined();
+    });
+
+    it("hides the tool button in small screens by default", function () {
+      MapToolbar.addTool(viewState, {
+        name: "X Tool",
+        toolComponentLoader: () => Promise.resolve({ default: () => null }),
+        toolButton: {
+          text: "Open X tool",
+          icon: Icon.GLYPHS.bulb
+        }
+      });
+      const navItem = terria.mapNavigationModel.items[0];
+      viewState.useSmallScreenInterface = false;
+      expect(filterViewerAndScreenSize(navItem, viewState)).toBe(true);
+      viewState.useSmallScreenInterface = true;
+      expect(filterViewerAndScreenSize(navItem, viewState)).toBe(false);
+    });
+
+    it("shows the tool button in all screen sizes when `showInSmallScreens` is true", function () {
+      MapToolbar.addTool(viewState, {
+        name: "X Tool",
+        toolComponentLoader: () => Promise.resolve({ default: () => null }),
+        toolButton: {
+          text: "Open X tool",
+          icon: Icon.GLYPHS.bulb
+        },
+        showInSmallScreens: true
+      });
+      const navItem = terria.mapNavigationModel.items[0];
+      viewState.useSmallScreenInterface = false;
+      expect(filterViewerAndScreenSize(navItem, viewState)).toBe(true);
+      viewState.useSmallScreenInterface = true;
+      expect(filterViewerAndScreenSize(navItem, viewState)).toBe(true);
     });
   });
 

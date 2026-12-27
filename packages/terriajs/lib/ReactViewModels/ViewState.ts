@@ -948,4 +948,5 @@ interface Tool {
   toolName: string;
   getToolComponent: () => ComponentType<any> | Promise<ComponentType<any>>;
   params?: any;
+  showInSmallScreens?: boolean;
 }
