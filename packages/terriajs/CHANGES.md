@@ -14,6 +14,7 @@
 - `isViewerMode` no longer accepts names an object inherits, such as `toString` or `constructor`, from a URL, local storage or a share link.
 - A host can have the home button go somewhere else for a while by setting `terria.mainViewer.homeOverride` to an extent, a camera view or a layer. The map's `homeCamera` stays as it is, so share links and the map's first view don't change; clearing `homeOverride` gives the button back.
 
+- Fixed the file upload Browse button becoming unresponsive when a local file type has a long description (for example assimp): the invisible file input is now anchored to its own form, and long data-type descriptions now wrap inside the panel instead of widening it. [#7578](https://github.com/TerriaJS/terriajs/issues/7578)
 - Migrate to pnpm
 - A composite can now export its data, by asking each member that can export for its own export. With one such member it downloads that member's export; otherwise it downloads `<name>.zip` holding the members' GeoJSON exports as one feature collection (each feature written once) and each other member's file. A member that exports a link is fetched through the proxy. If any member's file can't be downloaded, the export fails with a message naming that member. Members that can't export, such as WMS layers, are left out. `disableExport` turns it off. This turns on "Export data" for every composite with an exportable member.
 - A COG (`cog`) item can now export its GeoTIFF, named `<name>.tif`. This turns on "Export data" for every COG layer with a URL.
