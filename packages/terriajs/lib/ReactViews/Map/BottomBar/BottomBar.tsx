@@ -13,6 +13,7 @@ export const BottomBar: VFC = () => {
     <Box
       fullWidth
       justifySpaceBetween
+      flexWrap
       css={`
         background: ${theme.transparentDark};
         backdrop-filter: ${theme.blur};
@@ -25,7 +26,7 @@ export const BottomBar: VFC = () => {
         currentViewer={viewState.terria.mainViewer.currentViewer}
         searchBarModel={viewState.terria.searchBarModel}
       />
-      <Box paddedHorizontally={4} gap={2}>
+      <Box paddedHorizontally={4} gap={2} flexWrap>
         <LocationBar mouseCoords={viewState.terria.currentViewer.mouseCoords} />
         <DistanceLegend />
       </Box>
