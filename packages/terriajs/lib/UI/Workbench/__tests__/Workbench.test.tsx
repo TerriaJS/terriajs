@@ -245,6 +245,40 @@ describe("Workbench", () => {
         .toHaveProperty("tagName", "STRONG");
     });
 
+    it("says in a problem, and in what's behind it, who to write to", async () => {
+      const { terria, screen } = await renderWithTerria(<Workbench />);
+      const [streets] = await addDatasets(terria, ["Streets"]);
+      const writeTo = (about: string) =>
+        `${about}: <feedbacklink email-message='write to {{email}}'/>`;
+      runInAction(() =>
+        terria.workbench.setItemErrors(streets, [
+          new TerriaError({
+            title: "Tiles failed",
+            message: writeTo("Tiles"),
+            originalError: new TerriaError({ message: writeTo("Server") })
+          })
+        ])
+      );
+
+      await userEvent.click(
+        screen.getByRole("button", { name: "Show problems loading this data" })
+      );
+      const problems = screen.getByRole("dialog", {
+        name: "Problems loading Streets"
+      });
+      await userEvent.click(
+        problems.getByRole("button", { name: "Developer details" })
+      );
+
+      const email = terria.supportEmail;
+      await expect
+        .element(problems)
+        .toMatchTextContent(`Tiles: write to ${email}`);
+      await expect
+        .element(problems)
+        .toMatchTextContent(`Server: write to ${email}`);
+    });
+
     it("gives focus back to its warning when the problems popup closes", async () => {
       const { terria, screen } = await renderWithTerria(<Workbench />);
       const [streets] = await addDatasets(terria, ["Streets"]);

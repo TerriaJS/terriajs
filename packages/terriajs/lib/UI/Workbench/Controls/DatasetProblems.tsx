@@ -1,18 +1,13 @@
 import { Button, Disclosure, Popover } from "@terria/design-system";
 import { AlertCircleIcon } from "@terria/design-system-icons";
 import { clsx } from "clsx";
-import { Parser } from "html-to-react";
 import { observer } from "mobx-react";
-import type { ReactElement, ReactNode } from "react";
+import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
+import { Html } from "../../Html/Html";
+import { markdownToUncleanHtml } from "../../Html/markdownToUncleanHtml";
 import type { ProblemDetail, WorkbenchDataset } from "../workbench.model";
 import "./DatasetProblems.css";
-
-const htmlParser = Parser();
-// React elements for a message's HTML, which markdownToHtml has made safe. The
-// parser builds them from the HTML's own tags and attributes, typed only as any
-const toReact = (html: string): ReactNode =>
-  htmlParser.parse(html) as ReactNode;
 
 // The errors behind a problem, each under the one it came from
 const ProblemDetails = ({
@@ -25,7 +20,11 @@ const ProblemDetails = ({
       <li key={index} className="tds-stack tds-flex-gap-xs">
         {detail.kind === "terria" ? (
           <>
-            <div className="tds-body-xs">{toReact(detail.messageHtml)}</div>
+            <div className="tds-body-xs tds-rich-text tds-flow">
+              <Html underLevel={2}>
+                {markdownToUncleanHtml(detail.message)}
+              </Html>
+            </div>
             {detail.causes.length > 0 && (
               <ProblemDetails details={detail.causes} />
             )}
@@ -88,8 +87,10 @@ const DatasetProblems = observer(
               {dataset.problems.map((problem, index) => (
                 <li key={index} className="tds-stack tds-flex-gap-xs">
                   <p className="tds-body-sm tds-medium">{problem.title}</p>
-                  <div className="tds-body-sm">
-                    {toReact(problem.messageHtml)}
+                  <div className="tds-body-sm tds-rich-text tds-flow">
+                    <Html underLevel={2}>
+                      {markdownToUncleanHtml(problem.message)}
+                    </Html>
                   </div>
                   {problem.details.length > 0 && (
                     // Set apart from the message on a panel of its own, its

@@ -516,6 +516,9 @@
     "addDataBtnText": "Data",
     "doneBtnText": "Done"
   },
+  "html": {
+    "collapsible": "Collapsible"
+  },
   "preview": {
     "doesNotContainGeospatialData": "This file does not contain geospatial data.",
     "selectToPreviewDataset": "Select a dataset to see a preview",

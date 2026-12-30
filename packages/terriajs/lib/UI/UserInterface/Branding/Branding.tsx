@@ -1,17 +1,13 @@
 import { clsx } from "clsx";
 import { observer } from "mobx-react";
-import { Parser } from "html-to-react";
-import type { ReactElement, ReactNode } from "react";
+import type { ReactElement } from "react";
 import { useViewState } from "../../../ReactViewModels/ViewStateContext";
+import { Html } from "../../Html/Html";
 import { brandingHtml } from "./branding.model";
 import "./Branding.css";
 
-const htmlParser = Parser();
-
-// React elements for HTML brandingHtml has made safe. The parser builds them
-// from the HTML's own tags and attributes, typed only as any
-const toReact = (html: string): ReactNode =>
-  htmlParser.parse(html) as ReactNode;
+// The config is trusted to say where its links open
+const ALLOWED_ATTRIBUTES = ["target"];
 
 type BrandingProps = {
   /** The app's version, shown on Terria's logo */
@@ -34,7 +30,7 @@ const Branding = observer(
         {brandingHtml(terria, version).map((html, index) => (
           // The config's elements, in its order
           <div key={index} className="tjs-branding__element">
-            {toReact(html)}
+            <Html allowAttributes={ALLOWED_ATTRIBUTES}>{html}</Html>
           </div>
         ))}
       </div>

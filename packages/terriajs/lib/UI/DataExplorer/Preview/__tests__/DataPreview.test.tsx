@@ -280,6 +280,57 @@ describe("DataPreview", () => {
       .not.toBeInTheDocument();
   });
 
+  it("shows the custom components a description has", async () => {
+    const { viewState } = await renderWithTerria(
+      <DataPreview />,
+      describedCatalog({
+        description:
+          '<collapsible title="Method"><p>Surveyed on foot.</p></collapsible>'
+      })
+    );
+
+    await preview(viewState, SUBURBS);
+
+    await userEvent.click(page.getByRole("button", { name: "Method" }));
+    await expect.element(page.getByText("Surveyed on foot.")).toBeVisible();
+  });
+
+  it("opens nothing in a description because it was open in the last one", async () => {
+    const ids = [SUBURBS, "/Boundaries/Rivers"];
+    const { viewState } = await renderWithTerria(<DataPreview />, (terria) => {
+      addCatalog(terria, [
+        {
+          name: "Boundaries",
+          members: [{ name: "Suburbs" }, { name: "Rivers" }]
+        }
+      ]);
+      runInAction(() =>
+        ids.forEach((id) =>
+          terria
+            .getModelById(BaseModel, id)
+            ?.setTrait(
+              CommonStrata.definition,
+              "description" as never,
+              '<collapsible title="Sources">Survey</collapsible>'
+            )
+        )
+      );
+    });
+    // Both loaded, so neither shows it's loading in between
+    await preview(viewState, ids[1]);
+    await preview(viewState, ids[0]);
+    const sources = page.getByRole("button", { name: "Sources" });
+    await userEvent.click(sources);
+    await expect.element(sources).toHaveAttribute("aria-expanded", "true");
+
+    await preview(viewState, ids[1]);
+
+    await expect
+      .element(page.getByRole("heading", { name: "Rivers" }))
+      .toBeVisible();
+    await expect.element(sources).toHaveAttribute("aria-expanded", "false");
+  });
+
   it("nests its headings under the explorer's, the description's own under it", async () => {
     const { viewState } = await renderWithTerria(
       <DataPreview />,
