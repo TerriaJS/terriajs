@@ -7,7 +7,6 @@ import {
 } from "../../Core/Analytics/analyticEvents";
 import getDereferencedIfExists from "../../Core/getDereferencedIfExists";
 import getPath from "../../Core/getPath";
-import markdownToHtml from "../../Core/markdownToHtml";
 import TerriaError from "../../Core/TerriaError";
 import CatalogMemberMixin from "../../ModelMixins/CatalogMemberMixin";
 import MappableMixin from "../../ModelMixins/MappableMixin";
@@ -22,13 +21,13 @@ import OpacityTraits from "../../Traits/TraitsClasses/OpacityTraits";
 
 /**
  * An error behind a dataset's problem, for developers: one of the map's own,
- * with its message as safe HTML and the errors it came from, or any other,
+ * with its message as Markdown and the errors it came from, or any other,
  * with its message and where it was thrown
  */
 export type ProblemDetail =
   | {
       kind: "terria";
-      messageHtml: string;
+      message: string;
       causes: readonly ProblemDetail[];
     }
   | { kind: "error"; message: string; stack: string | undefined };
@@ -36,7 +35,7 @@ export type ProblemDetail =
 /** Something that went wrong loading a dataset */
 export type DatasetProblem = {
   title: string;
-  messageHtml: string;
+  message: string;
   /** The errors behind its message; none where there's nothing more to it */
   details: readonly ProblemDetail[];
 };
@@ -45,7 +44,7 @@ const problemDetail = (error: TerriaError | Error): ProblemDetail =>
   error instanceof TerriaError
     ? {
         kind: "terria",
-        messageHtml: markdownToHtml(error.message),
+        message: error.message,
         causes: (error.originalError ?? []).map(problemDetail)
       }
     : { kind: "error", message: error.message, stack: error.stack };
@@ -61,7 +60,7 @@ const datasetProblem = (error: TerriaError): DatasetProblem => {
   const { title, message } = error.highestImportanceError;
   return {
     title,
-    messageHtml: markdownToHtml(message),
+    message,
     details: problemDetails(error)
   };
 };
@@ -78,8 +77,8 @@ export type WorkbenchDataset = {
   canShowAbout: boolean;
   /** Its opacity, from 0 to 1; undefined where it can't be changed */
   opacity: number | undefined;
-  /** What went wrong loading it: each problem's title, its message as safe
-   * HTML, and the errors behind it */
+  /** What went wrong loading it: each problem's title, its message as
+   * Markdown, and the errors behind it */
   problems: readonly DatasetProblem[];
   item: BaseModel;
 };

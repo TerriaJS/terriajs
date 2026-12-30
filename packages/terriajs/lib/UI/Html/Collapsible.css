@@ -1,0 +1,6 @@
+@layer tjs.components {
+  /* Its title is as big as the text it's in, whatever its heading's level */
+  .tjs-collapsible__heading {
+    color: var(--terria-ds-text-foreground);
+  }
+}

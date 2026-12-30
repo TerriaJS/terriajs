@@ -2,6 +2,10 @@ import { runInAction } from "mobx";
 import { describe, expect, it } from "vitest";
 import { ConfigStrata } from "../../../../Models/Config/TerriaConfig";
 import { ViewStateProvider } from "../../../../ReactViewModels/ViewStateContext";
+import {
+  CustomComponentsProvider,
+  defineCustomComponent
+} from "../../../Html/CustomComponents";
 import { expectClassNames } from "../../../test/expectClassNames";
 import { renderWithTerria } from "../../../test/renderWithTerria";
 import { createTerria } from "../../../test/terria";
@@ -35,6 +39,27 @@ describe("Branding", () => {
     expect(link.getAttribute("target")).toBe("_blank");
     // The page it opens can't reach back to the map's
     expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+  });
+
+  it("shows the app's own link, told where the config has it open", async () => {
+    const appLink = defineCustomComponent({
+      name: "a",
+      parse: ({ href, target }) => ({ href, target }),
+      component: ({ href, target }: { href?: string; target?: string }) => (
+        <code>
+          {href} in {target}
+        </code>
+      )
+    });
+    const { screen } = await renderWithTerria(
+      <CustomComponentsProvider components={[appLink]}>
+        <Branding />
+      </CustomComponentsProvider>
+    );
+
+    await expect
+      .element(screen.getByText("http://terria.io in _blank"))
+      .toBeVisible();
   });
 
   it("has its base class, and keeps one it's given", async () => {

@@ -1,6 +1,5 @@
 import { Alert, Breadcrumbs, Button, Skeleton } from "@terria/design-system";
 import { clsx } from "clsx";
-import { Parser } from "html-to-react";
 import { observer } from "mobx-react";
 import {
   createContext,
@@ -9,7 +8,6 @@ import {
   type ReactNode
 } from "react";
 import { useTranslation } from "react-i18next";
-import markdownToHtml from "../../../Core/markdownToHtml";
 import CatalogMemberMixin, {
   getName
 } from "../../../ModelMixins/CatalogMemberMixin";
@@ -17,34 +15,13 @@ import type { BaseModel } from "../../../Models/Definition/Model";
 import HasLocalData from "../../../Models/HasLocalData";
 import getAncestors from "../../../Models/getAncestors";
 import { useViewState } from "../../../ReactViewModels/ViewStateContext";
+import { Html } from "../../Html/Html";
+import { markdownToUncleanHtml } from "../../Html/markdownToUncleanHtml";
 import {
   loadDetailsAgain,
   previewCatalogMember
 } from "../Catalog/dataCatalog.model";
 import "./Preview.css";
-
-const htmlParser = Parser();
-
-const HEADING_TAG = /<(\/?)h([1-6])\b/gi;
-
-// React elements for a member's Markdown and HTML, which markdownToHtml makes
-// safe. Its headings move down to nest under the heading of the part they're
-// in, keeping their order to each other, and stop at the last level, 6. The
-// parser builds them from the HTML's own tags, typed only as any
-const toReact = (markdown: string, underLevel: number): ReactNode => {
-  const html = markdownToHtml(markdown);
-  const levels = [...html.matchAll(HEADING_TAG)].map(([, , level]) =>
-    Number(level)
-  );
-  const shift = underLevel + 1 - Math.min(...levels);
-  const nested = html.replace(
-    HEADING_TAG,
-    (_, close: string, level: string) =>
-      `<${close}h${Math.min(6, Number(level) + shift)}`
-  );
-
-  return htmlParser.parse(nested) as ReactNode;
-};
 
 /** What a preview for a type is given: the member being previewed */
 type PreviewRendererProps = {
@@ -169,7 +146,10 @@ const PreviewDescription = observer(
           className
         )}
       >
-        {toReact(description, 3)}
+        {/* Anew for each member, so what was opened in one isn't in the next */}
+        <Html key={previewed.uniqueId} underLevel={3}>
+          {markdownToUncleanHtml(description)}
+        </Html>
       </div>
     );
   }
